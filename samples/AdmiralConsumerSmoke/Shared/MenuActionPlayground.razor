@@ -12,6 +12,11 @@
                 </ChildContent>
             </RadzenSplitButton>
         }
+        else if (Kind == "Button")
+        {
+            <AdmiralMenuButton Text="@Label" IconStart="admiral:documents/copy-outline" Dimension="@ButtonDimension"
+                Appearance="@ButtonAppearance" Disabled="@disabled" Loading="@loading" Skeleton="@skeleton">@Items</AdmiralMenuButton>
+        }
         else if (Kind == "Multi")
         {
             <AdmiralMultiButton Text="@Label" IconStart="admiral:documents/copy-outline" Dimension="@ButtonDimension" Appearance="@ButtonAppearance"
@@ -29,10 +34,10 @@
         <output aria-live="polite">Main: @mainCount · Actions: @actions · Last: @lastAction · Checked: @pinned</output>
     </div>
     <div class="admiral-component-controls">
-        <label><span>Dimension</span><select @bind="dimension"><option>S</option><option>M</option>@if (Kind == "Multi" || ThemeOnly) { <option>L</option><option>Xl</option> }</select></label>
+        <label><span>Dimension</span><select @bind="dimension"><option>S</option><option>M</option>@if (Kind is "Multi" or "Button" || ThemeOnly) { <option>L</option><option>Xl</option> }</select></label>
         @if (Kind != "Tag")
         {
-            <label><span>Appearance</span><select @bind="appearance"><option>Primary</option><option>Secondary</option>@if (Kind == "Multi") { @foreach (var value in Enum.GetValues<AdmiralButtonAppearance>().Where(x => x is not (AdmiralButtonAppearance.Primary or AdmiralButtonAppearance.Secondary))) { <option>@value</option> } }</select></label>
+            <label><span>Appearance</span><select @bind="appearance"><option>Primary</option><option>Secondary</option>@if (Kind is "Multi" or "Button") { @foreach (var value in Enum.GetValues<AdmiralButtonAppearance>().Where(x => x is not (AdmiralButtonAppearance.Primary or AdmiralButtonAppearance.Secondary))) { <option>@value</option> } }</select></label>
         }
         else
         {
@@ -71,7 +76,7 @@
     private AdmiralButtonAppearance ButtonAppearance => Enum.Parse<AdmiralButtonAppearance>(appearance);
     private AdmiralTextButtonAppearance TextAppearance => appearance == "Secondary" ? AdmiralTextButtonAppearance.Secondary : AdmiralTextButtonAppearance.Primary;
     private ButtonSize NativeSize => dimension switch { "S" => ButtonSize.ExtraSmall, "L" => ButtonSize.Medium, "Xl" => ButtonSize.Large, _ => ButtonSize.Small };
-    private Variant NativeVariant => Kind != "Multi" || appearance == "Ghost" ? Variant.Text : appearance is "Secondary" or "White" ? Variant.Outlined : Variant.Filled;
+    private Variant NativeVariant => Kind is not ("Multi" or "Button") || appearance == "Ghost" ? Variant.Text : appearance is "Secondary" or "White" ? Variant.Outlined : Variant.Filled;
     private ButtonStyle NativeStyle => appearance switch { "Danger" => ButtonStyle.Danger, "Success" => ButtonStyle.Success, "Tertiary" => ButtonStyle.Base, "White" => ButtonStyle.Light, _ => ButtonStyle.Primary };
     private BadgeStyle NativeBadge => tagKind switch { AdmiralTagKind.Success => BadgeStyle.Success, AdmiralTagKind.Danger => BadgeStyle.Danger, AdmiralTagKind.Warning => BadgeStyle.Warning, AdmiralTagKind.Neutral => BadgeStyle.Secondary, _ => BadgeStyle.Primary };
     private void MainAction(MouseEventArgs _) => mainCount++;
@@ -83,13 +88,18 @@
         <AdmiralMenuItem Text="Print" Click="@(() => SelectAction("print"))" />
         <AdmiralMenuItem Text="Pin" Checkable="true" @bind-Checked="pinned" KeepOpen="true" />
         <AdmiralMenuItem Text="Disable trigger" KeepOpen="true" Click="@(() => disabled = true)" />
+        @if (Kind == "Button")
+        {
+            <AdmiralMenuItem Text="Load trigger" KeepOpen="true" Click="@(() => loading = true)" />
+            <AdmiralMenuItem Text="Skeleton trigger" KeepOpen="true" Click="@(() => skeleton = true)" />
+        }
     </text>;
     private static string T(string ru, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? ru : en;
     private string AdmiralCode => $$"""
-        <Admiral{{(Kind == "Multi" ? "MultiButton" : Kind == "Text" ? "TextButtonMenu" : "TagMenu")}} Text="{{Label}}" Disabled="@disabled"{{(Kind == "Multi" ? " Click=\"MainAction\"" : "")}}>
+        <Admiral{{ComponentName}} Text="{{Label}}" Disabled="@disabled"{{(Kind == "Multi" ? " Click=\"MainAction\"" : "")}}>
             <AdmiralMenuItem Text="Print" Click="@(() => result = "print")" />
             <AdmiralMenuItem Text="Unavailable" Disabled="true" />
-        </Admiral{{(Kind == "Multi" ? "MultiButton" : Kind == "Text" ? "TextButtonMenu" : "TagMenu")}}>
+        </Admiral{{ComponentName}}>
         <output aria-live="polite">@result</output>
         @code {
             private bool disabled;
@@ -99,7 +109,7 @@
         """;
     private string DirectCode => $$"""
         <RadzenSplitButton Text="{{Label}}" OpenAriaLabel="More actions" AlwaysOpenPopup="{{(Kind != "Multi").ToString().ToLowerInvariant()}}"
-            Variant="Variant.{{(Kind == "Multi" ? "Filled" : "Text")}}" Size="ButtonSize.Small" Click="OnAction" Disabled="@disabled">
+            Variant="Variant.{{(Kind is "Multi" or "Button" ? "Filled" : "Text")}}" Size="ButtonSize.Small" Click="OnAction" Disabled="@disabled">
             {{(Kind == "Tag" ? "<ButtonContent><RadzenBadge Text=\"Status\" BadgeStyle=\"BadgeStyle.Primary\" /></ButtonContent>" : "")}}
             <ChildContent>
                 <RadzenSplitButtonItem Text="Print" Value="print" />
@@ -113,4 +123,5 @@
             private void OnAction(RadzenSplitButtonItem? item) => result = item?.Value?.ToString() ?? "main";
         }
         """;
+    private string ComponentName => Kind switch { "Button" => "MenuButton", "Multi" => "MultiButton", "Text" => "TextButtonMenu", _ => "TagMenu" };
 }

@@ -110,7 +110,7 @@ builder.Services.AddAdmiralComponents();
 | `AdmiralLayoutHeader` | Шапка layout со встроенным управлением мобильным и desktop-меню |
 | `AdmiralSideMenu` / `AdmiralSideMenuItem` | Рекурсивное меню с вложенностью, активной веткой и icons-only режимом |
 | `AdmiralMenu` / `AdmiralMenuItem` | Декларативное popup-меню с иконками, описанием, checkbox, shortcut и состояниями |
-| `AdmiralMenuButton` / `AdmiralOverflowMenu` | Меню с обычной кнопкой или компактной кнопкой-иконкой |
+| `AdmiralMenuButton` / `AdmiralOverflowMenu` | Меню с обычной кнопкой или компактной кнопкой-иконкой; MenuButton поддерживает Disabled, Loading и Skeleton |
 | `AdmiralMultiButton` / `AdmiralTextButtonMenu` / `AdmiralTagMenu` | Специализированные Admiral-триггеры поверх общего меню |
 | `AdmiralNotificationItem` | Статусное уведомление с заголовком, действиями и закрытием |
 | `AdmiralPaginationOne` | Полная или компактная пагинация с диапазоном, размером страницы и выбором страницы |

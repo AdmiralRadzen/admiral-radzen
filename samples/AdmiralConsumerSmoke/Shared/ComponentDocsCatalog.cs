@@ -22,6 +22,7 @@ public static class ComponentDocsCatalog
         "Link" => [typeof(AdmiralLink)],
         "Lists" => [typeof(AdmiralOrderedList), typeof(AdmiralUnorderedList), typeof(AdmiralListItem)],
         "Menu" => [typeof(AdmiralMenu), typeof(AdmiralMenuItem), typeof(AdmiralMenuButton), typeof(AdmiralOverflowMenu)],
+        "MenuButton" => [typeof(AdmiralMenuButton), typeof(AdmiralMenuItem)],
         "NumberInput" => [typeof(AdmiralNumberInput<decimal>), typeof(AdmiralNumberInputField<decimal>)],
         "PhoneNumberInput" => [typeof(AdmiralPhoneNumberInput), typeof(AdmiralPhoneNumberInputField)],
         "Pills" => [typeof(AdmiralPill), typeof(AdmiralPills)],
