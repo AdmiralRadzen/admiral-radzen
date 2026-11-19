@@ -2166,6 +2166,10 @@ a.rz-button {
   background-color: rgba($rz-white, 0.08);
 
   > .rz-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
     flex: 0 1 auto;
     height: 100%;
     min-height: 0;
@@ -2179,11 +2183,15 @@ a.rz-button {
     font-weight: 550;
     line-height: 1.25rem;
 
-    &:not(:first-child) { border: 0; }
+    &:not(:first-child) { margin-inline-start: 0; border: 0; }
+
+    &:hover:not(:disabled, .rz-state-active),
+    &:active:not(:disabled, .rz-state-active) {
+      color: #82868B;
+    }
 
     &:hover:not(:disabled, .rz-state-active) {
       background-color: rgba($rz-white, 0.06);
-      color: #82868B;
     }
 
     &:active:not(:disabled, .rz-state-active) { background-color: rgba($rz-white, 0.12); }
@@ -2195,9 +2203,23 @@ a.rz-button {
     }
 
     &:disabled {
+      background: transparent;
       color: #515357;
       opacity: 1;
     }
+  }
+
+  // Keep the complete keyboard ring inside the two-pixel inner padding.
+  > .rz-button:focus-visible,
+  &:focus-visible > .rz-button.rz-state-focused:not(.rz-state-disabled) {
+    outline-offset: 0;
+  }
+
+  > .rz-button .rzi {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0 !important;
+    font-size: 1.25rem;
   }
 
   &.admiral-content-switcher--primary {
@@ -2207,12 +2229,17 @@ a.rz-button {
     > .rz-button {
       color: var(--rz-primary);
 
+      &:hover:not(:disabled, .rz-state-active),
+      &:active:not(:disabled, .rz-state-active) {
+        color: var(--rz-primary);
+      }
+
       &.rz-state-active {
         background-color: var(--rz-primary);
         color: #FFFFFF;
       }
 
-      &:disabled:not(.rz-state-active) { color: #515357; }
+      &:disabled { background: transparent; color: #515357; }
     }
   }
 

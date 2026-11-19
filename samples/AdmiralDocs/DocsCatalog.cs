@@ -43,6 +43,7 @@ internal static class DocsCatalog
         new("Inputs", "Поля ввода",
         [
             new("SegmentedControl", "components/segmented-control"),
+            new("ContentSwitcher", "components/content-switcher"),
             new("Switch", "components/switch"),
             new("Checkbox", "components/checkbox"),
             new("Checkbox groups", "components/checkbox-group", "Группы Checkbox"),

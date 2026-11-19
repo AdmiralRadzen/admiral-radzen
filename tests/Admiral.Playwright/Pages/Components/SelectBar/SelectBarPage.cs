@@ -23,6 +23,15 @@ internal sealed class SelectBarPage(IPage page) : GalleryPage(page)
         await Control.WaitForAsync();
     }
 
+    public async Task SetAppearanceAsync(string appearance)
+    {
+        await Appearance.SelectOptionAsync(appearance);
+        var modifier = appearance.ToLowerInvariant();
+        await Playground.Locator(appearance == "Default"
+            ? ".rz-selectbar:not(.admiral-content-switcher--primary):not(.admiral-segmented-control--outlined):not(.admiral-segmented-control--filled)"
+            : $".rz-selectbar[class*='--{modifier}']").WaitForAsync();
+    }
+
     public async Task ToggleAsync(string name, bool value = true)
     {
         await Playground.GetByLabel(name, new() { Exact = true }).SetCheckedAsync(value);

@@ -133,11 +133,14 @@ ContentSwitcher доступны обычный и `--primary` appearance, ра�
 SegmentedControl.
 
 Это CSS-оформление `RadzenSelectBar`, отдельной Admiral-обёртки нет.
-Рабочие примеры: [SegmentedControl](../samples/AdmiralConsumerSmoke/Pages/SegmentedControl.razor).
+Рабочие примеры: [SegmentedControl](../samples/AdmiralConsumerSmoke/Pages/SegmentedControl.razor),
+[ContentSwitcher](../samples/AdmiralConsumerSmoke/Pages/ContentSwitcher.razor).
 Сохраняются `@bind-Value`, `Disabled`, `RadzenSelectBarItem.Disabled` и клавиатура Radzen:
 Tab переводит фокус в группу, стрелки и Home/End выбирают доступный пункт;
 в режиме Multiple Space/Enter переключают текущий пункт. Для пунктов без текста
 задайте `AriaLabel`; у SegmentedControl они получают квадратную геометрию.
+У ContentSwitcher `--fill` задаёт равную ширину пунктов и сохраняет минимальную
+ширину содержимого. Если места меньше, используйте прокручиваемый контейнер.
 
 ## HorizontalTabs
 

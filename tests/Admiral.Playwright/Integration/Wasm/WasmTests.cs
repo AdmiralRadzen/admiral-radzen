@@ -25,6 +25,8 @@ public sealed class WasmTests : BrowserTest
             "/components/menu-button",
             "/components/overflow-menu",
             "/components/action-bar",
+            "/components/segmented-control",
+            "/components/content-switcher",
             "/components/multi-button",
             "/components/text-button-menu",
             "/components/tag-menu",
@@ -305,6 +307,27 @@ public sealed class WasmTests : BrowserTest
             var related = page.Locator("#main-content a[href='components/menu']");
             Assert.That(new Uri(new Uri(url), await related.GetAttributeAsync("href")).AbsolutePath,
                 Is.EqualTo("/admiral-radzen/components/menu"));
+        }
+
+        // Both SelectBar mappings and the plain Radzen variant use the same static documentation pages.
+        foreach (var selectRoute in new[] { "segmented-control", "content-switcher" })
+        {
+            await page.GotoAsync(url + "components/" + selectRoute);
+            foreach (var nativeSelectBar in new[] { false, true })
+            {
+                await page.Locator(nativeSelectBar ? "[data-doc-tab=theme]" : "[data-doc-tab=admiral]").ClickAsync();
+                var selectDemo = page.GetByTestId("select-bar-playground");
+                var selectControl = selectDemo.Locator(nativeSelectBar
+                    ? ".rz-selectbar:not(.admiral-segmented-control):not(.admiral-content-switcher)"
+                    : ".rz-selectbar");
+                await selectControl.WaitForAsync();
+                var selectItems = selectControl.Locator(":scope > button");
+                await selectItems.Nth(1).ClickAsync();
+                await Assertions.Expect(selectDemo.Locator("output")).ToHaveTextAsync("Value: cards · Changes: 1");
+                await selectDemo.GetByLabel("Disabled", new() { Exact = true }).CheckAsync();
+                await Assertions.Expect(selectItems.Nth(1)).ToBeDisabledAsync();
+                await Assertions.Expect(selectControl).ToHaveAttributeAsync("tabindex", "-1");
+            }
         }
 
         // Column selection and tool disabling work without the server-side smoke host.

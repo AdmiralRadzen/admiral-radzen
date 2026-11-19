@@ -19,6 +19,7 @@ public sealed class SegmentedControlTests : GalleryTest
         var bar = new SelectBarPage(Page);
         await bar.InitializeAsync("segmented-control");
         await bar.Dimension.SelectOptionAsync(dimension);
+        await Assertions.Expect(bar.First).ToHaveCSSAsync("height", height + "px");
 
         var style = await SelectBarPage.StyleAsync(bar.Second);
         Assert.Multiple(() =>
@@ -76,8 +77,8 @@ public sealed class SegmentedControlTests : GalleryTest
         await StartPageAsync(theme, "ru");
         var bar = new SelectBarPage(Page);
         await bar.InitializeAsync("segmented-control");
-        await bar.Appearance.SelectOptionAsync(appearance);
-        await bar.ToggleAsync("Selected item disabled");
+        await bar.SetAppearanceAsync(appearance);
+        await bar.ToggleAsync("First item disabled");
         await Assertions.Expect(bar.First).ToBeDisabledAsync();
         await Assertions.Expect(bar.First).ToHaveAttributeAsync("aria-checked", "true");
         var selected = await SelectBarPage.StyleAsync(bar.First);
@@ -101,7 +102,7 @@ public sealed class SegmentedControlTests : GalleryTest
         await StartPageAsync(theme, "en");
         var bar = new SelectBarPage(Page);
         await bar.InitializeAsync("segmented-control");
-        await bar.Appearance.SelectOptionAsync(appearance);
+        await bar.SetAppearanceAsync(appearance);
         await Page.Mouse.MoveAsync(0, 0);
         var normal = await SelectBarPage.StyleAsync(bar.First);
         await bar.First.HoverAsync();
@@ -141,7 +142,7 @@ public sealed class SegmentedControlTests : GalleryTest
         await bar.Blocked.HoverAsync();
         var hover = await SelectBarPage.StyleAsync(bar.Blocked);
         Assert.That(hover.Background, Is.EqualTo(disabled.Background));
-        await bar.ToggleAsync("Selected item disabled");
+        await bar.ToggleAsync("First item disabled");
         await bar.ToggleAsync("Disabled");
         await Assertions.Expect(bar.Control).ToHaveAttributeAsync("tabindex", "-1");
         await Assertions.Expect(bar.Second).ToBeDisabledAsync();
@@ -157,7 +158,7 @@ public sealed class SegmentedControlTests : GalleryTest
         await StartPageAsync(theme, "en");
         var bar = new SelectBarPage(Page);
         await bar.InitializeAsync("segmented-control");
-        await bar.Appearance.SelectOptionAsync(appearance);
+        await bar.SetAppearanceAsync(appearance);
         await bar.ToggleAsync("Multiple");
         await bar.ToggleAsync("Icon only");
         var first = await SelectBarPage.StyleAsync(bar.First);
