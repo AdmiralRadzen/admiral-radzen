@@ -24,6 +24,7 @@ public sealed class WasmTests : BrowserTest
             "/components/icon-button-group",
             "/components/menu-button",
             "/components/overflow-menu",
+            "/components/action-bar",
             "/components/multi-button",
             "/components/text-button-menu",
             "/components/tag-menu",
@@ -304,6 +305,25 @@ public sealed class WasmTests : BrowserTest
             var related = page.Locator("#main-content a[href='components/menu']");
             Assert.That(new Uri(new Uri(url), await related.GetAttributeAsync("href")).AbsolutePath,
                 Is.EqualTo("/admiral-radzen/components/menu"));
+        }
+
+        // Column selection and tool disabling work without the server-side smoke host.
+        await page.GotoAsync(url + "components/action-bar");
+        foreach (var nativePane in new[] { false, true })
+        {
+            await page.Locator(nativePane ? "[data-doc-tab=theme]" : "[data-doc-tab=admiral]").ClickAsync();
+            var demo = page.GetByTestId(nativePane ? "group-actions-native-playground" : "group-actions-playground");
+            var columnsButton = demo.Locator("[aria-haspopup=dialog]");
+            await columnsButton.ClickAsync();
+            var columnsPopup = page.Locator(".admiral-group-actions-pane__popup:visible");
+            await Assertions.Expect(columnsPopup.GetByRole(AriaRole.Checkbox).First).ToBeFocusedAsync();
+            await page.Keyboard.PressAsync("Space");
+            await Assertions.Expect(demo.Locator("output")).ToContainTextAsync("Column changes: 1");
+            await page.Keyboard.PressAsync("Escape");
+            await Assertions.Expect(columnsPopup).ToHaveCountAsync(0);
+            await Assertions.Expect(columnsButton).ToBeFocusedAsync();
+            await demo.GetByLabel("SettingsButtonsDisabled", new() { Exact = true }).CheckAsync();
+            await Assertions.Expect(columnsButton).ToBeDisabledAsync();
         }
 
         // Optional layout sections must also compose without the smoke host's shell.

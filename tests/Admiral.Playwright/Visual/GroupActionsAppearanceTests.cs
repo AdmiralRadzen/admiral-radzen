@@ -16,7 +16,7 @@ public sealed class GroupActionsAppearanceTests : GalleryTest
         var preview = Page.Locator(".action-bar-demo-preview");
         var pane = preview.Locator(".admiral-group-actions-pane");
         var action = pane.Locator(".admiral-group-actions-pane__actions > button").First;
-        var size = Page.Locator(".admiral-component-controls select").First;
+        var size = Page.GetByTestId("group-pane-size");
 
         // Act & assert
         foreach (var option in new[]
@@ -67,5 +67,6 @@ public sealed class GroupActionsAppearanceTests : GalleryTest
                 $"Action is vertically aligned at {option}");
             Assert.That(button.Height <= parent.Height + 1, Is.True, $"Action fits pane height at {option}");
         }
+        await Page.ScreenshotAsync(new() { Path = $"{Output}/{theme}-pane-sizes.png" });
     }
 }

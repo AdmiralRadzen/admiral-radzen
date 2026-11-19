@@ -129,6 +129,11 @@ builder.Services.AddAdmiralComponents();
 не применяются. Для вертикального многоточия передайте
 `Icon="admiral:system/more-vertical-outline"`.
 
+`AdmiralGroupActionsPane.SettingsButtonsDisabled` блокирует кнопки колонок и
+настроек и закрывает открытый выбор колонок. Поиск и действия управляются
+независимо. В выборе колонок доступны подписи checkbox-ов, Tab/Space и закрытие
+по Escape с возвратом фокуса на кнопку.
+
 ## Базовые примеры
 
 Layout не требует `@ref`, ручного переноса событий из header в sidebar или

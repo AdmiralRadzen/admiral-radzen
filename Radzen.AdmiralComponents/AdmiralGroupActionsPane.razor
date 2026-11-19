@@ -37,10 +37,12 @@
         {
             <span class="admiral-group-actions-pane__popup-trigger">
                 <span class="admiral-group-actions-pane__popup-anchor" @ref="columnsTrigger">
-                    <RadzenButton class="admiral-group-actions-pane__icon" Icon="admiral:redact/columns-outline"
+                    <RadzenButton @ref="columnsButton" class="admiral-group-actions-pane__icon" Icon="admiral:redact/columns-outline"
                                   Variant="Variant.Text" ButtonStyle="ButtonStyle.Base" Size="@ToolButtonSize"
+                                  Disabled="@SettingsButtonsDisabled"
                                   aria-label="@ConfigureColumnsAriaLabel"
                                   aria-haspopup="dialog"
+                                  aria-controls="@columnsPopupId"
                                   aria-expanded="@(columnsOpen ? "true" : "false")"
                                   Click="ToggleColumns" />
                 </span>
@@ -50,21 +52,19 @@
         {
             <RadzenButton class="admiral-group-actions-pane__icon" Icon="admiral:system/settings-outline"
                           Variant="Variant.Text" ButtonStyle="ButtonStyle.Base" Size="@ToolButtonSize"
-                          aria-label="@SettingsAriaLabel" Click="@(_ => SettingsClicked.InvokeAsync())" />
+                          Disabled="@SettingsButtonsDisabled" aria-label="@SettingsAriaLabel" Click="InvokeSettings" />
         }
     </div>
 </div>
 
-<RadzenPopup @ref="columnsPopup" Lazy="true" CloseOnClickOutside="true"
+<RadzenPopup @ref="columnsPopup" id="@columnsPopupId" Lazy="true" CloseOnClickOutside="true" AutoFocusFirstElement="false"
        Open="OnColumnsOpened" Close="OnColumnsClosed"
-       class="admiral-group-actions-pane__popup" role="dialog" aria-label="@VisibleColumnsAriaLabel">
-    <div class="admiral-group-actions-pane__menu" role="group" aria-label="@VisibleColumnsAriaLabel">
+       class="@PopupCssClass" role="dialog" aria-label="@VisibleColumnsAriaLabel">
+    <div class="admiral-group-actions-pane__menu" @ref="columnsMenu" role="group" aria-label="@VisibleColumnsAriaLabel" @onkeydown="ColumnsKeyDown">
         @foreach (var column in Columns)
         {
-            <label @key="column.Id">
-                <RadzenCheckBox TValue="bool" Value="@column.Visible" Disabled="@column.Disabled"
-                                Change="@((bool value) => ChangeColumn(column, value))" />@column.Text
-            </label>
+            <AdmiralCheckboxField @key="column.Id" Class="admiral-group-actions-pane__column" Text="@column.Text" Value="@column.Visible" Disabled="@column.Disabled"
+                                  ValueChanged="@((bool? value) => ChangeColumn(column, value == true))" />
         }
     </div>
 </RadzenPopup>

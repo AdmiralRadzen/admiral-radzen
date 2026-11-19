@@ -36,7 +36,7 @@ public sealed class DirectActionBarTests : GalleryTest
         var previous = await gallery.NativeResult.InnerTextAsync();
         foreach (var state in new[] { "Disabled", "IsBusy" })
         {
-            await Page.GetByLabel(state, new() { Exact = true }).CheckAsync();
+            await gallery.NativeControls.GetByLabel(state, new() { Exact = true }).CheckAsync();
             await Assertions.Expect(gallery.NativeAction).ToBeDisabledAsync();
             await Assertions.Expect(gallery.NativeToggle).ToBeDisabledAsync();
             await gallery.NativeAction.EvaluateAsync("e => e.click()");
@@ -44,7 +44,7 @@ public sealed class DirectActionBarTests : GalleryTest
             await Assertions.Expect(gallery.NativePopup).ToHaveCountAsync(0);
             await Assertions.Expect(gallery.NativeResult).ToHaveTextAsync(previous);
             await Assertions.Expect(gallery.NativeAction).ToHaveCSSAsync("color", theme == "admiral" ? "rgb(178, 181, 184)" : "rgb(81, 83, 87)");
-            await Page.GetByLabel(state, new() { Exact = true }).UncheckAsync();
+            await gallery.NativeControls.GetByLabel(state, new() { Exact = true }).UncheckAsync();
             await Assertions.Expect(gallery.NativeAction).ToBeEnabledAsync();
             await Assertions.Expect(gallery.NativeToggle).ToBeEnabledAsync();
         }

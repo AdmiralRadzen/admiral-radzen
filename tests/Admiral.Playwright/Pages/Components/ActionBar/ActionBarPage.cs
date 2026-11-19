@@ -7,6 +7,7 @@ internal sealed class ActionBarPage(IPage page) : GalleryPage(page)
     public ILocator NativeToggle => NativeToolbar.Locator(".rz-splitbutton-menubutton");
     public ILocator NativePopup => Page.Locator(".rz-splitbutton-menu:visible");
     public ILocator NativeResult => NativeToolbar.Locator("..").Locator("output");
+    public ILocator NativeControls => NativeToolbar.Locator("..").Locator("..").Locator(".admiral-component-controls");
 
     public async Task InitializeDirectAsync()
     {
