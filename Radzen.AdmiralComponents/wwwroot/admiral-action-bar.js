@@ -1,13 +1,14 @@
 // Only browser geometry crosses interop; partitioning and actions stay in C#.
 export function connect(element, dotnet) {
-    let disposed = false, adaptive = false, frame, pending = false, lastWidth = -1;
+    let disposed = false, adaptive = false, frame, pending = false, lastWidth = -1, contentWidth;
     let focused;
     const rememberFocus = event => { focused = event.target; };
     element.addEventListener('focusin', rememberFocus);
     async function measure() {
         frame = undefined;
-        if (disposed || !adaptive || pending) return;
-        const width = element.getBoundingClientRect().width;
+        if (disposed || !adaptive || pending || contentWidth === undefined) return;
+        // Button widths are layout units: exclude padding/borders and CSS transforms.
+        const width = contentWidth;
         if (Math.abs(width - lastWidth) < 0.5) return;
         lastWidth = width;
         pending = true;
@@ -18,7 +19,11 @@ export function connect(element, dotnet) {
     function schedule() {
         if (!disposed && adaptive && !frame) frame = requestAnimationFrame(measure);
     }
-    const resize = new ResizeObserver(schedule);
+    const resize = new ResizeObserver(entries => {
+        const entry = entries.find(entry => entry.target === element);
+        if (entry) contentWidth = entry.contentRect.width;
+        schedule();
+    });
     resize.observe(element);
     function dispose() {
         disposed = true;
