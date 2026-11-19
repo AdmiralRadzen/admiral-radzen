@@ -125,12 +125,19 @@
 </RadzenSelectBar>
 ```
 
-Для SegmentedControl доступны appearance `--outlined` и `--filled`, а также
+Для SegmentedControl доступны appearance `--outlined` (по умолчанию) и `--filled`, а также
 размеры `--xl`, `--l`, `--m`, `--s` (`xl` используется по умолчанию). Для
 ContentSwitcher доступны обычный и `--primary` appearance, размеры `--l`,
 `--m`, `--s` (`m` используется по умолчанию) и адаптивная ширина `--fill`.
 Параметр `Multiple="true"` у `RadzenSelectBar` даёт checkbox-вариант
 SegmentedControl.
+
+Это CSS-оформление `RadzenSelectBar`, отдельной Admiral-обёртки нет.
+Рабочие примеры: [SegmentedControl](../samples/AdmiralConsumerSmoke/Pages/SegmentedControl.razor).
+Сохраняются `@bind-Value`, `Disabled`, `RadzenSelectBarItem.Disabled` и клавиатура Radzen:
+Tab переводит фокус в группу, стрелки и Home/End выбирают доступный пункт;
+в режиме Multiple Space/Enter переключают текущий пункт. Для пунктов без текста
+задайте `AriaLabel`; у SegmentedControl они получают квадратную геометрию.
 
 ## HorizontalTabs
 

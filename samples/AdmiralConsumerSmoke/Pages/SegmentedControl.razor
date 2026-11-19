@@ -1,0 +1,26 @@
+@page "/components/segmented-control"
+<PageTitle>SegmentedControl</PageTitle>
+<div class="admiral-component-page">
+    <AdmiralGalleryPageHeader Title="SegmentedControl" Description="@T("Группа сегментов с одиночным или множественным выбором.", "A group of segments with single or multiple selection.")"
+        SourceUrl="https://admiralds.github.io/react-ui/?path=/docs/admiral-2-1-segmentedcontrol--docs" />
+    <ComponentDocTabs @bind-Value="tab" />
+    @if (tab == ComponentDocTabs.Api)
+    {
+        <ApiReference Title="RadzenSelectBar + admiral-segmented-control" Rows="@Rows" />
+    }
+    else
+    {
+        <SelectBarPlayground ThemeOnly="@(tab == ComponentDocTabs.Theme)" @key="tab" />
+    }
+</div>
+@code {
+    private string tab = ComponentDocTabs.Admiral;
+    private static string T(string ru, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? ru : en;
+    private static readonly IReadOnlyList<ApiReference.Entry> Rows = [
+        new("Class", "admiral-segmented-control", "Outlined by default; --outlined or --filled select the appearance."),
+        new("Dimension classes", "--xl (default), --l, --m, --s", "56 / 48 / 40 / 32 px. Horizontal layout."),
+        new("Value / Multiple", "TValue / bool", "Single value, or IEnumerable<T> with Multiple=true. Use @bind-Value."),
+        new("Disabled / item.Disabled", "bool", "Disable the group or individual items, including a selected item."),
+        new("Items / AriaLabel", "RadzenSelectBarItem / string", "Radzen API; item Text, Value, Icon and AriaLabel are supported.")
+    ];
+}

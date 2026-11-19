@@ -1966,12 +1966,26 @@ a.rz-button {
   }
 }
 
+// SelectBar buttons do not carry a ButtonStyle class, so the generic button
+// disabled palette does not apply to them.
+.rz-selectbar:not(.admiral-segmented-control):not(.admiral-content-switcher) > .rz-button:disabled {
+  background-color: rgba($rz-black, 0.08);
+  color: #B2B5B8;
+  outline-color: #D7D8DA;
+  cursor: not-allowed;
+  opacity: 1;
+}
+
 .rz-selectbar.admiral-segmented-control,
 .rz-selectbar.admiral-content-switcher {
   outline: none;
 
   &:focus,
   &:focus-visible {
+    outline: none;
+  }
+
+  > .rz-button {
     outline: none;
   }
 
@@ -2022,7 +2036,7 @@ a.rz-button {
     }
   }
 
-  &.admiral-segmented-control--outlined > .rz-button {
+  &:not(.admiral-segmented-control--filled) > .rz-button {
     border: var(--rz-border-width) solid var(--rz-primary);
     background: transparent;
     color: var(--rz-primary);
@@ -2047,7 +2061,7 @@ a.rz-button {
       color: #FFFFFF;
     }
 
-    &:disabled:not(.rz-state-active) {
+    &:disabled {
       border-color: var(--rz-primary);
       background: transparent;
       color: #B2B5B8;
@@ -2064,6 +2078,7 @@ a.rz-button {
       color: #252629;
 
       &:not(:first-child) {
+        margin-inline-start: 0;
         border-inline-start: var(--rz-border-width) solid transparent;
       }
 
@@ -2081,11 +2096,34 @@ a.rz-button {
         color: #FFFFFF;
       }
 
-      &:disabled:not(.rz-state-active) {
+      &:disabled {
+        background-color: rgba($rz-black, 0.08);
+        border-color: transparent;
         color: #B2B5B8;
         opacity: 1;
       }
     }
+  }
+
+  > .rz-button {
+    &.rz-button-icon-only {
+      width: var(--admiral-segment-height);
+      padding: 0;
+    }
+
+    &.rz-state-active:not(:disabled):hover {
+      border-color: #0046E2;
+      background-color: #0046E2;
+    }
+
+    &.rz-state-active:not(:disabled):active {
+      border-color: #0132B0;
+      background-color: #0132B0;
+    }
+  }
+
+  &:not(.admiral-segmented-control--filled) > .rz-button.rz-state-active + .rz-button.rz-state-active {
+    box-shadow: -1px 0 #FFFFFF;
   }
 
   &.admiral-segmented-control--l {

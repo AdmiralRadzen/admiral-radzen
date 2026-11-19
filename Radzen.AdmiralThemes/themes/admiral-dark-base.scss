@@ -1984,12 +1984,26 @@ a.rz-button {
   }
 }
 
+// SelectBar buttons do not carry a ButtonStyle class, so the generic button
+// disabled palette does not apply to them.
+.rz-selectbar:not(.admiral-segmented-control):not(.admiral-content-switcher) > .rz-button:disabled {
+  background-color: rgba($rz-white, 0.08);
+  color: #515357;
+  outline-color: #3B3C3E;
+  cursor: not-allowed;
+  opacity: 1;
+}
+
 .rz-selectbar.admiral-segmented-control,
 .rz-selectbar.admiral-content-switcher {
   outline: none;
 
   &:focus,
   &:focus-visible { outline: none; }
+
+  > .rz-button {
+    outline: none;
+  }
 
   > .rz-button:focus-visible,
   &:focus-visible > .rz-button.rz-state-focused:not(.rz-state-disabled) {
@@ -2038,7 +2052,7 @@ a.rz-button {
     }
   }
 
-  &.admiral-segmented-control--outlined > .rz-button {
+  &:not(.admiral-segmented-control--filled) > .rz-button {
     border: var(--rz-border-width) solid var(--rz-primary);
     background: transparent;
     color: var(--rz-primary);
@@ -2058,7 +2072,7 @@ a.rz-button {
       color: #FFFFFF;
     }
 
-    &:disabled:not(.rz-state-active) {
+    &:disabled {
       border-color: var(--rz-primary);
       background: transparent;
       color: #515357;
@@ -2074,7 +2088,8 @@ a.rz-button {
       background-color: rgba($rz-white, 0.08);
       color: #E3E5E7;
 
-      &:not(:first-child) { border-inline-start: var(--rz-border-width) solid transparent; }
+      &:not(:first-child) {
+        margin-inline-start: 0; border-inline-start: var(--rz-border-width) solid transparent; }
       &:hover:not(:disabled, .rz-state-active) { background-color: rgba($rz-white, 0.12); }
       &:active:not(:disabled, .rz-state-active) { background-color: rgba($rz-white, 0.16); }
 
@@ -2084,11 +2099,34 @@ a.rz-button {
         color: #FFFFFF;
       }
 
-      &:disabled:not(.rz-state-active) {
+      &:disabled {
+        background-color: rgba($rz-white, 0.08);
+        border-color: transparent;
         color: #515357;
         opacity: 1;
       }
     }
+  }
+
+  > .rz-button {
+    &.rz-button-icon-only {
+      width: var(--admiral-segment-height);
+      padding: 0;
+    }
+
+    &.rz-state-active:not(:disabled):hover {
+      border-color: #5290FF;
+      background-color: #5290FF;
+    }
+
+    &.rz-state-active:not(:disabled):active {
+      border-color: #689FFF;
+      background-color: #689FFF;
+    }
+  }
+
+  &:not(.admiral-segmented-control--filled) > .rz-button.rz-state-active + .rz-button.rz-state-active {
+    box-shadow: -1px 0 #1B1C1D;
   }
 
   &.admiral-segmented-control--l {
