@@ -32,6 +32,7 @@ internal static class DocsCatalog
             new("ButtonGroup", "components/button-groups"),
             new("IconButtonGroup", "components/icon-button-group"),
             new("MenuButton", "components/menu-button"),
+            new("OverflowMenu", "components/overflow-menu"),
             new("MultiButton", "components/multi-button"),
             new("TextButtonMenu", "components/text-button-menu"),
             new("TagMenu", "components/tag-menu"),

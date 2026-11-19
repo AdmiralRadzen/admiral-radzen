@@ -123,6 +123,12 @@ builder.Services.AddAdmiralComponents();
 | `AdmiralTag` | Статическая или интерактивная статусная метка M/S |
 | `AdmiralUploadStatus` | Состояние загрузки отдельного файла |
 
+`AdmiralOverflowMenu` использует размеры IconPlacement: S — иконка 16 px с
+отступами 4 px (место 24 px), M — 20/6/32 px, L — 24/6/36 px.
+Значение XL сохранено как синоним L; размеры полноразмерного IconButton к нему
+не применяются. Для вертикального многоточия передайте
+`Icon="admiral:system/more-vertical-outline"`.
+
 ## Базовые примеры
 
 Layout не требует `@ref`, ручного переноса событий из header в sidebar или

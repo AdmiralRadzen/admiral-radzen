@@ -6,6 +6,53 @@
 
 .admiral-menu__trigger { display: inline-flex; max-width: 100%; }
 
+.admiral-overflow-menu__button {
+  --admiral-overflow-icon-size: 24px;
+  --admiral-overflow-offset: 6px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: var(--admiral-overflow-icon-size);
+  height: var(--admiral-overflow-icon-size);
+  margin: var(--admiral-overflow-offset);
+  padding: 0;
+  border: 0;
+  border-radius: var(--admiral-radius-small, 4px);
+  background: transparent;
+  color: $admiral-button-neutral-50;
+  appearance: none;
+  cursor: pointer;
+
+  &--s { --admiral-overflow-icon-size: 16px; --admiral-overflow-offset: 4px; }
+  &--m { --admiral-overflow-icon-size: 20px; }
+  &--primary { color: $admiral-button-primary-60; }
+  &--danger { color: $admiral-button-danger-60; }
+
+  > * { pointer-events: none; }
+  > .admiral-icon { position: relative; }
+  &:disabled { color: $admiral-button-neutral-30; cursor: not-allowed; }
+  &:not(:disabled) {
+    &[aria-expanded='true'] > .admiral-overflow-menu__highlight { background: #{if($theme-dark, rgba(#FFFFFF, 0.09), rgba(#000000, 0.09))}; }
+    &:hover > .admiral-overflow-menu__highlight { background: $admiral-button-hover; }
+    &:active > .admiral-overflow-menu__highlight { background: $admiral-button-press; }
+    &:focus-visible {
+      outline: 2px solid $admiral-button-primary-60;
+      outline-offset: 2px;
+      > .admiral-overflow-menu__highlight { background: transparent; }
+    }
+  }
+}
+
+.admiral-overflow-menu__highlight {
+  position: absolute;
+  inset: calc(-1 * var(--admiral-overflow-offset));
+  border-radius: 50%;
+  background: transparent;
+}
+
 .admiral-menu__popup {
   position: absolute;
   z-index: 1100;

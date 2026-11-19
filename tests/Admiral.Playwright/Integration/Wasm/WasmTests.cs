@@ -22,6 +22,8 @@ public sealed class WasmTests : BrowserTest
             "/components/button",
             "/components/button-groups",
             "/components/icon-button-group",
+            "/components/menu-button",
+            "/components/overflow-menu",
             "/components/multi-button",
             "/components/text-button-menu",
             "/components/tag-menu",
@@ -281,8 +283,8 @@ public sealed class WasmTests : BrowserTest
         await Assertions.Expect(floatingDirect).ToBeDisabledAsync();
         await Assertions.Expect(floatingDirect.Locator(".admiral-floating-button__content")).ToHaveCSSAsync("color", "rgb(81, 83, 87)");
 
-        // The three menu-action pages share working examples with the package consumer.
-        foreach (var route in new[] { "multi-button", "text-button-menu", "tag-menu" })
+        // Menu-action pages share working examples with the package consumer.
+        foreach (var route in new[] { "menu-button", "overflow-menu", "multi-button", "text-button-menu", "tag-menu" })
         {
             await page.GotoAsync(url + "components/" + route);
             var demo = page.GetByTestId("menu-action-playground");
