@@ -95,8 +95,8 @@ $admiral-file-text-color: if($theme-dark, #E3E5E7, #252629);
 .admiral-upload-file--m {
   min-height: 40px;
   padding: 10px 16px;
-  .admiral-upload-file__content { display: flex; align-items: center; }
-  .admiral-upload-file__meta { margin-inline-start: 4px; }
+  .admiral-upload-file__summary { display: flex; align-items: center; gap: 4px; }
+  .admiral-upload-file__meta { flex-shrink: 0; max-width: 50%; }
   > .rz-button {
     flex-basis: 20px;
     width: 20px;
@@ -106,6 +106,8 @@ $admiral-file-text-color: if($theme-dark, #E3E5E7, #252629);
     .rzi { font-size: 20px; }
   }
 }
+.admiral-upload-file__meta { color: var(--rz-text-secondary-color); }
+.admiral-upload-file__error { overflow-wrap: anywhere; }
 .admiral-upload-file--queue {
   border-color: var(--rz-base-300);
   color: var(--rz-base-300);
