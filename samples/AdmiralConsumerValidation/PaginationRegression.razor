@@ -6,13 +6,17 @@
 <output data-testid="pagination-theme">@theme</output>
 <AdmiralPaginationOne Page="@(page)" PageChanged="OnPageChanged"
                       PageSize="@pageSize" PageSizeChanged="OnPageSizeChanged"
-                      TotalItems="15" PageSizeOptions="@(new[] { 10, 20 })"
+                      TotalItems="@totalItems" PageSizeOptions="@(new[] { 10, 20 })"
                       AriaLabel="Pagination reset regression" />
 <output data-testid="pagination-model" role="status">Page: @(page) · PageSize: @pageSize · PageChanged: @pageChanges · PageSizeChanged: @pageSizeChanges</output>
+<button type="button" @onclick="ClearResults">Clear results</button>
+<AdmiralPaginationOne Simple="true" Page="2" PageSize="1500000000"
+                      TotalItems="@int.MaxValue" AriaLabel="Large result set" />
 
 @code {
     private int page = 2;
     private int pageSize = 10;
+    private int totalItems = 15;
     private int pageChanges;
     private int pageSizeChanges;
     private string theme = "Light";
@@ -22,5 +26,13 @@
 
     private void OnPageChanged(int next) { page = next; pageChanges++; }
     private void OnPageSizeChanged(int next) { pageSize = next; pageSizeChanges++; }
+    private void ClearResults()
+    {
+        page = 2;
+        pageSize = 10;
+        totalItems = 0;
+        pageChanges = 0;
+        pageSizeChanges = 0;
+    }
     private void ToggleTheme() => theme = theme == "Light" ? "Dark" : "Light";
 }

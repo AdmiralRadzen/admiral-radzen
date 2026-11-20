@@ -68,12 +68,13 @@ public partial class AdmiralPaginationOne
     public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
     private int SafePageSize => Math.Max(PageSize, 1);
-    private int TotalPages => Math.Max((int)Math.Ceiling(Math.Max(TotalItems, 0) / (double)SafePageSize), 1);
+    private int SafeTotalItems => Math.Max(TotalItems, 0);
+    private int TotalPages => Math.Max((int)Math.Ceiling(SafeTotalItems / (double)SafePageSize), 1);
     private int EffectivePage => Math.Clamp(Page, 1, TotalPages);
-    private int RangeStart => TotalItems == 0 ? 0 : Math.Min(SafePageSize * (EffectivePage - 1) + 1, TotalItems);
-    private int RangeEnd => Math.Min(SafePageSize * EffectivePage, Math.Max(TotalItems, 0));
+    private int RangeStart => SafeTotalItems == 0 ? 0 : SafePageSize * (EffectivePage - 1) + 1;
+    private int RangeEnd => (int)Math.Min((long)SafePageSize * EffectivePage, SafeTotalItems);
     private IEnumerable<int> PageOptions => Enumerable.Range(1, TotalPages);
-    private string ItemRangeText => string.Format(ItemRangeFormat, RangeStart, RangeEnd, Math.Max(TotalItems, 0));
+    private string ItemRangeText => string.Format(ItemRangeFormat, RangeStart, RangeEnd, SafeTotalItems);
     private string PageRangeText => string.Format(PageRangeFormat, TotalPages);
     private string PageAriaLabel => string.Format(PageSelectAriaLabelFormat, EffectivePage, TotalPages);
     private ButtonSize ButtonDimension => Size == AdmiralPaginationSize.Small ? ButtonSize.ExtraSmall : ButtonSize.Small;
@@ -97,12 +98,10 @@ public partial class AdmiralPaginationOne
             return;
         }
 
-        // Capture the current page before the consumer updates PageSize. The new
-        // size can clamp EffectivePage to 1 while the bound Page still holds an
-        // older value (for example, page 2 of 15 items when changing 10 to 20).
-        var resetPage = EffectivePage != 1;
         await PageSizeChanged.InvokeAsync(pageSize);
-        if (resetPage && Page != 1)
+        // The displayed page may already be clamped after the item count shrank.
+        // Reset the consumer's page so it cannot return to a stale page later.
+        if (Page != 1)
         {
             await PageChanged.InvokeAsync(1);
         }

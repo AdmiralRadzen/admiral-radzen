@@ -239,6 +239,10 @@ $admiral-pagination-press: if($theme-dark, rgba(#FFFFFF, 0.12), rgba(#000000, 0.
   }
 }
 
+.rz-pager .rz-pager-element:disabled {
+  color: var(--rz-text-disabled-color);
+}
+
 .rz-data-grid.admiral-pagination-two--s,
 .rz-datatable.admiral-pagination-two--s {
   .rz-pager .rz-pager-element {
