@@ -5314,11 +5314,11 @@ button.admiral-tag--clickable:focus-visible { outline: 0.125rem solid var(--rz-p
       background-color: var(--rz-base-200);
     }
 
-    &:has(~ .rz-steps-current)::after {
+    &:not(.rz-state-disabled):has(~ .rz-steps-current)::after {
       background-color: var(--rz-primary);
     }
 
-    &:has(~ .rz-steps-current) {
+    &:not(.rz-state-disabled):has(~ .rz-steps-current) {
       .rz-steps-number {
         background: var(--rz-primary);
         color: var(--rz-white);
@@ -5341,6 +5341,10 @@ button.admiral-tag--clickable:focus-visible { outline: 0.125rem solid var(--rz-p
     color: var(--rz-text-title-color);
     line-height: 1.25rem;
     margin-inline: 0;
+  }
+
+  .rz-steps-item.rz-state-disabled .rz-steps-title {
+    color: var(--rz-text-disabled-color);
   }
 
   .rz-widget-content {

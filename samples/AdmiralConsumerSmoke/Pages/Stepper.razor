@@ -19,8 +19,15 @@
         <section class="admiral-component-page__section">
             <h2>RadzenSteps + Admiral theme</h2>
             <p>@T("Прямой RadzenSteps использует SelectedIndex и RadzenStepsItem. Тема оформляет шаги, но не добавляет состояния Redo/Warning дочернего AdmiralStep и индикатор AdmiralProgressStepper с его текстовыми форматами.", "Direct RadzenSteps uses SelectedIndex and RadzenStepsItem. The theme styles steps but does not add AdmiralStep Redo/Warning states or AdmiralProgressStepper's progress indicator and label formats.")</p>
-            <div class="admiral-component-playground"><div class="admiral-component-playground__preview">
-                <RadzenSteps @bind-SelectedIndex="directIndex"><Steps><RadzenStepsItem Text="Details" /><RadzenStepsItem Text="Documents" /><RadzenStepsItem Text="Complete" /></Steps></RadzenSteps>
+            <div class="admiral-component-playground" data-testid="native-stepper"><div class="admiral-component-playground__preview">
+                <RadzenSteps @bind-SelectedIndex="directIndex">
+                    <Steps>
+                        <RadzenStepsItem Text="Details">Details panel</RadzenStepsItem>
+                        <RadzenStepsItem Text="Documents" Disabled="true" />
+                        <RadzenStepsItem Text="Confirmation">Confirmation panel</RadzenStepsItem>
+                        <RadzenStepsItem Text="Complete">Complete panel</RadzenStepsItem>
+                    </Steps>
+                </RadzenSteps>
                 <output aria-live="polite">SelectedIndex: @directIndex</output>
             </div></div>
             <CopyableRazorExample Code="@DirectCode" Title="Razor · direct Radzen" />
@@ -42,6 +49,16 @@
             </div></div>
             <CopyableRazorExample Code="@AdmiralCode" Title="Razor · AdmiralStepper" />
         </section>
+        <section class="admiral-component-page__section" data-testid="local-stepper">
+            <h2>@T("Локальный выбор шага", "Local step selection")</h2>
+            <AdmiralStepper ActiveStep="1" Orientation="@orientation" HideLastStepLine="true">
+                <AdmiralStep Click="@(_ => localClicks++)">Review details</AdmiralStep>
+                <AdmiralStep>Document check</AdmiralStep>
+                <AdmiralStep>Done</AdmiralStep>
+            </AdmiralStepper>
+            <RadzenButton Text="@T("Обновить счётчик", "Update counter")" Click="@(_ => localParentRenders++)" />
+            <output aria-live="polite">@localClicks / @localParentRenders</output>
+        </section>
         <section class="admiral-component-page__section"><h2>@T("Состояния шагов", "Step states")</h2><AdmiralStepper Orientation="AdmiralStepperOrientation.Vertical" ActiveStep="2" HideLastStepLine="true" StepWidth="18rem"><AdmiralStep Completed="true">Completed</AdmiralStep><AdmiralStep Completed="true" Redo="true">Redo</AdmiralStep><AdmiralStep Error="true">Error</AdmiralStep><AdmiralStep Warning="true" Active="false">Warning</AdmiralStep><AdmiralStep Disabled="true">Disabled</AdmiralStep></AdmiralStepper></section>
         <section class="admiral-component-page__section"><h2>ProgressStepper</h2>
             <div class="admiral-component-playground"><div class="admiral-component-playground__preview">
@@ -56,7 +73,7 @@
     private string tab = ComponentDocTabs.Admiral;
     private static string T(string ru, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? ru : en;
     private static readonly IReadOnlyList<string> Steps = ["Details", "Documents", "Confirmation", "Complete"];
-    private int activeStep = 1, progressIndex = 1, directIndex;
+    private int activeStep = 1, progressIndex = 1, directIndex, localClicks, localParentRenders;
     private bool mobile, progressMobile = true, showActions = true;
     private AdmiralStepperOrientation orientation;
     private string lastEvent = "—", progressEvent = "—";
