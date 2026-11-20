@@ -30,6 +30,7 @@ public sealed class AccordionKeyboardTests : GalleryTest
         await Page.WaitForFunctionAsync(
             "() => document.querySelector('.rz-accordion-header button').getAttribute('aria-expanded') === 'true'");
 
-        await Assertions.Expect(Page.Locator(".admiral-accordion-item-disabled button")).ToBeDisabledAsync();
+        await Assertions.Expect(Page.Locator(".rz-accordion").GetByRole(
+            AriaRole.Button, new() { Name = "Unavailable section" })).ToBeDisabledAsync();
     }
 }

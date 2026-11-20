@@ -699,7 +699,7 @@ $accordion-item-line-height: 1.5rem !default;
 $accordion-item-font-size: 1rem !default;
 $accordion-item-font-weight: 550 !default;
 $accordion-icon-margin-inline: 0 0.75rem !default;
-$accordion-toggle-icon-margin-inline: 0 0 0.5rem !default;
+$accordion-toggle-icon-margin-inline: 0.5rem 0 !default;
 $accordion-toggle-icon-order: 1 !default;
 $accordion-selected-color: var(--rz-text-title-color) !default;
 $accordion-hover-color: var(--rz-text-title-color) !default;
@@ -1729,58 +1729,7 @@ a.rz-button {
 
 // Layout and Containers
 
-.rz-accordion {
-  width: 100%;
-
-  .rz-accordion-header {
-    > a,
-    > button {
-      width: 100%;
-      justify-content: flex-start;
-      text-align: start;
-
-      &:hover {
-        background-color: rgba($rz-black, 0.05);
-      }
-
-      &:active {
-        background-color: rgba($rz-black, 0.08);
-      }
-    }
-
-    > a > span:not(.rz-accordion-toggle-icon),
-    > button > span:not(.rz-accordion-toggle-icon) {
-      flex: 1 1 auto;
-      text-align: start;
-    }
-
-    &.admiral-accordion-item-disabled {
-      color: #515357;
-
-      > a,
-      > button {
-        color: #515357;
-        cursor: not-allowed;
-
-        &:hover,
-        &:active {
-          background-color: transparent;
-        }
-      }
-
-      .rz-accordion-toggle-icon {
-        color: #515357;
-      }
-    }
-  }
-
-  .rz-accordion-toggle-icon {
-    width: 1.5rem;
-    height: 1.5rem;
-    font-size: 1.5rem;
-    color: var(--rz-base-700);
-  }
-}
+@import 'admiral-accordion';
 
 // Inputs and Forms
 

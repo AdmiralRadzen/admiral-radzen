@@ -6,6 +6,23 @@ namespace Admiral.Playwright.Integration.Wasm;
 public sealed class WasmTests : BrowserTest
 {
     [Test]
+    public async Task AccordionExpandsAndAppliesCompactSizeUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/accordion");
+
+        var demo = page.GetByTestId("accordion-demo");
+        await demo.GetByRole(AriaRole.Combobox, new() { Name = "Size" }).SelectOptionAsync("m");
+        var header = demo.GetByRole(AriaRole.Button, new() { Name = "Payment details" });
+        await Assertions.Expect(header).ToHaveCSSAsync("font-size", "14px");
+        await header.ClickAsync();
+        await Assertions.Expect(demo.GetByRole(AriaRole.Status)).ToHaveTextAsync("Opened section 1");
+    }
+
+    [Test]
     public async Task ModalOpensAndReturnsActionUnderStaticProjectSubpathAsync()
     {
         var host = Own(await AppHost.StartWasmAsync());

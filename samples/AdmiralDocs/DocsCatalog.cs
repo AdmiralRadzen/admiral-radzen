@@ -73,6 +73,7 @@ internal static class DocsCatalog
         ]),
         new("Data Display", "Отображение данных",
         [
+            new("Accordion", "components/accordion"),
             new("Divider", "components/divider"),
             new("Badge", "components/badge"),
             new("Chips", "components/chips"),
