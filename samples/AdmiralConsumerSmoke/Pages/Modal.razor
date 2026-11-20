@@ -1,0 +1,141 @@
+@page "/components/modal"
+@inject DialogService Dialogs
+
+<PageTitle>Modal</PageTitle>
+
+<div class="admiral-component-page">
+    <AdmiralGalleryPageHeader Title="Modal"
+        Description="@T("Диалог для подтверждения действия или просмотра деталей.", "A dialog for confirming an action or viewing details.")"
+        SourceUrl="https://admiralds.github.io/react-ui/?path=/docs/admiral-2-1-modal--docs" />
+    <ComponentDocTabs @bind-Value="tab" />
+
+    @if (tab == ComponentDocTabs.Api)
+    {
+        <section class="admiral-component-page__section">
+            <h2>@SmokeL["Usage"]</h2>
+            <p>@T("Открывайте RadzenDialog через DialogService. Для оформления Admiral задайте admiral-dialog и один из классов размера: admiral-dialog--s, --m, --l или --xl.", "Open RadzenDialog via DialogService. For Admiral styling, set admiral-dialog and one of the size classes admiral-dialog--s, --m, --l or --xl.")</p>
+            <ApiReference Title="DialogOptions" Rows="@Rows" />
+        </section>
+    }
+    else
+    {
+        <section class="admiral-component-page__section">
+            <h2>@(Styled ? "Admiral Modal" : "RadzenDialog + Admiral theme")</h2>
+            <div class="admiral-component-playground" data-testid="modal-demo">
+                <div class="admiral-component-playground__preview">
+                    <RadzenButton Text="@T("Открыть диалог", "Open dialog")" Click="OpenAsync" />
+                    <output role="status">@result</output>
+                </div>
+                <div class="admiral-component-controls">
+                    @if (Styled)
+                    {
+                        <label><span>@SmokeL["Size"]</span>
+                            <select @bind="size"><option value="s">S</option><option value="m">M</option><option value="l">L</option><option value="xl">XL</option></select>
+                        </label>
+                    }
+                    <label class="admiral-component-controls__check"><input type="checkbox" @bind="longTitle" /> @T("Длинный заголовок", "Long title")</label>
+                    <label class="admiral-component-controls__check"><input type="checkbox" @bind="longContent" /> @T("Длинное содержимое", "Long content")</label>
+                    <label class="admiral-component-controls__check"><input type="checkbox" @bind="showClose" /> @T("Кнопка закрытия", "Close button")</label>
+                    <label class="admiral-component-controls__check"><input type="checkbox" @bind="closeOnEscape" /> @T("Закрытие по Escape", "Close on Escape")</label>
+                    <label class="admiral-component-controls__check"><input type="checkbox" @bind="closeOnOverlay" /> @T("Закрытие по подложке", "Close on overlay click")</label>
+                </div>
+            </div>
+            <CopyableRazorExample Code="@ExampleCode" Title="Razor" />
+        </section>
+    }
+</div>
+
+@code {
+    private string tab = ComponentDocTabs.Admiral;
+    private string size = "m";
+    private string result = "";
+    private bool longTitle, longContent;
+    private bool showClose = true, closeOnEscape = true, closeOnOverlay = true;
+
+    private bool Styled => tab == ComponentDocTabs.Admiral;
+    private string DialogTitle => longTitle
+        ? "InternationalTransactionArchiveExportConfiguration"
+        : T("Детали операции", "Transaction details");
+    private string? ModalClass => Styled
+        ? $"admiral-dialog admiral-dialog--{size}{(longContent ? " admiral-dialog--scroll" : "")}"
+        : null;
+
+    private async Task OpenAsync()
+    {
+        var choice = await Dialogs.OpenAsync(DialogTitle, Content, new DialogOptions
+        {
+            CssClass = ModalClass,
+            Height = Styled && longContent ? "44rem" : null,
+            ShowClose = showClose,
+            CloseAriaLabel = T("Закрыть диалог", "Close dialog"),
+            AutoFocusFirstElement = true,
+            CloseDialogOnEsc = closeOnEscape,
+            CloseDialogOnOverlayClick = closeOnOverlay
+        });
+        result = choice switch
+        {
+            true => T("Подтверждено", "Confirmed"),
+            false => T("Отменено", "Cancelled"),
+            _ => T("Закрыто", "Dismissed")
+        };
+    }
+
+    private RenderFragment Content(DialogService dialog) => @<RadzenStack Gap="1rem"
+        class="@(Styled && longContent ? "admiral-dialog__scroll-layout" : null)">
+        @if (longContent && !Styled)
+        {
+            <RadzenLayout Style="height:10rem">
+                <RadzenBody>@Details</RadzenBody>
+            </RadzenLayout>
+        }
+        else
+        {
+            <div class="@(longContent ? "admiral-dialog__scroll-content" : null)">@Details</div>
+        }
+        <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End" Gap="1rem"
+                     class="@(Styled ? "admiral-dialog__actions" : null)">
+            <RadzenButton Text="@T("Отмена", "Cancel")" ButtonStyle="ButtonStyle.Secondary" Click="@(() => dialog.Close(false))" />
+            <RadzenButton Text="@T("Подтвердить", "Confirm")" Click="@(() => dialog.Close(true))" />
+        </RadzenStack>
+    </RadzenStack>;
+
+    private RenderFragment Details => @<div>
+        @for (var line = 1; line <= (longContent ? 24 : 1); line++)
+        {
+            <p>@line. @T("Проверьте реквизиты и назначение платежа.", "Review the recipient details and payment reference.")</p>
+        }
+    </div>;
+
+    private string ExampleCode => $$"""
+        @inject DialogService Dialogs
+
+        <RadzenButton Text="Open dialog" Click="OpenAsync" />
+
+        @code {
+            private Task OpenAsync() => Dialogs.OpenAsync("Transaction details", dialog => @<RadzenStack Gap="1rem">
+                <p>Review the recipient details and payment reference.</p>
+                <RadzenStack Orientation="Orientation.Horizontal" Gap="1rem" JustifyContent="JustifyContent.End"{{(Styled ? """ class="admiral-dialog__actions" """ : " ")}}>
+                    <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Secondary" Click="@(() => dialog.Close(false))" />
+                    <RadzenButton Text="Confirm" Click="@(() => dialog.Close(true))" />
+                </RadzenStack>
+            </RadzenStack>, new DialogOptions
+            {
+                {{(Styled ? $"CssClass = \"admiral-dialog admiral-dialog--{size}\"," : "")}}
+                ShowClose = true,
+                CloseDialogOnEsc = true,
+                CloseDialogOnOverlayClick = true
+            });
+        }
+        """;
+
+    private static readonly IReadOnlyList<ApiReference.Entry> Rows =
+    [
+        new("CssClass", "string?", "Selects the optional Admiral layout and size."),
+        new("ShowClose / CloseAriaLabel", "bool / string?", "Visibility and accessible name of the close button."),
+        new("CloseDialogOnEsc / CloseDialogOnOverlayClick", "bool / bool", "Allow dismissal via Escape or the backdrop."),
+        new("DialogService.Close(result)", "object?", "Closes the current dialog and completes OpenAsync with the result.")
+    ];
+
+    private static string T(string ru, string en) =>
+        System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? ru : en;
+}

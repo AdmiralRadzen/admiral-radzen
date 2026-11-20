@@ -3750,8 +3750,15 @@ a.rz-button {
   color: var(--rz-base-900);
 }
 
+.rz-dialog-title,
+.rz-dialog-side-title {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
 .rz-dialog-titlebar-close,
 .rz-dialog-side-titlebar-close {
+  flex-shrink: 0;
   width: 2rem;
   height: 2rem;
   margin-inline-start: 1rem;
@@ -3767,6 +3774,11 @@ a.rz-button {
     outline: 0.125rem solid var(--rz-primary);
     outline-offset: 0.125rem;
   }
+}
+
+.rz-dialog.admiral-dialog {
+  max-height: 90vh;
+  max-height: 90dvh;
 }
 
 body .rz-dialog.admiral-dialog.admiral-dialog--s {
@@ -3925,6 +3937,7 @@ body .rz-dialog.admiral-dialog.admiral-dialog--xl {
   .rz-dialog.admiral-dialog:not(.rz-dialog-confirm):not(.rz-dialog-alert) {
     width: calc(100% - 2rem) !important;
     max-height: 84vh;
+    max-height: 84dvh;
   }
 
   .admiral-dialog .rz-dialog-titlebar {
@@ -4306,7 +4319,7 @@ body .rz-dialog.admiral-dialog.admiral-dialog--xl {
   scrollbar-gutter: stable;
 }
 
-body:has(.rz-dialog.rz-open) .rz-body,
+body:has(.rz-dialog.rz-open) .rz-body:not(:where(.rz-dialog *)),
 body:has(.admiral-drawer-backdrop--modal) .rz-body {
   overflow: hidden;
 }
@@ -4315,11 +4328,11 @@ body:has(.admiral-drawer-backdrop--modal) .rz-body {
   transform: none;
 }
 
-// Radzen's mobile 100vw rule is intended for the root layout. Nested layouts
-// must stay constrained by their parent container.
+// Radzen's mobile 100vw rule is intended for the root layout. Layouts inside
+// another layout or modal must stay constrained by their parent container.
 
 @media (max-width: 768px) {
-  .rz-layout .rz-layout:not(:has(> .rz-sidebar:nth-of-type(2))) {
+  :is(.rz-layout, .rz-dialog) .rz-layout:not(:has(> .rz-sidebar:nth-of-type(2))) {
     > .rz-header,
     > .rz-footer,
     > .rz-body {

@@ -89,6 +89,7 @@ internal static class DocsCatalog
         ]),
         new("Feedback", "Обратная связь",
         [
+            new("Modal", "components/modal"),
             new("Skeleton", "components/skeleton"),
             new("Tooltip", "components/tooltip"),
             new("Hint", "components/hint"),

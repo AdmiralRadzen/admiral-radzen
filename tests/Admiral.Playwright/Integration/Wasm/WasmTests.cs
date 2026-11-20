@@ -6,6 +6,22 @@ namespace Admiral.Playwright.Integration.Wasm;
 public sealed class WasmTests : BrowserTest
 {
     [Test]
+    public async Task ModalOpensAndReturnsActionUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/modal");
+
+        var demo = page.GetByTestId("modal-demo");
+        await demo.GetByRole(AriaRole.Button, new() { Name = "Open dialog" }).ClickAsync();
+        var modal = page.GetByRole(AriaRole.Dialog, new() { Name = "Transaction details" });
+        await modal.GetByRole(AriaRole.Button, new() { Name = "Confirm" }).ClickAsync();
+        await Assertions.Expect(demo.GetByRole(AriaRole.Status)).ToHaveTextAsync("Confirmed");
+    }
+
+    [Test]
     public async Task SideMenuExpandsAndNavigatesUnderStaticProjectSubpathAsync()
     {
         var host = Own(await AppHost.StartWasmAsync());

@@ -180,6 +180,7 @@
         ("Pagination", "/components/pagination"), ("Tabs", "/components/tabs"),
         ("Breadcrumbs", "/components/breadcrumbs"), ("Avatar", "/components/avatar"),
         ("SideMenu", "/components/side-menu"),
+        ("Modal", "/components/modal"),
         ("GlobalSearch", "/components/global-search"), ("Progress", "/components/progress"),
         ("Spinner", "/components/spinner"), ("StatusIndicator", "/components/status-indicator"),
         ("Layout", "/components/layout"), ("Grid", "/components/grid")
@@ -207,7 +208,7 @@
             "/components/pills", "/components/tag", "/components/lists", "/components/scroll-container",
             "/components/carousel", "/components/image-viewer", "/tables", "/components/avatar", "/components/status-indicator", "/components/grid"]),
         ("Feedback", "Обратная связь", "admiral:service/info-outline", [
-            "/components/skeleton", "/components/tooltip", "/components/hint", "/components/toast", "/components/progress", "/components/spinner"])
+            "/components/modal", "/components/skeleton", "/components/tooltip", "/components/hint", "/components/toast", "/components/progress", "/components/spinner"])
     ];
     private string CategoryName((string Name, string Russian, string Icon, string[] Hrefs) category) =>
         CurrentCulture == "ru" ? category.Russian : category.Name;
@@ -271,6 +272,7 @@
             ["/components/tabs"] = "вкладки horizontal tabs tabmenu",
             ["/components/breadcrumbs"] = "хлебные крошки breadcrumb путь",
             ["/components/side-menu"] = "боковое меню sidebar группы навигация",
+            ["/components/modal"] = "модальное окно диалог radzendialog",
             ["/components/avatar"] = "аватар группа аватаров",
             ["/components/global-search"] = "глобальный поиск подсказки",
             ["/components/progress"] = "прогресс загрузка прогрессбар",
