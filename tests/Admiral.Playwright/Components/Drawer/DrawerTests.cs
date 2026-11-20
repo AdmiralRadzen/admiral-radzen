@@ -5,6 +5,35 @@ namespace Admiral.Playwright.Components.Drawer;
 [Category("Drawer")]
 public sealed class DrawerTests : GalleryTest
 {
+    [TestCase("admiral")]
+    [TestCase("admiral-dark")]
+    public async Task EscapeClosesOnlyTheInnermostDrawerAndRestoresItsOpenerAsync(string theme)
+    {
+        await StartPageAsync(theme, "ru");
+        var drawer = new DrawerPage(Page);
+        await drawer.InitializeAsync();
+        await Page.GetByRole(AriaRole.Checkbox, new() { Name = "Вложенный Drawer" }).CheckAsync();
+        await drawer.OpenAsync();
+
+        var outer = Page.GetByRole(AriaRole.Dialog, new() { Name = "Редактирование записи" });
+        var detailsOpener = outer.GetByRole(AriaRole.Button, new() { Name = "Открыть детали" });
+        await detailsOpener.ClickAsync();
+
+        var inner = Page.GetByRole(AriaRole.Dialog, new() { Name = "Детали записи" });
+        var close = inner.GetByRole(AriaRole.Button, new() { Name = "Закрыть детали" });
+        await Assertions.Expect(close).ToBeFocusedAsync();
+        await close.PressAsync("Escape");
+
+        await Assertions.Expect(inner).ToBeHiddenAsync();
+        await Assertions.Expect(outer).ToBeVisibleAsync();
+        await Assertions.Expect(detailsOpener).ToBeFocusedAsync();
+        await Assertions.Expect(Page.Locator("body")).ToHaveCSSAsync("overflow-y", "hidden");
+
+        await detailsOpener.PressAsync("Escape");
+        await Assertions.Expect(outer).ToBeHiddenAsync();
+        await Assertions.Expect(drawer.Opener).ToBeFocusedAsync();
+    }
+
     [TestCase("admiral", TestName = "Drawer: Right/left geometry, width, neutral appearance and close icon states / admiral")]
     [TestCase("admiral-dark", TestName = "Drawer: Right/left geometry, width, neutral appearance and close icon states / admiral-dark")]
     public async Task RightLeftGeometryWidthNeutralAppearanceAndCloseIconStatesAsync(string theme)
@@ -422,6 +451,12 @@ public sealed class DrawerTests : GalleryTest
             await drawer.Drawer.EvaluateAsync<bool>("e => e.classList.contains('rz-sidebar')"),
             Is.EqualTo(true));
         Assert.That(Math.Round((await drawer.Drawer.GetBoundsAsync()).X), Is.EqualTo(0));
+        await Assertions.Expect(drawer.Drawer).ToHaveCSSAsync("transition-property", "none");
+
+        await Page.SetViewportSizeAsync(390, 800);
+        var narrowSidebar = await drawer.Drawer.GetBoundsAsync();
+        var narrowBackdrop = await drawer.Backdrop.GetBoundsAsync();
+        Assert.That(narrowSidebar.Width, Is.EqualTo(narrowBackdrop.Width - 16).Within(1));
 
         // Act
         await Page.GetByRole(
