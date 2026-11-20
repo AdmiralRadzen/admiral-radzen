@@ -1,3 +1,5 @@
+@using Radzen.Admiral.Components.Internal
+
 <RadzenLayout @attributes="AdditionalAttributes" class="@CssClass" Style="@CombinedStyle">
     <CascadingValue Value="@layoutContext">
         @if (Header is not null)
@@ -11,7 +13,11 @@
         {
             <RadzenSidebar id="@SideMenuId" class="@SideMenuCssClass" Style="@SideMenuStyle" Responsive="false" Expanded="true"
                            aria-label="@SideMenuAriaLabel">
-                <div class="admiral-layout__side-menu-inner" @onkeydown="OnKeyDownAsync" @onkeydown:stopPropagation="MenuOpen">@SideMenu</div>
+                <div class="admiral-layout__side-menu-inner" @onkeydown="OnKeyDownAsync" @onkeydown:stopPropagation="MenuOpen">
+                    <CascadingValue Name="@AdmiralLayoutContext.SideMenuCascadeName" Value="@layoutContext" IsFixed="true">
+                        @SideMenu
+                    </CascadingValue>
+                </div>
             </RadzenSidebar>
             <button type="button" class="admiral-layout__overlay" tabindex="-1" aria-label="@CloseMenuAriaLabel" @onclick="CloseMenu"></button>
         }

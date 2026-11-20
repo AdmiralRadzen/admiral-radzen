@@ -219,7 +219,8 @@
   color: var(--rz-text-title-color);
   box-shadow: none;
 }
-.admiral-side-menu-item__link:focus-visible {
+.admiral-side-menu-item__link:focus-visible,
+.admiral-side-menu-item__expand:focus-visible {
   outline: 0.125rem solid var(--rz-primary);
   outline-offset: -0.125rem;
 }
@@ -281,7 +282,7 @@
 .admiral-side-menu-item--parent > .admiral-side-menu-item__row:has(> .admiral-side-menu-item__expand) > .admiral-side-menu-item__link {
   padding-inline-end: 2.5rem;
 }
-.admiral-side-menu-item--disabled { opacity: var(--rz-disabled-opacity); pointer-events: none; }
+.admiral-side-menu-item--disabled { opacity: var(--rz-disabled-opacity, var(--rz-menu-item-disabled-opacity)); pointer-events: none; }
 
 @media (min-width: 64rem) {
 

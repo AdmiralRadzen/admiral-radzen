@@ -4,6 +4,8 @@ namespace Radzen.Admiral.Components.Internal;
 
 internal sealed class AdmiralLayoutContext
 {
+    public const string SideMenuCascadeName = "AdmiralSideMenuLayout";
+
     public required Func<Task> ToggleOverlayAsync { get; init; }
     public required Func<Task> CloseOverlayAsync { get; init; }
     public required Func<Task> ToggleDesktopAsync { get; init; }

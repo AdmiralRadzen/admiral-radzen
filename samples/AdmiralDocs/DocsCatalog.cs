@@ -69,6 +69,7 @@ internal static class DocsCatalog
             new("Pagination", "components/pagination"),
             new("Tabs", "components/tabs"),
             new("Breadcrumbs", "components/breadcrumbs"),
+            new("SideMenu", "components/side-menu"),
         ]),
         new("Data Display", "Отображение данных",
         [

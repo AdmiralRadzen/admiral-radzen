@@ -6,6 +6,21 @@ namespace Admiral.Playwright.Integration.Wasm;
 public sealed class WasmTests : BrowserTest
 {
     [Test]
+    public async Task SideMenuExpandsAndNavigatesUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/side-menu");
+
+        var menu = page.GetByRole(AriaRole.Navigation, new() { Name = "Admiral sections" });
+        await page.GetByRole(AriaRole.Checkbox, new() { Name = "Open reports from the application" }).CheckAsync();
+        await menu.GetByRole(AriaRole.Link, new() { Name = "Monthly report" }).ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(host.Url + "components/pagination");
+    }
+
+    [Test]
     public async Task BreadcrumbsKeepLinksAndCompactSizeUnderStaticProjectSubpathAsync()
     {
         var host = Own(await AppHost.StartWasmAsync());

@@ -29,7 +29,7 @@
 
     @if (HasChildren)
     {
-        <div id="@childrenId" class="admiral-side-menu-item__children">
+        <div id="@childrenId" class="admiral-side-menu-item__children" inert="@Disabled">
             <CascadingValue Name="AdmiralMenuDepth" Value="@(Depth + 1)">
                 @ChildContent
             </CascadingValue>
