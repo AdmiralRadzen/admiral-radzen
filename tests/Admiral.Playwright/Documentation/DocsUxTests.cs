@@ -353,7 +353,7 @@ public sealed class DocsUxTests : GalleryTest
             ("/components/global-search", "global-search-admiral-demo", null),
             ("/components/grid", "grid-admiral-demo", "grid-radzen-demo"),
             ("/components/pagination", "pagination-admiral-demo", "pagination-radzen-demo"),
-            ("/components/progress", "progress-admiral-demo", null),
+            ("/components/progress", "progress-admiral-demo", "progress-radzen-demo"),
             ("/components/spinner", "spinner-admiral-demo", null),
             ("/components/status-indicator", "status-indicator-admiral-demo", null)
         };

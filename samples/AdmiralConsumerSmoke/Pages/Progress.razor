@@ -17,8 +17,24 @@
     else if (tab == ComponentDocTabs.Theme)
     {
         <section class="admiral-component-page__section"><h2>RadzenProgressBar + Admiral theme</h2>
-            <p>@T("Тема оформляет RadzenProgressBar, но у него свои параметры метки и статуса. Он не даёт встроенное размещение ProgressHeader или композицию метки и значения ProgressPage.", "RadzenProgressBar receives theme styling but has its own labeling and status API. It does not provide ProgressHeader's inline layout or ProgressPage's label/value composition.")</p>
-            <div class="admiral-component-playground"><div class="admiral-component-playground__preview"><RadzenProgressBar Value="@value" Style="width: min(100%, 24rem)" /><span role="status">@value%</span></div></div>
+            <div class="admiral-component-playground" data-testid="progress-radzen-demo">
+                <div class="admiral-component-playground__preview">
+                    <RadzenProgressBar Value="@(indeterminate ? 0 : value)" BufferValue="75" ShowValue="@(showValue && !indeterminate)"
+                                       Mode="@(indeterminate ? ProgressBarMode.Indeterminate : ProgressBarMode.Determinate)"
+                                       ProgressBarStyle="@(error ? ProgressBarStyle.Danger : ProgressBarStyle.Primary)"
+                                       AriaLabel="@T("Загрузка Radzen", "Radzen download")" Style="width: min(100%, 24rem)" />
+                    <RadzenProgressBar Value="46" Min="10" Max="110" BufferValue="85"
+                                       AriaLabel="@T("Резервное копирование Radzen", "Radzen backup")" Style="width: min(100%, 24rem)">
+                        <Template>@T("Резервное копирование", "Backup") · backup_20261120_0123456789abcdefghijklmnopqrstuvwxyz.tar</Template>
+                    </RadzenProgressBar>
+                </div>
+                <div class="admiral-component-controls">
+                    <label><span>@SmokeL["Value"]</span><input type="number" min="0" max="100" step="any" @bind="value" /></label>
+                    <label class="admiral-component-controls__check"><input type="checkbox" @bind="showValue" /> @T("Показывать значение", "Show value")</label>
+                    <label class="admiral-component-controls__check"><input type="checkbox" @bind="indeterminate" /> @T("Неопределённый прогресс", "Indeterminate")</label>
+                    <label class="admiral-component-controls__check"><input type="checkbox" @bind="error" /> @SmokeL["Error"]</label>
+                </div>
+            </div>
             <CopyableRazorExample Code="@DirectCode" Title="Razor · direct Radzen" />
         </section>
     }
@@ -27,11 +43,12 @@
         <section class="admiral-component-page__section"><h2>@SmokeL["Playground"]</h2>
             <div class="admiral-component-playground" data-testid="progress-admiral-demo"><div class="admiral-component-playground__preview">
                 <AdmiralProgressHeader Value="@value" Inline="@inline" Appearance="@(error ? AdmiralProgressHeaderAppearance.Error : default)" AriaLabel="@SmokeL["Header progress"]" />
-                <AdmiralProgressPage Label="@T("Загрузка документов", "Uploading documents")" Value="@value" Status="@(error ? AdmiralProgressPageStatus.Error : default)" AriaLabel="@T("Прогресс загрузки", "Upload progress")" />
-                <span class="admiral-component-page__result" role="status">@value%</span>
+                <AdmiralProgressPage Label="@T("Загрузка документов", "Uploading documents")" Value="@value" ShowValue="@showValue"
+                                     Status="@(error ? AdmiralProgressPageStatus.Error : default)" style="width:100%" />
             </div><div class="admiral-component-controls">
-                <label><span>@SmokeL["Value"]</span><input type="range" min="0" max="100" @bind="value" /></label>
-                <label class="admiral-component-controls__check"><input type="checkbox" @bind="inline" /> Inline</label>
+                <label><span>@SmokeL["Value"]</span><input type="number" min="0" max="100" step="any" @bind="value" /></label>
+                <label class="admiral-component-controls__check"><input type="checkbox" @bind="inline" /> @T("Внутри страницы", "Inline")</label>
+                <label class="admiral-component-controls__check"><input type="checkbox" @bind="showValue" /> @T("Показывать значение", "Show value")</label>
                 <label class="admiral-component-controls__check"><input type="checkbox" @bind="error" /> @SmokeL["Error"]</label>
             </div></div>
             <CopyableRazorExample Code="@AdmiralCode" Title="Razor · Admiral API" />
@@ -42,7 +59,7 @@
     private string tab = ComponentDocTabs.Admiral;
     private static string T(string ru, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? ru : en;
     private double value = 42;
-    private bool inline = true, error;
+    private bool inline = true, showValue = true, error, indeterminate;
     private const string AdmiralCode = """
         <AdmiralProgressHeader Value="@progress" Inline="true" AriaLabel="Upload progress" />
         <AdmiralProgressPage Label="Uploading documents" Value="@progress" />
@@ -50,12 +67,11 @@
         @code { private double progress = 42; }
         """;
     private const string DirectCode = """
-        <RadzenProgressBar Value="@progress" Style="width: min(100%, 24rem)" />
-        <span role="status">@progress%</span>
-        @code { private double progress = 42; }
+        <RadzenProgressBar Value="42" BufferValue="75" AriaLabel="Downloading" />
+        <RadzenProgressBar Mode="ProgressBarMode.Indeterminate" ShowValue="false" AriaLabel="Preparing download" />
         """;
     private static readonly IReadOnlyList<ApiReference.Entry> HeaderRows =
     [new("Value", "double; 0", "Percent, clamped to 0–100 for display and aria-valuenow."), new("Appearance / Inline", "AdmiralProgressHeaderAppearance / bool", "Error appearance and inline layout."), new("AriaLabel", "string?", "Accessible name for the progress bar.")];
     private static readonly IReadOnlyList<ApiReference.Entry> PageRows =
-    [new("Label / Value", "string / double", "Task label and percentage."), new("ValueText / ShowValue", "string? / bool; null / true", "Optional displayed value override and visibility."), new("Status / AriaLabel", "AdmiralProgressPageStatus / string?", "Error status and accessible progress label.")];
+    [new("Label / Value", "string / double", "Task label and percentage."), new("ValueText / ShowValue", "string? / bool; null / true", "Optional displayed value override and visibility."), new("Status / AriaLabel", "AdmiralProgressPageStatus / string?", "Error status and optional accessible name. Uses Label by default.")];
 }

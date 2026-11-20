@@ -31,6 +31,75 @@ $admiral-status-danger: if($theme-dark, #EA3C3C, #D92020);
   to { transform: rotate(360deg); }
 }
 
+.rz-progressbar:has(> .rz-progressbar-label) {
+  display: block;
+  height: auto;
+  padding-block-end: calc(var(--rz-progressbar-height) + 0.5rem);
+  background-color: transparent;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    height: var(--rz-progressbar-height);
+    border-radius: var(--rz-progressbar-border-radius);
+    background-color: var(--rz-progressbar-background-color);
+  }
+
+  > .rz-progressbar-buffer-value,
+  > .rz-progressbar-value {
+    inset-block-end: 0;
+    height: var(--rz-progressbar-height);
+  }
+
+  > .rz-progressbar-label {
+    position: static;
+    margin-top: 0;
+    color: var(--rz-text-title-color);
+    line-height: 1rem;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  .rz-progressbar-label-value {
+    display: none;
+  }
+}
+
+.rz-progressbar.rz-progressbar-indeterminate > .rz-progressbar-value {
+  width: 100%;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admiral-progress-header__value,
+  .admiral-progress-page__track > span,
+  .rz-progressbar-value,
+  .rz-progressbar-buffer-value,
+  .rz-progressbar-circular-value,
+  .rz-progressbar-circular-buffer-value {
+    transition: none;
+  }
+
+  .rz-progressbar.rz-progressbar-indeterminate > .rz-progressbar-value {
+    &::before {
+      animation: none;
+      inset-inline: 0 auto;
+      width: 25%;
+    }
+
+    &::after { content: none; }
+  }
+
+  .rz-progressbar-circular.rz-progressbar-indeterminate .rz-progressbar-circular-value {
+    animation: none;
+    stroke-dasharray: 28 100;
+    stroke-dashoffset: 0;
+    transform: rotate(-0.25turn);
+  }
+}
+
 .admiral-status-indicator {
   display: inline-flex;
   align-items: center;

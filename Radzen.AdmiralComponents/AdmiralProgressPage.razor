@@ -10,9 +10,9 @@
         }
     </div>
     <div class="admiral-progress-page__track" role="progressbar"
-         aria-valuemin="0" aria-valuemax="100" aria-valuenow="@ClampedValue"
-         aria-label="@AriaLabel">
-        <span style="width: @ClampedValue.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></span>
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="@InvariantValue"
+         aria-label="@(AriaLabel ?? Label)">
+        <span style="width: @(InvariantValue)%"></span>
     </div>
 </div>
 
@@ -26,7 +26,8 @@
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
-    private double ClampedValue => Math.Clamp(Value, 0, 100);
+    private double ClampedValue => double.IsFinite(Value) ? Math.Clamp(Value, 0, 100) : 0;
+    private string InvariantValue => ClampedValue.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
     private string DisplayValue => ValueText ?? $"{ClampedValue:0.##}%";
     private string CssClass => string.Join(' ', new[]
     {
