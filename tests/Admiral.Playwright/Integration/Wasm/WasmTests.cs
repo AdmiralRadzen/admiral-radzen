@@ -6,6 +6,31 @@ namespace Admiral.Playwright.Integration.Wasm;
 public sealed class WasmTests : BrowserTest
 {
     [Test]
+    public async Task ProgressAndSpinnerRespectReducedMotionUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
+        await page.GotoAsync(host.Url + "components/progress");
+
+        var progress = page.GetByRole(AriaRole.Progressbar, new() { Name = "Uploading documents" });
+        var value = page.GetByTestId("progress-admiral-demo").GetByRole(AriaRole.Spinbutton);
+        await value.FillAsync("12.5");
+        await value.PressAsync("Tab");
+        await Assertions.Expect(progress).ToHaveAttributeAsync("aria-valuenow", "12.5");
+        await Assertions.Expect(progress.Locator("span")).ToHaveCSSAsync("transition-duration", "0s");
+
+        await page.GotoAsync(host.Url + "components/spinner");
+        var spinner = page.GetByTestId("spinner-admiral-demo").GetByRole(AriaRole.Alert);
+        await Assertions.Expect(spinner.Locator("svg")).ToHaveCSSAsync("animation-name", "none");
+        await page.Locator("[data-doc-tab=theme]").ClickAsync();
+        var circle = page.GetByRole(AriaRole.Progressbar, new() { Name = "Radzen loading progress" });
+        await Assertions.Expect(circle.Locator(".rz-progressbar-circular-value")).ToHaveCSSAsync("stroke-dasharray", "28px, 100px");
+    }
+
+    [Test]
     public async Task NotificationsWorkUnderStaticProjectSubpathAsync()
     {
         var host = Own(await AppHost.StartWasmAsync());

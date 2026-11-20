@@ -8,9 +8,10 @@ $admiral-status-warning: if($theme-dark, #EF5018, #FF5C22);
 $admiral-status-danger: if($theme-dark, #EA3C3C, #D92020);
 
 .admiral-spinner {
+  flex-shrink: 0;
   width: 1.5rem;
   height: 1.5rem;
-  color: $admiral-status-primary;
+  color: var(--admiral-color-Primary_Primary60Main, #{$admiral-status-primary});
 
   svg {
     display: block;
@@ -24,7 +25,7 @@ $admiral-status-danger: if($theme-dark, #EA3C3C, #D92020);
   &.admiral-spinner--ms { width: 1.25rem; height: 1.25rem; }
   &.admiral-spinner--l { width: 3rem; height: 3rem; }
   &.admiral-spinner--xl { width: 4rem; height: 4rem; }
-  &.admiral-spinner--inverse { color: #FFFFFF; }
+  &.admiral-spinner--inverse { color: var(--admiral-color-Special_StaticWhite, #FFFFFF); }
 }
 
 @keyframes admiral-spinner-rotate {
@@ -145,7 +146,7 @@ $admiral-status-danger: if($theme-dark, #EA3C3C, #D92020);
 .admiral-status-indicator__text { white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {
-  .admiral-spinner svg { animation-duration: 2s; }
+  .admiral-spinner svg { animation: none; }
 }
 $admiral-badge-neutral-00: if($theme-dark, #1B1C1D, #FFFFFF);
 $admiral-badge-neutral-30: if($theme-dark, #515357, #B2B5B8);
