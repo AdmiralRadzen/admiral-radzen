@@ -310,6 +310,10 @@ $admiral-badge-neutral-50: if($theme-dark, #82868B, #74767B);
 .admiral-list[data-dimension='m'] .admiral-list-icon { width: 1.5rem !important; height: 1.5rem !important; }
 .admiral-list[data-dimension='s'] .admiral-list-icon { width: 1.25rem !important; height: 1.25rem !important; }
 
+.admiral-notification-item__message {
+  overflow-wrap: anywhere;
+}
+
 $admiral-scroll-thumb: if($theme-dark, rgba(#FFFFFF, 0.16), rgba(#000000, 0.16));
 
 .admiral-scroll-container {

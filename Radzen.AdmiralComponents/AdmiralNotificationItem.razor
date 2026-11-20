@@ -6,7 +6,7 @@
          @attributes="AdditionalAttributes">
         @if (DisplayStatusIcon)
         {
-            <RadzenIcon Icon="@StatusIcon" class="admiral-notification-item__status-icon" />
+            <RadzenIcon Icon="@StatusIcon" class="admiral-notification-item__status-icon" aria-hidden="true" />
         }
         <div class="admiral-notification-item__message">
             @if (!string.IsNullOrWhiteSpace(Title))

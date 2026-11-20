@@ -4108,7 +4108,7 @@ body .rz-dialog.admiral-dialog.admiral-dialog--xl {
   box-shadow: none;
 }
 
-.admiral-notification-item .admiral-notification-item__close {
+.admiral-notification-item .admiral-notification-item__close.rz-button.rz-variant-text.rz-base {
   position: absolute;
   inset-block-start: 0.625rem;
   inset-inline-end: 0.75rem;
@@ -4118,19 +4118,19 @@ body .rz-dialog.admiral-dialog.admiral-dialog--xl {
   min-height: 2rem;
   padding: 0;
   border-radius: 50%;
-  color: var(--admiral-notification-status-color);
+  color: var(--admiral-color-Neutral_Neutral50, var(--rz-base-400));
   box-shadow: none;
 }
 
-.admiral-notification-item .admiral-notification-item__close:hover {
+.admiral-notification-item .admiral-notification-item__close.rz-button.rz-variant-text.rz-base:hover {
   background: rgba($rz-white, 0.06);
 }
 
-.admiral-notification-item .admiral-notification-item__close:active {
+.admiral-notification-item .admiral-notification-item__close.rz-button.rz-variant-text.rz-base:active {
   background: rgba($rz-white, 0.12);
 }
 
-.admiral-notification-item .admiral-notification-item__close:focus-visible {
+.admiral-notification-item .admiral-notification-item__close.rz-button.rz-variant-text.rz-base:focus-visible {
   border-radius: var(--admiral-radius-small);
   background: transparent;
   outline: 0.125rem solid var(--rz-primary);

@@ -63,6 +63,7 @@ public sealed class DocumentationTests : BrowserTest
             "/components/skeleton",
             "/components/tooltip",
             "/components/hint",
+            "/components/notification-item",
             "/components/toast",
             "/components/progress",
             "/components/spinner"

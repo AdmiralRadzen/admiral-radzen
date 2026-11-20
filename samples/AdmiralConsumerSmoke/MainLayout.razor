@@ -166,7 +166,7 @@
         ("Tooltip", "/components/tooltip"), ("Hint", "/components/hint"),
         ("Stepper", "/components/stepper"), ("Carousel", "/components/carousel"),
         ("ImageViewer", "/components/image-viewer"), ("ActionBar / GroupActionsPane", "/components/action-bar"),
-        ("Toast", "/components/toast"), ("FileInput", "/components/file-input"),
+        ("NotificationItem", "/components/notification-item"), ("Toast", "/components/toast"), ("FileInput", "/components/file-input"),
         ("SegmentedControl", "/components/segmented-control"), ("ContentSwitcher", "/components/content-switcher"),
         ("Checkbox", "/components/checkbox"), ("Checkbox groups", "/components/checkbox-group"),
         ("Lists", "/components/lists"), ("ScrollContainer", "/components/scroll-container"),
@@ -209,7 +209,7 @@
             "/components/pills", "/components/tag", "/components/lists", "/components/scroll-container",
             "/components/carousel", "/components/image-viewer", "/tables", "/components/avatar", "/components/status-indicator", "/components/grid"]),
         ("Feedback", "Обратная связь", "admiral:service/info-outline", [
-            "/components/modal", "/components/skeleton", "/components/tooltip", "/components/hint", "/components/toast", "/components/progress", "/components/spinner"])
+            "/components/modal", "/components/skeleton", "/components/tooltip", "/components/hint", "/components/notification-item", "/components/toast", "/components/progress", "/components/spinner"])
     ];
     private string CategoryName((string Name, string Russian, string Icon, string[] Hrefs) category) =>
         CurrentCulture == "ru" ? category.Russian : category.Name;

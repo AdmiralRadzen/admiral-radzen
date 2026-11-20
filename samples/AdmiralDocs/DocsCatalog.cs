@@ -94,6 +94,7 @@ internal static class DocsCatalog
             new("Skeleton", "components/skeleton"),
             new("Tooltip", "components/tooltip"),
             new("Hint", "components/hint"),
+            new("NotificationItem", "components/notification-item"),
             new("Toast", "components/toast"),
             new("Progress", "components/progress"),
             new("Spinner", "components/spinner"),
