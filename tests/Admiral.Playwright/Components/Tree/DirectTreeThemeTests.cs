@@ -35,6 +35,7 @@ public sealed class DirectTreeThemeTests : GalleryTest
         {
             Assert.That((await leaf.Locator(".rz-chkbox").GetBoundsAsync()).X,
                 Is.EqualTo((await branch.Locator(".rz-chkbox").GetBoundsAsync()).X).Within(1));
+            await Assertions.Expect(leaf.GetByRole(AriaRole.Checkbox)).ToBeDisabledAsync();
         }
 
         await branch.Locator(".rz-tree-toggler").ClickAsync();
@@ -46,6 +47,13 @@ public sealed class DirectTreeThemeTests : GalleryTest
         {
             await Assertions.Expect(tree.Locator(".rz-treenode-content-selected .rz-treenode-label"))
                 .ToHaveTextAsync("Current month");
+        }
+        else
+        {
+            var month = tree.Locator(".rz-treenode-content").Filter(new() { Has = Page.GetByText("Current month", new() { Exact = true }) });
+            await month.GetByRole(AriaRole.Checkbox).ClickAsync();
+            await Assertions.Expect(branch).ToHaveAttributeAsync("aria-checked", "true");
+            await Assertions.Expect(rootBranch).ToHaveAttributeAsync("aria-checked", "mixed");
         }
         Assert.That((await leaf.Locator(".rz-treenode-label").GetBoundsAsync()).X,
             Is.EqualTo((await branch.Locator(".rz-treenode-label").GetBoundsAsync()).X).Within(1),

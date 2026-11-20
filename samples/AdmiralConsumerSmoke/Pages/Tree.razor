@@ -27,8 +27,8 @@
                 <div class="admiral-component-playground__preview">
                     <RadzenTree @bind-Value="radzenValue" @bind-CheckedValues="radzenChecked" AllowCheckBoxes="@themeChecks"
                         AllowCheckChildren="true" AllowCheckParents="true" class="@(themeSmall ? "admiral-tree admiral-tree--small" : "admiral-tree")">
-                        <RadzenTreeItem Text="@SmokeL["Документы"]" Value="@("docs")" Expanded="true">
-                            <RadzenTreeItem Text="@SmokeL["Отчёты"]" Value="@("reports")" Expanded="true">
+                        <RadzenTreeItem Text="@SmokeL["Документы"]" Value="@("docs")" HasChildren="true" Expanded="true">
+                            <RadzenTreeItem Text="@SmokeL["Отчёты"]" Value="@("reports")" HasChildren="true" Expanded="true">
                                 <RadzenTreeItem Text="@SmokeL["Текущий месяц"]" Value="@("month")" Selected="@(Equals(radzenValue, "month"))" />
                             </RadzenTreeItem>
                             <RadzenTreeItem Text="@SmokeL["Архив · Checkable=false"]" Value="@("archive")" Checkable="false" />
@@ -67,6 +67,8 @@
                     <label class="admiral-component-controls__check"><input type="checkbox" @bind="template" /> ItemTemplate</label>
                     <label class="admiral-component-controls__check"><input type="checkbox" @bind="empty" /> @SmokeL["Empty"]</label>
                     <AdmiralButton Text="@SmokeL["Сбросить"]" Appearance="AdmiralButtonAppearance.Secondary" Click="Reset" />
+                    <AdmiralButton Text="@SmokeL["Collapse reports"]" Appearance="AdmiralButtonAppearance.Secondary"
+                                   data-testid="collapse-reports" Click="@(_ => expandedIds = expandedIds.Where(id => id != "reports").ToArray())" />
                 </div>
             </div>
             <CopyableRazorExample Code="@AdmiralCode" Title="Razor · Admiral API" />

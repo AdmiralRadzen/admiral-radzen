@@ -133,8 +133,15 @@ public partial class AdmiralTree : IAsyncDisposable
         }
         if (!visibleNodes.Any(node => node.Item.Id == activeId && !node.Disabled))
         {
-            activeId = visibleNodes.FirstOrDefault(node => node.Item.Id == SelectedValue && !node.Disabled)?.Item.Id
+            var ancestor = activeId is not null ? nodes.GetValueOrDefault(activeId)?.Parent : null;
+            while (ancestor is not null && !visibleNodes.Any(node => node.Item.Id == ancestor && !node.Disabled))
+            {
+                ancestor = nodes[ancestor].Parent;
+            }
+            activeId = ancestor
+                ?? visibleNodes.FirstOrDefault(node => node.Item.Id == SelectedValue && !node.Disabled)?.Item.Id
                 ?? visibleNodes.FirstOrDefault(node => !node.Disabled)?.Item.Id;
+            if (pendingFocus is not null) pendingFocus = activeId;
         }
     }
 
