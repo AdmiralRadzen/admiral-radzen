@@ -310,20 +310,41 @@ $admiral-badge-neutral-50: if($theme-dark, #82868B, #74767B);
 .admiral-list[data-dimension='m'] .admiral-list-icon { width: 1.5rem !important; height: 1.5rem !important; }
 .admiral-list[data-dimension='s'] .admiral-list-icon { width: 1.25rem !important; height: 1.25rem !important; }
 
+$admiral-scroll-thumb: if($theme-dark, rgba(#FFFFFF, 0.16), rgba(#000000, 0.16));
+
 .admiral-scroll-container {
   position: relative;
   box-sizing: border-box;
+  overflow: auto;
   scrollbar-width: thin;
-  scrollbar-color: if($theme-dark, rgba(#FFFFFF, 0.16), rgba(#000000, 0.16)) transparent;
+  scrollbar-color: $admiral-scroll-thumb transparent;
+
+  &:focus-visible {
+    outline: 0.125rem solid var(--rz-primary);
+    outline-offset: -0.125rem;
+  }
 }
-.admiral-scroll-container::-webkit-scrollbar { width: 0.625rem; height: 0.625rem; }
-.admiral-scroll-container::-webkit-scrollbar-track { background: transparent; }
-.admiral-scroll-container:hover::-webkit-scrollbar-track { background: if($theme-dark, rgba(#FFFFFF, 0.06), rgba(#000000, 0.05)); }
-.admiral-scroll-container::-webkit-scrollbar-thumb {
-  min-width: 1.25rem;
-  min-height: 1.25rem;
-  border: 0.125rem solid transparent;
-  border-radius: 0.375rem;
-  background: if($theme-dark, rgba(#FFFFFF, 0.16), rgba(#000000, 0.16));
-  background-clip: content-box;
+
+@supports selector(::-webkit-scrollbar) {
+  // Match the priority of Radzen's scrollbar rules inside RadzenLayout.
+  .admiral-scroll-container,
+  body .rz-layout.admiral-scroll-container,
+  body .rz-layout .admiral-scroll-container {
+    // Non-auto standard properties suppress the pseudo-element styles.
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+
+    &::-webkit-scrollbar { width: 0.625rem; height: 0.625rem; background: transparent; }
+    &::-webkit-scrollbar-track,
+    &::-webkit-scrollbar-corner { background: transparent; }
+    &::-webkit-scrollbar-track:hover { background: if($theme-dark, rgba(#FFFFFF, 0.06), rgba(#000000, 0.05)); }
+    &::-webkit-scrollbar-thumb {
+      min-width: 1.25rem;
+      min-height: 1.25rem;
+      border: 0.125rem solid transparent;
+      border-radius: 0.375rem;
+      background: $admiral-scroll-thumb;
+      background-clip: content-box;
+    }
+  }
 }

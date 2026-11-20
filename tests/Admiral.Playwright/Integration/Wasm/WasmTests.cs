@@ -6,6 +6,22 @@ namespace Admiral.Playwright.Integration.Wasm;
 public sealed class WasmTests : BrowserTest
 {
     [Test]
+    public async Task ScrollContainerFocusesAndScrollsUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/scroll-container");
+
+        var region = page.GetByRole(AriaRole.Region, new() { Name = "Admiral scroll area" });
+        await page.Locator("[data-doc-tab=api]").PressAsync("Tab");
+        await Assertions.Expect(region).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.WaitForFunctionAsync("() => document.activeElement.scrollTop > 0");
+    }
+
+    [Test]
     public async Task AccordionExpandsAndAppliesCompactSizeUnderStaticProjectSubpathAsync()
     {
         var host = Own(await AppHost.StartWasmAsync());
