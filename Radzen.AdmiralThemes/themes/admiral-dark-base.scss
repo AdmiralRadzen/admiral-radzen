@@ -4226,39 +4226,6 @@ body .rz-dialog.admiral-dialog.admiral-dialog--xl {
 
 // Navigation
 
-.rz-breadcrumb {
-  gap: 0;
-  color: #82868B;
-  font-size: 1rem;
-  line-height: 1.5rem;
-
-  .rz-link {
-    color: #82868B;
-    text-decoration: none;
-
-    &:hover {
-      color: #5290FF;
-      text-decoration: none;
-    }
-  }
-
-  .rz-breadcrumb-item:last-child .rz-link,
-  .rz-breadcrumb-item:last-child {
-    color: #E3E5E7;
-  }
-}
-
-.rz-breadcrumb-item + .rz-breadcrumb-item::before {
-  content: '';
-  width: 1.25rem;
-  height: 1.25rem;
-  margin-inline-start: 0.25rem;
-  padding: 0;
-  background-color: #82868B;
-  -webkit-mask: url('../../Radzen.Admiral.Icons/admiral-icons/system/chevron-right-outline.svg') center / contain no-repeat;
-  mask: url('../../Radzen.Admiral.Icons/admiral-icons/system/chevron-right-outline.svg') center / contain no-repeat;
-}
-
 .rz-context-menu .rz-menu:not(.rz-profile-menu),
 .rz-context-menu .rz-navigation-menu {
   width: max-content;

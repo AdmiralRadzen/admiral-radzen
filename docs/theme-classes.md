@@ -155,6 +155,23 @@ Tab переводит фокус в группу, стрелки и Home/End в
 переходит клавиатурный фокус. В режиме `admiral-tabs--fill` вкладки занимают
 доступную ширину с учётом минимального места для подписей и иконок.
 
+## Breadcrumbs
+
+`RadzenBreadCrumb` использует размер L по умолчанию (16/20 px).
+`data-admiral-breadcrumb-size="m"` включает 14/16 px,
+а `data-admiral-breadcrumb-size="s"` — 12/16 px. Укажите `AriaLabel`, чтобы назвать
+область навигации, и опустите `Path` у последнего пункта, если он должен
+отображаться текстом. В узком контейнере тема переносит пункты и длинные
+подписи на дополнительные строки.
+
+~~~razor
+<RadzenBreadCrumb data-admiral-breadcrumb-size="s" AriaLabel="Путь страницы">
+    <RadzenBreadCrumbItem Text="Главная" Path="/" Icon="admiral:system/home-outline" />
+    <RadzenBreadCrumbItem Text="Документы" Path="/documents" />
+    <RadzenBreadCrumbItem Text="Текущий документ" />
+</RadzenBreadCrumb>
+~~~
+
 ## Link и Anchor
 
 Обычный `RadzenLink` получает типографику, цвета и состояния Admiral через

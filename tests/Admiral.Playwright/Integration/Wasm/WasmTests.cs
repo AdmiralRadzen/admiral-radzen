@@ -6,6 +6,23 @@ namespace Admiral.Playwright.Integration.Wasm;
 public sealed class WasmTests : BrowserTest
 {
     [Test]
+    public async Task BreadcrumbsKeepLinksAndCompactSizeUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/breadcrumbs");
+
+        var demo = page.GetByTestId("breadcrumb-demo");
+        await demo.GetByRole(AriaRole.Combobox, new() { Name = "Size" }).SelectOptionAsync("s");
+        var nav = demo.GetByRole(AriaRole.Navigation, new() { Name = "Page path" });
+        await Assertions.Expect(nav.Locator("[aria-current=page]")).ToHaveCSSAsync("font-size", "12px");
+        await nav.GetByRole(AriaRole.Link, new() { Name = "Components" }).ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(host.Url + "components/link");
+    }
+
+    [Test]
     public async Task FragmentLinkKeepsStaticProjectSubpathAndQueryAsync()
     {
         var host = Own(await AppHost.StartWasmAsync());
