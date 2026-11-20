@@ -67,6 +67,7 @@ internal static class DocsCatalog
             new("Stepper", "components/stepper"),
             new("Tree", "components/tree"),
             new("Pagination", "components/pagination"),
+            new("Tabs", "components/tabs"),
         ]),
         new("Data Display", "Отображение данных",
         [

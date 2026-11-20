@@ -1,0 +1,90 @@
+@page "/components/tabs"
+
+<PageTitle>Horizontal Tabs</PageTitle>
+
+<div class="admiral-component-page">
+    <AdmiralGalleryPageHeader Title="Horizontal Tabs"
+        Description="@T("Вкладки переключают разделы в пределах одной страницы.", "Tabs switch between sections on the same page.")"
+        SourceUrl="https://admiralds.github.io/react-ui/?path=/docs/admiral-2-1-tabs-horizontaltabs--docs" />
+    <ComponentDocTabs @bind-Value="tab" />
+
+    @if (tab == ComponentDocTabs.Api)
+    {
+        <section class="admiral-component-page__section">
+            <h2>@SmokeL["Usage"]</h2>
+            <p>@T("Классы Admiral на RadzenTabs задают оформление. Используйте Overflow=TabsOverflow.Scroll, чтобы кнопки прокрутки и клавиатура могли показать вкладку за пределами видимой области.", "The Admiral classes style RadzenTabs. Set Overflow=TabsOverflow.Scroll so the scroll buttons and keyboard can reveal tabs outside the visible area.")</p>
+            <ApiReference Title="RadzenTabs" Rows="@Rows" />
+        </section>
+    }
+    else
+    {
+        <section class="admiral-component-page__section">
+            <h2>@(IsAdmiral ? "Horizontal Tabs" : "RadzenTabs + Admiral theme")</h2>
+            <div class="admiral-component-playground" data-testid="@(IsAdmiral ? "tabs-admiral-demo" : "tabs-radzen-demo")">
+                <RadzenTabs @key="(tab, renderMode)" class="@TabClass" Overflow="TabsOverflow.Scroll" RenderMode="@renderMode"
+                            AriaLabel="@T("Разделы счёта", "Account sections")"
+                            ScrollBackwardAriaLabel="@T("Прокрутить вкладки назад", "Scroll tabs backward")"
+                            ScrollForwardAriaLabel="@T("Прокрутить вкладки вперёд", "Scroll tabs forward")">
+                    <Tabs>
+                        <RadzenTabsItem Text="@T("Обзор", "Overview")" Icon="admiral:category/grid-outline">
+                            @T("Обзор счёта", "Account overview")
+                        </RadzenTabsItem>
+                        <RadzenTabsItem Text="@T("Недоступно", "Unavailable")" Disabled="true" />
+                        <RadzenTabsItem Text="@T("История операций", "Transaction history")" Icon="admiral:finance/card-outline">
+                            @T("Операции по счёту", "Account transactions")
+                        </RadzenTabsItem>
+                        <RadzenTabsItem Text="@T("Настройки счёта", "Account settings")" Icon="admiral:system/settings-outline">
+                            @T("Параметры счёта", "Account preferences")
+                        </RadzenTabsItem>
+                    </Tabs>
+                </RadzenTabs>
+                <div class="admiral-component-controls">
+                    @if (IsAdmiral)
+                    {
+                        <label class="admiral-component-controls__check"><input type="checkbox" @bind="medium" /> @T("Размер M", "Size M")</label>
+                        <label class="admiral-component-controls__check"><input type="checkbox" @bind="fill" /> @T("По ширине", "Fill width")</label>
+                    }
+                    <label>
+                        <span>@T("Режим рендера", "Render mode")</span>
+                        <select @bind="renderMode"><option value="Server">Server</option><option value="Client">Client</option></select>
+                    </label>
+                </div>
+            </div>
+            <CopyableRazorExample Code="@ExampleCode" Title="Razor" />
+        </section>
+    }
+</div>
+
+@code {
+    private string tab = ComponentDocTabs.Admiral;
+    private bool medium, fill;
+    private TabRenderMode renderMode = TabRenderMode.Server;
+
+    private bool IsAdmiral => tab == ComponentDocTabs.Admiral;
+    private string? TabClass => IsAdmiral
+        ? $"admiral-tabs admiral-tabs--underline{(medium ? " admiral-tabs--m" : "")}{(fill ? " admiral-tabs--fill" : "")}"
+        : null;
+
+    private static string T(string ru, string en) =>
+        System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? ru : en;
+
+    private string ExampleCode => $$"""
+        <RadzenTabs {{(IsAdmiral ? $"class=\"{TabClass}\" " : "")}}Overflow="TabsOverflow.Scroll" RenderMode="TabRenderMode.{{renderMode}}">
+            <Tabs>
+                <RadzenTabsItem Text="{{T("Обзор", "Overview")}}">{{T("Обзор счёта", "Account overview")}}</RadzenTabsItem>
+                <RadzenTabsItem Text="{{T("Недоступно", "Unavailable")}}" Disabled="true" />
+                <RadzenTabsItem Text="{{T("История операций", "Transaction history")}}">{{T("Операции по счёту", "Account transactions")}}</RadzenTabsItem>
+                <RadzenTabsItem Text="{{T("Настройки счёта", "Account settings")}}">{{T("Параметры счёта", "Account preferences")}}</RadzenTabsItem>
+            </Tabs>
+        </RadzenTabs>
+        """;
+
+    private static readonly IReadOnlyList<ApiReference.Entry> Rows =
+    [
+        new("SelectedIndex / SelectedIndexChanged", "int / EventCallback<int>", "Zero-based selected tab and binding callback."),
+        new("RenderMode", "TabRenderMode; Server", "Server renders the active panel. Client renders all panels and switches their visibility."),
+        new("Overflow", "TabsOverflow; Default", "Use Scroll to reveal the focused tab and show scroll controls."),
+        new("class", "string", "admiral-tabs, admiral-tabs--m, admiral-tabs--fill, admiral-tabs--underline, admiral-tabs--secondary."),
+        new("RadzenTabsItem.Disabled", "bool; false", "Skips the tab during interactive selection.")
+    ];
+}

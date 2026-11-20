@@ -57,7 +57,8 @@ public sealed class WasmTests : BrowserTest
             "/guide/getting-started",
             "/guide/integration",
             "/components/typography",
-            "/components/switch"
+            "/components/switch",
+            "/components/tabs"
         };
         var viewport = new
         {
@@ -197,6 +198,16 @@ public sealed class WasmTests : BrowserTest
                 await page.Locator("#admiral-theme").GetAttributeAsync("href"),
                 Does.Match(new Regex("admiral-dark-base\\.css")));
         }
+
+        // Act & assert: switch the active panel in the shared Tabs example.
+        await page.GotoAsync(url + "components/tabs");
+        var tabsDemo = page.GetByTestId("tabs-admiral-demo");
+        var tabList = tabsDemo.GetByRole(AriaRole.Tablist, new() { Name = "Account sections" });
+        var settingsTab = tabList.GetByRole(AriaRole.Tab, new() { Name = "Account settings" });
+        await tabList.PressAsync("End");
+        await Assertions.Expect(tabList).ToHaveAttributeAsync("aria-activedescendant", (await settingsTab.GetAttributeAsync("id"))!);
+        await tabList.PressAsync("Enter");
+        await Assertions.Expect(tabsDemo.GetByRole(AriaRole.Tabpanel)).ToHaveTextAsync("Account preferences");
 
         // Act: exercise the shared switch example.
         await page.GotoAsync(url + "components/switch");

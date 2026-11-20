@@ -44,6 +44,7 @@ public sealed class DocumentationTests : BrowserTest
             "/components/stepper",
             "/components/tree",
             "/components/pagination",
+            "/components/tabs",
             "/components/typography",
             "/components/divider",
             "/components/badge",

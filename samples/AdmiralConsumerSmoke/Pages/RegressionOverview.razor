@@ -510,7 +510,7 @@
     <section class="admiral-gallery__section" aria-labelledby="navigation-heading">
         <RadzenText TextStyle="TextStyle.H4" TagName="TagName.H2" id="navigation-heading">@L["Navigation and compact status"]</RadzenText>
         <RadzenText TextStyle="TextStyle.Subtitle2" class="rz-mb-0">@L["Horizontal tabs L"]</RadzenText>
-        <RadzenTabs class="admiral-tabs admiral-tabs--underline">
+        <RadzenTabs class="admiral-tabs admiral-tabs--underline" Overflow="TabsOverflow.Scroll">
             <Tabs>
                 <RadzenTabsItem Text="@L["Overview"]" Icon="admiral:category/grid-outline">
                     <RadzenText TextStyle="TextStyle.Body2">@L["Summary content for the selected tab."]</RadzenText>
@@ -525,7 +525,7 @@
             </Tabs>
         </RadzenTabs>
         <RadzenText TextStyle="TextStyle.Subtitle2" class="rz-mb-0">@L["Horizontal tabs M adaptive"]</RadzenText>
-        <RadzenTabs class="admiral-tabs admiral-tabs--m admiral-tabs--fill admiral-tabs--underline admiral-tabs--secondary">
+        <RadzenTabs class="admiral-tabs admiral-tabs--m admiral-tabs--fill admiral-tabs--underline admiral-tabs--secondary" Overflow="TabsOverflow.Scroll">
             <Tabs>
                 <RadzenTabsItem Text="@L["Active"]"><RadzenText TextStyle="TextStyle.Body2">@L["Active items"]</RadzenText></RadzenTabsItem>
                 <RadzenTabsItem Text="@L["Archived"]"><RadzenText TextStyle="TextStyle.Body2">@L["Archived items"]</RadzenText></RadzenTabsItem>
