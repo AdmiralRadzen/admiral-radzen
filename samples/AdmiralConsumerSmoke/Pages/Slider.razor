@@ -34,6 +34,12 @@
                         <RadzenSlider TValue="decimal" @bind-Value="radzenValue" Min="0" Max="10" Step="0.25" Disabled="@radzenDisabled" HandleLabel="Прямой Radzen" Style="width:100%" class="@(radzenSmall ? "admiral-slider--medium" : null)" />
                     </div>
                     <span class="admiral-component-page__result">@SmokeL["Значение:"] @radzenValue</span>
+                    <div class="slider-playground__sample">
+                        <RadzenSlider TValue="IEnumerable<decimal>" @bind-Value="radzenRange" Range="true" Min="0" Max="10" Step="0.25"
+                                      Disabled="@radzenDisabled" MinHandleLabel="Radzen range start" MaxHandleLabel="Radzen range end"
+                                      Style="width:100%" class="@(radzenSmall ? "admiral-slider--medium" : null)" />
+                    </div>
+                    <output data-testid="radzen-range-value">@string.Join(" – ", radzenRange.Select(value => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)))</output>
                 </div>
                 <div class="admiral-component-controls">
                     <label class="admiral-component-controls__check"><input type="checkbox" @bind="radzenDisabled" /> Disabled Radzen</label>
@@ -86,7 +92,7 @@
         <section class="admiral-component-page__section">
             <h2>@SmokeL["Offset minimum and off-step bound"]</h2>
             <p>@SmokeL["Шаг 0,2 отсчитывается от −2,1. Home/End достигают обеих границ, включая Max=3,05 вне сетки шага."]</p>
-            <AdmiralNumericSlider @bind-Value="offsetValue" Min="-2.1m" Max="3.05m" Step="0.2m" AriaLabel="@SmokeL["Смещённый диапазон"]" />
+            <AdmiralNumericSlider @bind-Value="offsetValue" Min="-2.1m" Max="3.18m" Step="0.2m" AriaLabel="@SmokeL["Смещённый диапазон"]" />
             <p>@SmokeL["Значение:"] @offsetValue</p>
             <details class="component-doc-code"><summary>@SmokeL["Razor · смещённые границы"]</summary><pre><code>&lt;AdmiralNumericSlider @@bind-Value="value" Min="-2.1m" Max="3.05m" Step="0.2m" /&gt;</code></pre></details>
         </section>

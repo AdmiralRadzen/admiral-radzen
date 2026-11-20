@@ -9,6 +9,7 @@ public partial class Slider
     private string tab = ComponentDocTabs.Admiral;
     private AdmiralSliderDimension dimension = AdmiralSliderDimension.Xl;
     private decimal value = 5.25m, radzenValue = 3.5m;
+    private IEnumerable<decimal> radzenRange = [2.25m, 7.75m];
     private decimal offsetValue = 0.3m;
     private IEnumerable<decimal> rangeValues = [2.25m, 7.75m];
     private readonly decimal[] marks = [0, 2.5m, 5, 7.5m, 10];
@@ -58,7 +59,12 @@ public partial class Slider
     private const string ThemeCode = """
         <RadzenSlider TValue="decimal" @bind-Value="amount" Min="0" Max="10"
                       Step="0.25" HandleLabel="Громкость" Style="width:100%" class="admiral-slider--medium" />
-        @code { decimal amount = 3.5m; }
+        <RadzenSlider TValue="IEnumerable<decimal>" @bind-Value="interval" Range="true" Min="0" Max="10"
+                      Step="0.25" MinHandleLabel="Minimum" MaxHandleLabel="Maximum" Style="width:100%" />
+        @code {
+            decimal amount = 3.5m;
+            IEnumerable<decimal> interval = [2.25m, 7.75m];
+        }
         """;
     private static readonly IReadOnlyList<ApiReference.Entry> RadzenRows =
     [
