@@ -5877,10 +5877,12 @@ ul.rz-profile-menu {
   }
 }
 
-.rz-link-disabled {
+.rz-link.rz-link-disabled {
   color: var(--rz-text-disabled-color);
   cursor: default;
   text-decoration: none;
+
+  .rz-link-text { text-decoration: none; }
 }
 
 .rz-ripple {

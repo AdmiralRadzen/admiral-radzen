@@ -5,6 +5,22 @@ namespace Admiral.Playwright.Integration.Wasm;
 [Category("Wasm")]
 public sealed class WasmTests : BrowserTest
 {
+    [Test]
+    public async Task FragmentLinkKeepsStaticProjectSubpathAndQueryAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", url: host.Url);
+        page.SetDefaultTimeout(20000);
+        var route = host.Url + "components/link?source=docs";
+        await page.GotoAsync(route);
+        var link = page.GetByRole(AriaRole.Link, new() { Name = "Details", Exact = true });
+        await link.WaitForAsync();
+        Assert.That(await link.GetAttributeAsync("href"), Is.EqualTo(route + "#link-demo-target"));
+        await link.PressAsync("Enter");
+        await Assertions.Expect(page).ToHaveURLAsync(route + "#link-demo-target");
+        await Assertions.Expect(page.Locator(".admiral-component-playground output")).ToHaveTextAsync(new Regex(@":\s*1$"));
+    }
+
     [TestCase(1280, 850)]
     [TestCase(390, 800)]
     public async Task ExamplesWorkUnderStaticProjectSubpathAsync(int width, int height)
