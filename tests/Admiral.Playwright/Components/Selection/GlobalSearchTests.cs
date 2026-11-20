@@ -6,6 +6,89 @@ namespace Admiral.Playwright.Components.Selection;
 [Category("GlobalSearch")]
 public sealed class GlobalSearchTests : GalleryTest
 {
+    [TestCase("admiral")]
+    [TestCase("admiral-dark")]
+    public async Task SuggestionMetadataAndEmptyResultsHaveReadableContrastAsync(string theme)
+    {
+        await StartPageAsync(theme, "en");
+        var search = new GlobalSearchPage(Page);
+        await search.NavigateAsync("/components/global-search");
+        await search.Input.FillAsync("ADM");
+        var popup = search.Global.GetByRole(AriaRole.Listbox);
+        var metadata = popup.Locator(".admiral-global-search__option-meta").First;
+        await Assertions.Expect(metadata).ToBeVisibleAsync();
+        var background = await popup.GetCssAsync("background-color");
+        var metadataColor = await metadata.GetCssAsync("color");
+
+        await search.Input.FillAsync("nothing matches this");
+        var empty = popup.GetByText("No matches", new() { Exact = true });
+        await Assertions.Expect(empty).ToBeVisibleAsync();
+        var emptyColor = await empty.GetCssAsync("color");
+        Assert.Multiple(() =>
+        {
+            Assert.That(ColorContrast.Ratio(metadataColor, background), Is.GreaterThanOrEqualTo(4.5), "Suggestion metadata contrast");
+            Assert.That(ColorContrast.Ratio(emptyColor, background), Is.GreaterThanOrEqualTo(4.5), "Empty results contrast");
+        });
+    }
+
+    [TestCase("admiral", false)]
+    [TestCase("admiral-dark", false)]
+    [TestCase("admiral", true)]
+    [TestCase("admiral-dark", true)]
+    public async Task ReorderingSuggestionsKeepsTheHighlightedItemIfStillVisibleAsync(string theme, bool limitResults)
+    {
+        await StartPageAsync(theme, "en");
+        var search = new GlobalSearchPage(Page);
+        await search.NavigateAsync("/components/global-search");
+        if (limitResults)
+        {
+            var limit = Page.GetByTestId("global-search-admiral-demo").GetByRole(AriaRole.Spinbutton);
+            await limit.FillAsync("1");
+            await limit.PressAsync("Tab");
+        }
+        await search.Input.FillAsync("ADM");
+        var options = search.Global.GetByRole(AriaRole.Option);
+        await Assertions.Expect(options).ToHaveCountAsync(limitResults ? 1 : 2);
+        await search.Input.PressAsync("ArrowDown");
+        await Assertions.Expect(options.First).ToHaveAttributeAsync("aria-selected", "true");
+        await search.Input.PressAsync("F2");
+        await Assertions.Expect(options.First).ToContainTextAsync("Vector Lab");
+        await Assertions.Expect(options.Last).ToHaveAttributeAsync("aria-selected", limitResults ? "false" : "true");
+        await search.Input.PressAsync("Enter");
+        await Assertions.Expect(search.Input).ToHaveValueAsync(limitResults ? "ADM" : "ADM-1042 · Northern Star");
+        await Assertions.Expect(search.Global.GetByRole(AriaRole.Listbox)).ToHaveCountAsync(0);
+    }
+
+    [TestCase("admiral")]
+    [TestCase("admiral-dark")]
+    public async Task PlainRadzenAutocompleteFiltersSelectsSubmitsAndCanBeDisabledAsync(string theme)
+    {
+        await StartPageAsync(theme, "en", 600, 900);
+        var search = new GlobalSearchPage(Page);
+        await search.NavigateAsync("/components/global-search");
+        await Page.Locator("[data-doc-tab=theme]").ClickAsync();
+        var demo = Page.GetByTestId("global-search-radzen-demo");
+        var input = demo.GetByRole(AriaRole.Combobox, new() { Name = "Search", Exact = true });
+        await input.PressSequentiallyAsync("vector");
+        var suggestions = Page.Locator(".rz-autocomplete-panel:visible").GetByRole(AriaRole.Option);
+        var option = suggestions.Filter(new() { HasTextString = "Vector Lab" });
+        await Assertions.Expect(option).ToBeVisibleAsync();
+        await Assertions.Expect(suggestions).ToHaveCountAsync(1);
+        await input.PressAsync("ArrowDown");
+        await Assertions.Expect(option).ToHaveAttributeAsync("aria-selected", "true");
+        await Page.ScreenshotAsync(new() { Path = $"{Output}/radzen-autocomplete-suggestion-{theme}.png", Animations = ScreenshotAnimations.Disabled });
+        await input.PressAsync("Enter");
+        await Assertions.Expect(input).ToHaveValueAsync("ADM-1043 · Vector Lab");
+        var submit = demo.GetByRole(AriaRole.Button, new() { Name = "Search", Exact = true });
+        await submit.ClickAsync();
+        await Assertions.Expect(demo.GetByRole(AriaRole.Status)).ToHaveTextAsync("Submitted: ADM-1043 · Vector Lab");
+        var enabledColor = await input.GetCssAsync("color");
+        await search.SetToggleAsync("Disabled");
+        await Assertions.Expect(input).ToBeDisabledAsync();
+        await Assertions.Expect(input).Not.ToHaveCSSAsync("color", enabledColor);
+        await Assertions.Expect(submit).ToBeDisabledAsync();
+    }
+
     [TestCase("admiral", TestName = "Combo: GlobalSearch: Enter submits typed query without a suggestion; no double submit / admiral")]
     [TestCase("admiral-dark", TestName = "Combo: GlobalSearch: Enter submits typed query without a suggestion; no double submit / admiral-dark")]
     public async Task GlobalSearchEnterSubmitsTypedQueryWithoutASuggestionNoDoubleSubmitAsync(string theme)

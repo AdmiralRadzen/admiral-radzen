@@ -91,17 +91,16 @@ public partial class AdmiralGlobalSearch : IAsyncDisposable
 
     private void RefreshResults()
     {
-        Results = Items
+        var activeId = activeIndex >= 0 && activeIndex < Results.Count ? Results[activeIndex].Id : null;
+        var results = Items
             .Where(item => string.IsNullOrWhiteSpace(query)
                 || item.Title.Contains(query, StringComparison.OrdinalIgnoreCase)
                 || (item.Meta?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false))
             .Take(Math.Max(0, MaxResults))
             .ToArray();
 
-        if (activeIndex >= Results.Count)
-        {
-            activeIndex = -1;
-        }
+        Results = results;
+        activeIndex = activeId is null ? -1 : Array.FindIndex(results, item => item.Id == activeId);
     }
 
     private void SetQuery(string value)

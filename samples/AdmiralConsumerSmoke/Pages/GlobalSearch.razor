@@ -16,23 +16,33 @@
     else if (tab == ComponentDocTabs.Theme)
     {
         <section class="admiral-component-page__section"><h2>Radzen + Admiral theme</h2>
-            <p>@T("Прямой RadzenTextBox даёт поле поиска с темой. Подсказки, активный вариант для клавиатуры, выбор и отправку приложение реализует самостоятельно.", "Direct RadzenTextBox provides themed query input. The application must build suggestions, active-option keyboard behavior, selection and submission separately.")</p>
-            <div class="admiral-component-playground"><div class="admiral-component-playground__preview">
-                <RadzenTextBox @bind-Value="directQuery" Placeholder="@SmokeL["Search"]" aria-label="@SmokeL["Search"]" />
-                <RadzenButton Text="@SmokeL["Search"]" Click="@(_ => directSubmitted = directQuery)" />
-                <span role="status">@T("Отправлено", "Submitted"): @directSubmitted</span>
-            </div></div>
+            <p>@T("RadzenAutoComplete фильтрует подсказки по названию и поддерживает выбор с клавиатуры. Кнопка Search отправляет текущий текст.", "RadzenAutoComplete filters suggestions by title and supports keyboard selection. The Search button submits the current text.")</p>
+            <div class="admiral-component-playground" data-testid="global-search-radzen-demo">
+                <div class="admiral-component-playground__preview">
+                    <RadzenAutoComplete @bind-Value="directQuery" Data="@InitialItems" TextProperty="Title"
+                                        FilterOperator="StringFilterOperator.Contains" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                                        MinLength="1" Placeholder="@SmokeL["Search"]" InputAttributes="@DirectInputAttributes" Disabled="@directDisabled" />
+                    <RadzenButton Text="@SmokeL["Search"]" Disabled="@directDisabled" Click="@(_ => directSubmitted = directQuery)" />
+                    <span role="status">@T("Отправлено", "Submitted"): @directSubmitted</span>
+                </div>
+                <div class="admiral-component-controls">
+                    <label class="admiral-component-controls__check"><input type="checkbox" @bind="directDisabled" /> Disabled</label>
+                </div>
+            </div>
             <CopyableRazorExample Code="@DirectCode" Title="Razor · direct Radzen" />
         </section>
     }
     else
     {
         <section class="admiral-component-page__section"><h2>@SmokeL["Playground"]</h2>
-            <div class="admiral-component-playground" data-testid="global-search-admiral-demo"><div class="admiral-component-playground__preview">
+            <div class="admiral-component-playground" data-testid="global-search-admiral-demo" @onkeydown="HandlePlaygroundKey"><div class="admiral-component-playground__preview">
                 <AdmiralGlobalSearch Items="@items" Value="@query" ValueChanged="OnQueryChanged" ItemSelected="OnItemSelected"
                                      SearchSubmitted="OnSubmitted" MaxResults="@maxResults" Placeholder="@T("Поиск платежей и счетов", "Search payments or accounts")" />
                 <span class="admiral-component-page__result" role="status">@SmokeL["Value"]: @query · @T("Действие", "Action"): @result</span>
-            </div><div class="admiral-component-controls"><label><span>MaxResults</span><input type="number" min="1" max="5" @bind="maxResults" /></label></div></div>
+            </div><div class="admiral-component-controls">
+                <label><span>MaxResults</span><input type="number" min="1" max="5" @bind="maxResults" /></label>
+                <RadzenButton Text="@T("Изменить порядок (F2)", "Reorder suggestions (F2)")" aria-keyshortcuts="F2" Click="@(_ => Reorder())" />
+            </div></div>
             <CopyableRazorExample Code="@AdmiralCode" Title="Razor · Admiral API" />
         </section>
     }
@@ -40,13 +50,21 @@
 @code {
     private string tab = ComponentDocTabs.Admiral;
     private static string T(string ru, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? ru : en;
-    private readonly IReadOnlyList<AdmiralSearchItem> items =
+    private static readonly IReadOnlyList<AdmiralSearchItem> InitialItems =
     [new("payment-1042", "ADM-1042 · Northern Star", "Payment"), new("payment-1043", "ADM-1043 · Vector Lab", "Payment"), new("account-40702", "Account 40702", "Account")];
+    private IReadOnlyList<AdmiralSearchItem> items = InitialItems;
+    private bool directDisabled;
+    private IReadOnlyDictionary<string, object> DirectInputAttributes => new Dictionary<string, object> { ["aria-label"] = SmokeL["Search"].Value };
     private string query = string.Empty, result = "—", directQuery = string.Empty, directSubmitted = "—";
     private int maxResults = 5;
     private void OnQueryChanged(string value) => query = value;
     private void OnItemSelected(AdmiralSearchItem item) => result = item.Title;
     private void OnSubmitted(string value) => result = value;
+    private void Reorder() => items = items.Reverse().ToArray();
+    private void HandlePlaygroundKey(KeyboardEventArgs args)
+    {
+        if (args.Key == "F2") Reorder();
+    }
     private const string AdmiralCode = """
         <AdmiralGlobalSearch Items="items" Value="query" ValueChanged="OnQueryChanged"
                              ItemSelected="OnItemSelected" SearchSubmitted="OnSubmitted" />
@@ -60,10 +78,13 @@
         }
         """;
     private const string DirectCode = """
-        <RadzenTextBox @bind-Value="query" />
+        <RadzenAutoComplete @bind-Value="query" Data="@suggestions" MinLength="1" FilterOperator="StringFilterOperator.Contains" />
         <RadzenButton Text="Search" Click="@(_ => submitted = query)" />
         <span role="status">@submitted</span>
-        @code { private string query = "", submitted = "—"; }
+        @code {
+            private string query = "", submitted = "—";
+            private string[] suggestions = ["ADM-1042", "ADM-1043", "Account 40702"];
+        }
         """;
     private static readonly IReadOnlyList<ApiReference.Entry> Rows =
     [
