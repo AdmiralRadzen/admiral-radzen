@@ -26,6 +26,19 @@
                 <RadzenSplitButton Text="Actions" Icon="admiral:system/more-horizontal-outline" Click="@OnDirectAction"><RadzenSplitButtonItem Text="Open" Value="open" /><RadzenSplitButtonItem Text="Delete" Value="delete" /></RadzenSplitButton>
                 <output aria-live="polite">@T("Результат Radzen", "Radzen result"): @directResult</output>
             </div></div>
+            <h2>RadzenMenu + Admiral theme</h2>
+            <div class="admiral-component-playground" data-testid="native-menubar">
+                <div class="admiral-component-playground__preview">
+                    <RadzenMenu AriaLabel="Document navigation">
+                        <RadzenMenuItem Text="File" Icon="admiral:documents/folder-outline">
+                            <RadzenMenuItem Text="Export" Click="@(_ => navigationResult = "export")" />
+                        </RadzenMenuItem>
+                        <RadzenMenuItem Text="Publish" Disabled="true" Click="@(_ => navigationResult = "publish")" />
+                        <RadzenMenuItem Text="Help" Click="@(_ => navigationResult = "help")" />
+                    </RadzenMenu>
+                    <output aria-live="polite">@navigationResult</output>
+                </div>
+            </div>
             <CopyableRazorExample Code="@DirectCode" Title="Razor · direct Radzen" />
         </section>
     }
@@ -65,6 +78,16 @@
         </div>
         <CopyableRazorExample Code="@AdmiralCode" Title="Razor · Admiral API" />
     </section>
+    <section class="admiral-component-page__section">
+        <h2>@T("Меню с недоступными действиями", "Menu with unavailable actions")</h2>
+        <AdmiralMenu AriaLabel="Unavailable actions">
+            <Trigger><AdmiralButton Text="Show unavailable actions" Dimension="AdmiralButtonDimension.M" /></Trigger>
+            <ChildContent>
+                <AdmiralMenuItem Text="Archive" Disabled="true" />
+                <AdmiralMenuItem Text="Publish" Disabled="true" />
+            </ChildContent>
+        </AdmiralMenu>
+    </section>
 
     <section class="admiral-component-page__section">
         <AdmiralText Typography="AdmiralTypography.HeaderH4" Tag="AdmiralTextTag.H2">@SmokeL["Trigger variants"]</AdmiralText>
@@ -94,6 +117,7 @@
     private string tab = ComponentDocTabs.Admiral;
     private static string T(string ru, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? ru : en;
     private string directResult = "—";
+    private string navigationResult = "—";
     private void OnDirectAction(RadzenSplitButtonItem? item) => directResult = item?.Value?.ToString() ?? "main";
     private static readonly IReadOnlyList<ApiReference.Entry> MenuRows = [
         new("Text / ChildContent", "string / Menu; RenderFragment? / null", "Trigger label and AdmiralMenuItem children."),

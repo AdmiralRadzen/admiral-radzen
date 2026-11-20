@@ -41,9 +41,13 @@ export function connectOutsideClick(trigger, popupId, dotnet) {
     const items = () => [...popup.querySelectorAll('[role="menuitem"], [role="menuitemcheckbox"]')]
         .filter(item => !item.disabled && item.getAttribute('aria-disabled') !== 'true' && item.getClientRects().length);
     const focusItem = item => {
+        if (!item) {
+            popup.querySelector('[role="menu"]')?.focus({ preventScroll: true });
+            return;
+        }
         for (const entry of items()) entry.tabIndex = entry === item ? 0 : -1;
-        item?.focus({ preventScroll: true });
-        item?.scrollIntoView({ block: 'nearest' });
+        item.focus({ preventScroll: true });
+        item.scrollIntoView({ block: 'nearest' });
     };
     const keydown = event => {
         if (!popup.contains(event.target)) return;
@@ -61,6 +65,7 @@ export function connectOutsideClick(trigger, popupId, dotnet) {
             if (!entries.length) return;
             const index = entries.indexOf(document.activeElement);
             const next = event.key === 'Home' ? 0 : event.key === 'End' ? entries.length - 1
+                : index < 0 ? (event.key === 'ArrowDown' ? 0 : entries.length - 1)
                 : (index + (event.key === 'ArrowDown' ? 1 : -1) + entries.length) % entries.length;
             focusItem(entries[next]);
         }

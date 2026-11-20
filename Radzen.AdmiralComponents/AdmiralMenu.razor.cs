@@ -76,7 +76,7 @@ public partial class AdmiralMenu : IAsyncDisposable
     {
         if (firstRender)
         {
-            module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Radzen.Admiral.Components/admiral-menu.js?v=20261118");
+            module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Radzen.Admiral.Components/admiral-menu.js?v=20261120");
             dotNetReference = DotNetObjectReference.Create(this);
             await module.InvokeVoidAsync("connectTrigger", anchor, popupId);
         }
