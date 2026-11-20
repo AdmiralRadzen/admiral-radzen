@@ -10,12 +10,12 @@
                                      Elevated="true" Close="@(() => Remove(entry.Id))" Actions="@entry.Options.Actions"
                                      CloseAriaLabel="@CloseAriaLabel">
                 @entry.Options.Message
+                @if (entry.Options.ShowProgress && entry.Options.AutoDeleteTime is { } duration && duration > TimeSpan.Zero)
+                {
+                    <span class="admiral-toast-host__progress" aria-hidden="true"
+                          style="animation-duration: @(duration.TotalMilliseconds.ToString(System.Globalization.CultureInfo.InvariantCulture))ms"></span>
+                }
             </AdmiralNotificationItem>
-            @if (entry.Options.ShowProgress && entry.Options.AutoDeleteTime is { } duration && duration > TimeSpan.Zero)
-            {
-                <span class="admiral-toast-host__progress admiral-toast-host__progress--@entry.Options.Status.ToString().ToLowerInvariant()"
-                      style="animation-duration: @(duration.TotalMilliseconds.ToString(System.Globalization.CultureInfo.InvariantCulture))ms"></span>
-            }
         </div>
     }
 </div>

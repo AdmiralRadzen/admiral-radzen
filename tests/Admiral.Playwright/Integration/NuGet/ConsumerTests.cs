@@ -69,6 +69,9 @@ public sealed class ConsumerTests : BrowserTest
         // Assert
         await page.GetByText("Query: package works", new PageGetByTextOptions { Exact = true }).WaitForAsync();
 
+        await page.GetByRole(AriaRole.Button, new() { Name = "Clear toast during notification" }).ClickAsync();
+        await Assertions.Expect(page.GetByTestId("toast-result")).ToHaveTextAsync("Active notifications: 0");
+
         // Act: switch back to the light theme.
         await page.Locator("[data-testid=\"theme-toggle\"]").ClickAsync();
 

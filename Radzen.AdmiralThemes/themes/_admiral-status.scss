@@ -310,6 +310,23 @@ $admiral-badge-neutral-50: if($theme-dark, #82868B, #74767B);
 .admiral-list[data-dimension='m'] .admiral-list-icon { width: 1.5rem !important; height: 1.5rem !important; }
 .admiral-list[data-dimension='s'] .admiral-list-icon { width: 1.25rem !important; height: 1.25rem !important; }
 
+.rz-notification-item-wrapper {
+  min-width: min(20rem, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  border-radius: var(--rz-notification-border-radius);
+}
+
+.rz-notification-item {
+  // Radzen lays out the close button alongside the message.
+  padding-inline-end: 1rem;
+}
+
+.rz-notification-message-wrapper,
+.rz-notification-message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .admiral-notification-item__message {
   overflow-wrap: anywhere;
 }

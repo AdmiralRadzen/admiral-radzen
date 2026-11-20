@@ -6,6 +6,28 @@ namespace Admiral.Playwright.Integration.Wasm;
 public sealed class WasmTests : BrowserTest
 {
     [Test]
+    public async Task NotificationsWorkUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/notification-item");
+
+        var notice = page.GetByTestId("notification-item-demo").Locator(".admiral-notification-item--info");
+        await notice.GetByRole(AriaRole.Button, new() { Name = "Close notification" }).ClickAsync();
+        await Assertions.Expect(notice).ToHaveCountAsync(0);
+
+        await page.GotoAsync(host.Url + "components/toast");
+        await page.GetByRole(AriaRole.Checkbox, new() { Name = "AutoDeleteTime: 5 s" }).UncheckAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Info", Exact = true }).ClickAsync();
+        var toasts = page.GetByRole(AriaRole.Region, new() { Name = "Notifications" });
+        await Assertions.Expect(toasts.GetByText("Info · message 1")).ToBeInViewportAsync();
+        await toasts.GetByRole(AriaRole.Button, new() { Name = "Close notification" }).ClickAsync();
+        await Assertions.Expect(toasts.GetByText("Info · message 1")).ToHaveCountAsync(0);
+    }
+
+    [Test]
     public async Task ScrollContainerFocusesAndScrollsUnderStaticProjectSubpathAsync()
     {
         var host = Own(await AppHost.StartWasmAsync());

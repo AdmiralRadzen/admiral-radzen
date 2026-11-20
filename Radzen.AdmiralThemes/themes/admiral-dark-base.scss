@@ -851,7 +851,7 @@ $tooltip-font-size: 0.875rem !default;
 $notification-padding: 0.75rem 1rem !default;
 $notification-gap: 0.75rem !default;
 $notification-icon-margin: 0 !default;
-$notification-container-background-color: transparent !default;
+$notification-container-background-color: var(--rz-base-background-color) !default;
 $notification-shadow: none !default;
 $notification-border-radius: var(--rz-border-radius-2) !default;
 $notification-success-color: var(--rz-text-title-color) !default;

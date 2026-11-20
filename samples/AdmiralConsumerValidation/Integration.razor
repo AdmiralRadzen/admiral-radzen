@@ -10,6 +10,8 @@
     <output data-testid="button-result">Clicks: @clicks</output>
     <RadzenTextBox @bind-Value="query" Placeholder="Search" />
     <output data-testid="textbox-result">Query: @query</output>
+    <RadzenButton Text="Clear toast during notification" Click="@(_ => TestToast())" />
+    <output data-testid="toast-result">@toastResult</output>
 </main>
 
 @code {
@@ -19,5 +21,14 @@
         : "_content/Radzen.Admiral.Themes/css/admiral-dark-base.css";
     private int clicks;
     private string query = string.Empty;
+    private string? toastResult;
     private void ToggleTheme() => mode = mode == AdmiralThemeMode.Light ? AdmiralThemeMode.Dark : AdmiralThemeMode.Light;
+
+    private void TestToast()
+    {
+        using var toasts = new AdmiralToastService();
+        toasts.Changed += toasts.Clear;
+        toasts.Show(new AdmiralToastOptions { AutoDeleteTime = TimeSpan.FromSeconds(1) });
+        toastResult = $"Active notifications: {toasts.Entries.Count}";
+    }
 }
