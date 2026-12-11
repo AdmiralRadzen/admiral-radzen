@@ -4154,21 +4154,6 @@ body .rz-dialog.admiral-dialog.admiral-dialog--xl {
   outline-offset: 0.125rem;
 }
 
-@keyframes rz-admiral-skeleton-pulse {
-  0%, 100% {
-    background-color: var(--rz-skeleton-background-color);
-    border-color: var(--rz-skeleton-background-color);
-  }
-  50% {
-    background-color: var(--rz-skeleton-animation-color);
-    border-color: var(--rz-skeleton-animation-color);
-  }
-}
-
-.rz-skeleton:not(.rz-skeleton-wave) {
-  animation: rz-admiral-skeleton-pulse var(--rz-skeleton-animation-duration) ease infinite;
-}
-
 // Navigation
 
 .rz-context-menu .rz-menu:not(.rz-profile-menu),

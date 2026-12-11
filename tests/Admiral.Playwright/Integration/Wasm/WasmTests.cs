@@ -6,6 +6,28 @@ namespace Admiral.Playwright.Integration.Wasm;
 public sealed class WasmTests : BrowserTest
 {
     [Test]
+    public async Task SkeletonAndPulseHonorReducedMotionUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
+        await page.GotoAsync(host.Url + "components/skeleton");
+
+        var pulse = page.GetByTestId("pulse-admiral-demo").Locator(".admiral-pulse");
+        await Assertions.Expect(pulse).ToHaveCSSAsync("width", "12px");
+        Assert.That(await pulse.EvaluateAsync<string>("el => getComputedStyle(el, '::before').content"), Is.EqualTo("none"));
+
+        await page.Locator("[data-doc-tab=theme]").ClickAsync();
+        var demo = page.GetByTestId("skeleton-radzen-demo");
+        await demo.GetByRole(AriaRole.Combobox, new() { Name = "Animation" }).SelectOptionAsync("Wave");
+        var skeleton = demo.Locator(".rz-skeleton-wave");
+        await Assertions.Expect(skeleton).ToHaveCSSAsync("animation-name", "none");
+        await Assertions.Expect(skeleton).ToHaveCSSAsync("height", "24px");
+    }
+
+    [Test]
     public async Task StatusIndicatorLoadsItsIconUnderStaticProjectSubpathAsync()
     {
         var host = Own(await AppHost.StartWasmAsync());

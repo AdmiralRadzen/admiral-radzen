@@ -33,7 +33,7 @@ public static class ComponentDocsCatalog
         "Slider" => [typeof(AdmiralNumericSlider), typeof(AdmiralSlider)],
         "TreeSelect" => [typeof(AdmiralTreeSelect)],
         "Tree" => [typeof(AdmiralTree)],
-        "Skeleton" => [typeof(AdmiralPseudoText), typeof(AdmiralPseudoIcon)],
+        "Skeleton" => [typeof(AdmiralPseudoText), typeof(AdmiralPseudoIcon), typeof(AdmiralPulse)],
         "Stepper" => [typeof(AdmiralStepper), typeof(AdmiralStep)],
         "TextButton" => [typeof(AdmiralTextButton)],
         "TextInput" => [typeof(AdmiralTextInput), typeof(AdmiralTextField)],
@@ -52,7 +52,7 @@ public static class ComponentDocsCatalog
         "PhoneNumberInput" => "PhoneNumberInput / PhoneInputField",
         "ScrollContainer" => "ScrollContainer",
         "Select" => "Select / SelectField",
-        "Skeleton" => "PseudoText / PseudoIcon",
+        "Skeleton" => "Skeleton / Pulse",
         "TextInput" => "TextInput / TextField",
         "Typography" => "T / Typography",
         _ => component
@@ -197,7 +197,7 @@ public static class ComponentDocsCatalog
         "Slider" => "<AdmiralSlider @bind-Value=\"value\" Min=\"0\" Max=\"100\" ShowTooltip=\"true\" />",
         "TreeSelect" => "<AdmiralTreeSelect Items=\"sections\" Multiple=\"true\" @bind-Values=\"selectedIds\" />",
         "Tree" => "<AdmiralTree Items=\"items\" @bind-Value=\"selected\" @bind-CheckedValues=\"checkedIds\" @bind-ExpandedValues=\"expandedIds\" />",
-        "Skeleton" => "<AdmiralPseudoText Appearance=\"AdmiralPseudoTextAppearance.Primary\" />",
+        "Skeleton" => "<AdmiralPseudoText Appearance=\"AdmiralButtonAppearance.Primary\" />",
         "Stepper" => "<AdmiralStepper @bind-ActiveStep=\"step\"><AdmiralStep>Данные</AdmiralStep><AdmiralStep>Проверка</AdmiralStep></AdmiralStepper>",
         "TextButton" => "<AdmiralTextButton Text=\"Подробнее\" IconEnd=\"admiral:system/arrow-right-outline\" Click=\"Open\" />",
         "TextInput" => "<AdmiralTextField Label=\"Название\" Placeholder=\"Введите название\" @bind-Value=\"name\" />",
@@ -249,7 +249,7 @@ public static class ComponentDocsCatalog
                 private string? city;
             }
             """,
-        "Skeleton" => "<RadzenSkeleton Width=\"12rem\" Height=\"1.5rem\" />",
+        "Skeleton" => "<RadzenSkeleton Style=\"width:12rem;height:1.5rem\" />",
         "Stepper" => "<RadzenSteps @bind-SelectedIndex=\"step\"><Steps><RadzenStepsItem Text=\"Данные\" /><RadzenStepsItem Text=\"Готово\" /></Steps></RadzenSteps>",
         "TextInput" => """
             <RadzenFormField Text="Name" class="admiral-input--m">

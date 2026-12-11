@@ -63,6 +63,18 @@
 </div>
 ```
 
+## Pulse
+
+Класс `admiral-pulse` задаёт точку диаметром 12 px. Модификаторы
+`admiral-pulse--s` и `admiral-pulse--l` задают 8 и 16 px.
+Для статусов доступны `--success`, `--warning` и `--danger`.
+Свойство `--admiral-pulse-color` меняет цвет точки и кольца.
+
+```html
+<span class="admiral-pulse admiral-pulse--warning" aria-hidden="true"></span>
+<span>Ожидает проверки</span>
+```
+
 ## Альтернативные поверхности и скругления Admiral
 
 Варианты можно применять к отдельному компоненту или к целой ветке интерфейса.

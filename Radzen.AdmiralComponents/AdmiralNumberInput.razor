@@ -127,7 +127,7 @@
         Status == AdmiralInputStatus.Default ? null : $"admiral-number-input--{StatusName}",
         DisplayPlusMinusIcons ? "admiral-number-input--with-steppers" : null,
         ShowClearAction ? "admiral-number-input--with-clear" : null,
-        Skeleton ? "rz-skeleton admiral-number-input--skeleton" : null,
+        Skeleton ? "rz-skeleton rz-skeleton-pulse admiral-number-input--skeleton" : null,
         Class
     }.Where(value => !string.IsNullOrWhiteSpace(value)));
 }

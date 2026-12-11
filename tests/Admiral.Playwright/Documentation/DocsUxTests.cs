@@ -355,6 +355,7 @@ public sealed class DocsUxTests : GalleryTest
             ("/components/pagination", "pagination-admiral-demo", "pagination-radzen-demo"),
             ("/components/progress", "progress-admiral-demo", "progress-radzen-demo"),
             ("/components/spinner", "spinner-admiral-demo", "spinner-radzen-demo"),
+            ("/components/skeleton", "skeleton-admiral-demo", "skeleton-radzen-demo"),
             ("/components/status-indicator", "status-indicator-admiral-demo", null)
         };
 

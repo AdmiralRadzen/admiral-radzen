@@ -69,7 +69,7 @@
     {
         "admiral-icon-button",
         $"admiral-icon-button--{Appearance.ToString().ToLowerInvariant()}",
-        Skeleton ? "rz-skeleton admiral-icon-button--skeleton" : null,
+        Skeleton ? "rz-skeleton rz-skeleton-pulse admiral-icon-button--skeleton" : null,
         Class
     }.Where(value => !string.IsNullOrWhiteSpace(value)));
 }
