@@ -6,6 +6,25 @@ namespace Admiral.Playwright.Integration.Wasm;
 public sealed class WasmTests : BrowserTest
 {
     [Test]
+    public async Task PillsKeepKeyboardActionsAndNativeBadgeShapeUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/pills");
+
+        var demo = page.GetByTestId("pills-admiral-demo");
+        var pill = demo.GetByRole(AriaRole.Button, new() { Name = "Details", Exact = true });
+        await pill.PressAsync("Space");
+        await Assertions.Expect(demo.Locator("output")).ToHaveTextAsync("Clicks: 1");
+        await Assertions.Expect(pill).ToHaveCSSAsync("outline-style", "solid");
+
+        await page.Locator("[data-doc-tab=theme]").ClickAsync();
+        await Assertions.Expect(page.GetByTestId("pills-native-badge")).ToHaveCSSAsync("border-radius", "10px");
+    }
+
+    [Test]
     public async Task TagKeepsStatusHoverInBothTabsUnderStaticProjectSubpathAsync()
     {
         var host = Own(await AppHost.StartWasmAsync());

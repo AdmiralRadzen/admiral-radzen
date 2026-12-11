@@ -10,28 +10,76 @@
     @if (tab == ComponentDocTabs.Api)
     {
         <section class="admiral-component-page__section"><h2>@T("Использование и ограничения", "Usage and limitations")</h2>
-            <p>@T("Pill показывает компактный статус. Если задан Click, он становится действием с клавиатурной активацией и MouseEventArgs; без Click остаётся индикатором. AdmiralPills только группирует элементы и переносит их по ширине. Tooltip помогает прочесть длинную подпись.", "Pill shows a compact status. With Click it becomes a keyboard-activatable action with MouseEventArgs; without Click it remains an indicator. AdmiralPills only groups and wraps children. Tooltip helps read long labels.")</p>
+            <p>@T("AdmiralPills переносит метки на следующую строку. Длинные подписи сокращаются многоточием, а Tooltip позволяет указать полную подпись. Click включает активацию мышью и клавиатурой. Для отключения действия доступен HTML-атрибут disabled.", "AdmiralPills wraps the labels onto the next row. Long labels truncate with an ellipsis, and Tooltip can provide the full label. Click enables mouse and keyboard activation. Use the HTML disabled attribute to disable the action.")</p>
             <CopyableRazorExample Code="@AdmiralCode" Title="Razor · Admiral API" /><ApiReference Title="AdmiralPill / AdmiralPills" Rows="@ApiRows" />
         </section>
     }
     else if (tab == ComponentDocTabs.Theme)
     {
-        <section class="admiral-component-page__section"><h2>RadzenBadge + Admiral theme</h2>
-            <p>@T("Прямой RadzenBadge показывает статус в цветах темы. Он не добавляет семантику действия Pill, Click, IconStart/IconEnd и автоматический перенос AdmiralPills; для действия используйте отдельный доступный контрол.", "Direct RadzenBadge displays a themed status. It does not add Pill action semantics, Click, IconStart/IconEnd or AdmiralPills wrapping; use a separate accessible control for an action.")</p>
-            <div class="admiral-component-playground"><div class="admiral-component-playground__preview"><RadzenBadge Text="@text" BadgeStyle="@badgeStyle" /></div><div class="admiral-component-controls"><label><span>Text</span><input @bind="text" /></label><label><span>BadgeStyle</span><select @bind="badgeStyle">@foreach (var value in Enum.GetValues<BadgeStyle>()) { <option value="@value">@value</option> }</select></label></div></div>
+        <section class="admiral-component-page__section"><h2>RadzenBadge + RadzenStack</h2>
+            <p>@T("IsPill скругляет RadzenBadge, Variant меняет оформление, а RadzenStack переносит метки по ширине. Для действия можно использовать отдельную кнопку.", "IsPill rounds the RadzenBadge, Variant changes its appearance, and RadzenStack wraps the badges by width. Use a separate button for an action.")</p>
+            <div class="admiral-component-playground" data-testid="pills-radzen-demo">
+                <div class="admiral-component-playground__preview">
+                    <RadzenStack Orientation="Orientation.Horizontal" Wrap="FlexWrap.Wrap" Gap="0.25rem" Style="max-inline-size: 100%;">
+                        <RadzenBadge Text="@text" BadgeStyle="@badgeStyle" Variant="@variant" IsPill="@rounded" data-testid="pills-native-badge" />
+                        <RadzenBadge Text="@T("Ожидает проверки", "Awaiting review")" BadgeStyle="BadgeStyle.Warning" IsPill="@rounded" />
+                        <RadzenBadge Text="@T("В архиве", "Archived")" BadgeStyle="BadgeStyle.Light" IsPill="@rounded" />
+                    </RadzenStack>
+                </div>
+                <div class="admiral-component-controls">
+                    <label><span>Text</span><input @bind="text" /></label>
+                    <label><span>BadgeStyle</span><select @bind="badgeStyle">
+                        @foreach (var value in Enum.GetValues<BadgeStyle>())
+                        {
+                            <option value="@value">@value</option>
+                        }
+                    </select></label>
+                    <label><span>Variant</span><select @bind="variant">
+                        @foreach (var value in new[] { Variant.Filled, Variant.Flat, Variant.Outlined })
+                        {
+                            <option value="@value">@value</option>
+                        }
+                    </select></label>
+                    <label class="admiral-component-controls__check"><input type="checkbox" @bind="rounded" /> IsPill</label>
+                </div>
+            </div>
             <CopyableRazorExample Code="@DirectCode" Title="Razor · direct Radzen" />
         </section>
     }
     else
     {
     <section class="admiral-component-page__section"><h2>@T("Интерактивный пример", "Interactive playground")</h2>
-        <div class="admiral-component-playground"><div class="admiral-component-playground__preview"><AdmiralPills><AdmiralPill Text="@text" Appearance="@appearance" IconEnd="admiral:system/arrow-right-outline" Click="@(_ => clickCount++)" /></AdmiralPills><output aria-live="polite">@T("Нажатия", "Clicks"): @clickCount</output></div><div class="admiral-component-controls"><label><span>Text</span><input @bind="text" /></label><label><span>@SmokeL["Appearance"]</span><select @bind="appearance">@foreach (var value in Enum.GetValues<AdmiralPillAppearance>()) { <option value="@value">@value</option> }</select></label></div></div>
+        <div class="admiral-component-playground" data-testid="pills-admiral-demo">
+            <div class="admiral-component-playground__preview">
+                <AdmiralPills>
+                    <AdmiralPill Text="@text" Appearance="@appearance" Tooltip="@text"
+                        IconStart="@(showStartIcon ? "admiral:system/star-outline" : null)"
+                        IconEnd="@(showEndIcon ? "admiral:system/arrow-right-outline" : null)"
+                        Click="@PillAction" disabled="@(interactive && disabled)" />
+                    <AdmiralPill Text="@T("В архиве", "Archived")" />
+                </AdmiralPills>
+                <output>@T("Нажатия", "Clicks"): @clickCount</output>
+            </div>
+            <div class="admiral-component-controls">
+                <label><span>Text</span><input @bind="text" /></label>
+                <label><span>@SmokeL["Appearance"]</span><select @bind="appearance">
+                    @foreach (var value in Enum.GetValues<AdmiralPillAppearance>())
+                    {
+                        <option value="@value">@value</option>
+                    }
+                </select></label>
+                <label class="admiral-component-controls__check"><input type="checkbox" @bind="showStartIcon" /> IconStart</label>
+                <label class="admiral-component-controls__check"><input type="checkbox" @bind="showEndIcon" /> IconEnd</label>
+                <label class="admiral-component-controls__check"><input type="checkbox" @bind="interactive" /> Click</label>
+                <label class="admiral-component-controls__check"><input type="checkbox" @bind="disabled" disabled="@(!interactive)" /> Disabled</label>
+            </div>
+        </div>
         <CopyableRazorExample Code="@AdmiralCode" Title="Razor · Admiral API" />
     </section>
 
     <section class="admiral-component-page__section">
         <AdmiralText Typography="AdmiralTypography.HeaderH4" Tag="AdmiralTextTag.H2">@SmokeL["Status examples"]</AdmiralText>
-        <AdmiralPills>
+        <AdmiralPills data-testid="pills-appearances">
             @foreach (var appearance in Enum.GetValues<AdmiralPillAppearance>())
             {
                 <AdmiralPill Text="@appearance.ToString()" Appearance="@appearance" />
@@ -42,9 +90,11 @@
     <section class="admiral-component-page__section">
         <AdmiralText Typography="AdmiralTypography.HeaderH4" Tag="AdmiralTextTag.H2">@SmokeL["Content and interaction"]</AdmiralText>
         <AdmiralPills>
-            <AdmiralPill Text="@SmokeL["Favorite"]" Appearance="AdmiralPillAppearance.Success" IconStart="admiral:system/star-outline" />
+            <AdmiralPill Appearance="AdmiralPillAppearance.Success" IconStart="admiral:system/star-outline">
+                <strong>@SmokeL["Favorite"]</strong>
+            </AdmiralPill>
             <AdmiralPill Text="@SmokeL["Open details"]" Appearance="AdmiralPillAppearance.Special" IconEnd="admiral:system/arrow-right-outline" Click="OnClick" />
-            <AdmiralPill Text="@SmokeL["Long status label"]" Appearance="AdmiralPillAppearance.Warning" Tooltip="Long status label" />
+            <AdmiralPill Text="@SmokeL["Long status label"]" Appearance="AdmiralPillAppearance.Warning" Tooltip="@SmokeL["Long status label"]" />
         </AdmiralPills>
         <AdmiralText Typography="AdmiralTypography.Body2Long" Color="var(--rz-text-secondary-color)" aria-live="polite">Click count: @clickCount</AdmiralText>
     </section>
@@ -59,6 +109,15 @@
     private string text = "Details";
     private AdmiralPillAppearance appearance = AdmiralPillAppearance.Special;
     private BadgeStyle badgeStyle = BadgeStyle.Info;
+    private Variant variant = Variant.Filled;
+    private bool rounded = true;
+    private bool interactive = true;
+    private bool disabled;
+    private bool showStartIcon = true;
+    private bool showEndIcon = true;
+    private EventCallback<MouseEventArgs> PillAction => interactive
+        ? EventCallback.Factory.Create<MouseEventArgs>(this, OnClick)
+        : default;
     private static readonly IReadOnlyList<ApiReference.Entry> ApiRows = [
         new("Pill: Text / ChildContent", "string? / null; RenderFragment? / null", "Status label or custom content."),
         new("Pill: Appearance", "AdmiralPillAppearance / default", "Semantic status color."),
@@ -72,6 +131,9 @@
         @code { private int clicks; }
         """;
     private const string DirectCode = """
-        <RadzenBadge Text="Active" BadgeStyle="BadgeStyle.Info" />
+        <RadzenStack Orientation="Orientation.Horizontal" Wrap="FlexWrap.Wrap" Gap="0.25rem">
+            <RadzenBadge Text="Active" BadgeStyle="BadgeStyle.Info" IsPill="true" />
+            <RadzenBadge Text="Archived" BadgeStyle="BadgeStyle.Light" IsPill="true" />
+        </RadzenStack>
         """;
 }
