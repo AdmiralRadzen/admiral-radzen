@@ -6,6 +6,23 @@ namespace Admiral.Playwright.Integration.Wasm;
 public sealed class WasmTests : BrowserTest
 {
     [Test]
+    public async Task ChipKeepsKeyboardSelectionAndRemovalIndependentUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/chips");
+
+        var demo = page.GetByTestId("chip-admiral-demo");
+        var selection = demo.Locator(".admiral-chip__action");
+        await selection.PressAsync("Space");
+        await Assertions.Expect(selection).ToHaveAttributeAsync("aria-pressed", "true");
+        await demo.GetByRole(AriaRole.Button, new() { Name = "Remove filter" }).PressAsync("Enter");
+        await Assertions.Expect(demo.Locator("output")).ToHaveTextAsync("Selected: True · Last event: Close");
+    }
+
+    [Test]
     public async Task BadgeAndNativeVariantsWorkUnderStaticProjectSubpathAsync()
     {
         var host = Own(await AppHost.StartWasmAsync());

@@ -214,7 +214,7 @@ public static class ComponentDocsCatalog
         "Carousel" => "<RadzenCarousel class=\"admiral-carousel admiral-carousel--outer\" Auto=\"false\" PagerOverlay=\"false\" Style=\"height:16rem\"><Items><RadzenCarouselItem>Первый слайд</RadzenCarouselItem></Items></RadzenCarousel>",
         "CheckboxGroup" => "<RadzenStack Gap=\"1rem\"><label><RadzenCheckBox TValue=\"bool?\" @bind-Value=\"anyChecked\" /> Все</label><RadzenStack Gap=\"1rem\" Style=\"padding-inline-start:32px\"><label><RadzenCheckBox TValue=\"bool?\" @bind-Value=\"moscow\" /> Москва</label></RadzenStack></RadzenStack>",
         "FloatingButtonMenu" => "<RadzenFabMenu Icon=\"admiral:system/email-outline\" ToggleIcon=\"admiral:service/close-outline\" @bind-IsOpen=\"menuOpen\"><RadzenFabMenuItem Icon=\"admiral:system/print-outline\" Text=\"Печать\" Click=\"Print\" /></RadzenFabMenu>",
-        "Chips" => "<RadzenButton Text=\"Фильтр\" Icon=\"admiral:system/close-outline\" Variant=\"Variant.Outlined\" Size=\"ButtonSize.Small\" />",
+        "Chips" => "<RadzenChip Text=\"Фильтр\" Variant=\"Variant.Outlined\" Size=\"ChipSize.Small\" />",
         "Divider" => "<hr class=\"admiral-divider admiral-divider--horizontal admiral-divider--s admiral-divider--primary\" role=\"separator\" aria-orientation=\"horizontal\" />",
         "IconButton" => "<RadzenButton Icon=\"admiral:system/edit-outline\" aria-label=\"Редактировать\" Variant=\"Variant.Text\" Size=\"ButtonSize.Small\" />",
         "TextButton" => "<RadzenButton Text=\"Подробнее\" Icon=\"admiral:system/arrow-right-outline\" Variant=\"Variant.Text\" Size=\"ButtonSize.Small\" />",

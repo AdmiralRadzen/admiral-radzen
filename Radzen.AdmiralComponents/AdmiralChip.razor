@@ -1,18 +1,39 @@
-<RadzenChip class="@CssClass" Variant="@RadzenVariant" Size="@RadzenSize"
-            Selected="@(Selected ?? false)" Disabled="@Disabled" Click="@HandleClick"
-            Close="@EffectiveClose" RemoveChipTitle="@RemoveTitle" TabIndex="@(Disabled ? -1 : 0)"
-            title="@Tooltip" @attributes="AdditionalAttributes">
+<span class="@CssClass" title="@(Tooltip ?? (ChildContent is null ? Text : null))" @attributes="AdditionalAttributes">
+    @if (CanActivate)
+    {
+        <button type="button" class="rz-chip-text admiral-chip__action" disabled="@Disabled"
+                aria-pressed="@Selected?.ToString().ToLowerInvariant()"
+                aria-label="@Attribute("aria-label")" aria-labelledby="@Attribute("aria-labelledby")"
+                aria-describedby="@Attribute("aria-describedby")"
+                @onclick="HandleClick" @onkeydown="HandleKeyDown">@Content</button>
+    }
+    else
+    {
+        <span class="rz-chip-text">@Content</span>
+    }
+    @if (CanClose)
+    {
+        <button type="button" class="admiral-chip__close" disabled="@Disabled"
+                title="@RemoveTitle" aria-label="@RemoveTitle" @onclick="Close">
+            <AdmiralIcon Icon="admiral:service/close-outline" Size="@IconSize" aria-hidden="true" />
+        </button>
+    }
+</span>
+
+@code {
+    private RenderFragment Content => @<text>
     <span class="admiral-chip__content">
         @if (IconStartContent is not null) { @IconStartContent }
         else if (!string.IsNullOrWhiteSpace(IconStart)) { <AdmiralIcon Icon="@IconStart" Size="@IconSize" aria-hidden="true" /> }
         <span class="admiral-chip__text">@if (ChildContent is not null) { @ChildContent } else { @Text }</span>
         @if (Badge is not null) { <AdmiralBadge Text="@Badge.Value.ToString()" Dimension="AdmiralBadgeDimension.S" Appearance="@BadgeAppearance" /> }
-        @if (IconEndContent is not null) { @IconEndContent }
-        else if (!string.IsNullOrWhiteSpace(IconEnd)) { <AdmiralIcon Icon="@IconEnd" Size="@IconSize" aria-hidden="true" /> }
+        @if (!CanClose)
+        {
+            if (IconEndContent is not null) { @IconEndContent }
+            else if (!string.IsNullOrWhiteSpace(IconEnd)) { <AdmiralIcon Icon="@IconEnd" Size="@IconSize" aria-hidden="true" /> }
+        }
     </span>
-</RadzenChip>
-
-@code {
+    </text>;
     [Parameter] public string? Text { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public AdmiralChipAppearance Appearance { get; set; }
@@ -33,10 +54,9 @@
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
-    private Variant RadzenVariant => Appearance == AdmiralChipAppearance.Filled ? Variant.Filled : Variant.Outlined;
-    private ChipSize RadzenSize => Dimension == AdmiralChipDimension.S ? ChipSize.Small : ChipSize.Medium;
+    private bool CanActivate => !ReadOnly && (Selected.HasValue || Click.HasDelegate);
+    private bool CanClose => !ReadOnly && Close.HasDelegate;
     private AdmiralIconSize IconSize => Dimension == AdmiralChipDimension.S ? AdmiralIconSize.Small : AdmiralIconSize.Medium;
-    private EventCallback<MouseEventArgs> EffectiveClose => ReadOnly ? default : Close;
     private AdmiralBadgeAppearance BadgeAppearance => Disabled
         ? (Selected == true || Appearance == AdmiralChipAppearance.Filled ? AdmiralBadgeAppearance.WhiteDisabled : AdmiralBadgeAppearance.LightDisabled)
         : Selected == true ? AdmiralBadgeAppearance.WhiteBlue
@@ -50,6 +70,20 @@
         await Click.InvokeAsync(args);
     }
 
-    private string CssClass => string.Join(' ', new[] { "admiral-chip", Dimension == AdmiralChipDimension.S ? "admiral-chip--s" : null, Class }
-        .Where(value => !string.IsNullOrWhiteSpace(value)));
+    private Task HandleKeyDown(KeyboardEventArgs args) =>
+        CanClose && !Disabled && (args.Key is "Delete" or "Backspace") ? Close.InvokeAsync() : Task.CompletedTask;
+
+    private object? Attribute(string name) =>
+        AdditionalAttributes?.TryGetValue(name, out var value) == true ? value : null;
+
+    private string CssClass => string.Join(' ', new[]
+    {
+        "rz-chip admiral-chip",
+        Appearance == AdmiralChipAppearance.Filled ? "rz-variant-filled" : "rz-variant-outlined",
+        Dimension == AdmiralChipDimension.S ? "admiral-chip--s" : null,
+        Selected == true ? "rz-chip-selected" : null,
+        Disabled ? "rz-state-disabled" : null,
+        CanActivate ? "admiral-chip--interactive" : null,
+        Class
+    }.Where(value => !string.IsNullOrWhiteSpace(value)));
 }

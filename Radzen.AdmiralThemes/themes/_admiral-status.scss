@@ -167,51 +167,6 @@ $admiral-status-danger: if($theme-dark, #EA3C3C, #D92020);
 @media (prefers-reduced-motion: reduce) {
   .admiral-spinner svg { animation: none; }
 }
-.rz-chip.admiral-chip .admiral-chip__content {
-  display: inline-flex;
-  align-items: center;
-  min-width: 0;
-  gap: 0.5rem;
-}
-
-.rz-chip.admiral-chip {
-  box-shadow: none !important;
-}
-
-.rz-chip.admiral-chip.rz-variant-outlined:not(.rz-state-disabled):not(.rz-chip-selected) {
-  border-color: if($theme-dark, #3984FF, #0062FF) !important;
-  color: if($theme-dark, #3984FF, #0062FF) !important;
-}
-
-.rz-chip.admiral-chip > .rz-chip-text {
-  display: inline-flex;
-  align-items: center;
-  min-width: 0;
-  line-height: inherit;
-}
-
-.rz-chip.admiral-chip .admiral-chip__content > .admiral-icon {
-  display: block;
-  flex: 0 0 auto;
-  color: currentColor !important;
-}
-
-.rz-chip.admiral-chip.rz-chip-selected,
-.rz-chip.admiral-chip.rz-chip-selected:hover,
-.rz-chip.admiral-chip.rz-chip-selected:active {
-  color: #FFFFFF !important;
-  box-shadow: none !important;
-}
-
-.rz-chip.admiral-chip .admiral-chip__text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rz-chip.admiral-chip--s .admiral-chip__content { gap: 0.375rem; }
-
 .admiral-pills { display: flex; flex-wrap: wrap; gap: 0.25rem; overflow: hidden; }
 
 .admiral-pill {

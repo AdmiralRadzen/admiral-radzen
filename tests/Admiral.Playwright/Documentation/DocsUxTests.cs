@@ -351,6 +351,7 @@ public sealed class DocsUxTests : GalleryTest
             ("/components/date-range-picker", "date-range-admiral-demo", "date-range-radzen-demo"),
             ("/components/avatar", "avatar-admiral-demo", null),
             ("/components/badge", "badge-admiral-demo", "badge-radzen-demo"),
+            ("/components/chips", "chip-admiral-demo", "chip-radzen-demo"),
             ("/components/global-search", "global-search-admiral-demo", null),
             ("/components/grid", "grid-admiral-demo", "grid-radzen-demo"),
             ("/components/pagination", "pagination-admiral-demo", "pagination-radzen-demo"),

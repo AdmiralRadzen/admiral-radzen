@@ -257,8 +257,9 @@ Tab переводит фокус в группу, стрелки и Home/End в
 - Точечный индикатор создаётся элементом с классом `admiral-badge-dot` и
   модификаторами размера `--l`, `--s`, `--xs` и статуса `--info`, `--success`,
   `--warning`, `--error`, `--attention`.
-- Для `RadzenChip` используйте `admiral-chip`, `Variant.Outlined` или
-  `Variant.Filled`, параметры `Selected`, `Disabled`, `Size` и callback `Close`.
+- Класс `admiral-chip` задаёт размеры и оформление Admiral для `RadzenChip`.
+  Для настройки используйте `Variant.Outlined` или `Variant.Filled`,
+  параметры `Selected`, `Disabled`, `Size` и callback `Close`.
 - Статусные метки предоставляет пакет компонентов через `AdmiralTag`.
 
 ## Размеры и статусы Modal
