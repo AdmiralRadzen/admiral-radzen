@@ -251,8 +251,9 @@ Tab переводит фокус в группу, стрелки и Home/End в
 
 ## Badge, BadgeDot, Chips и Tag
 
-- Для `RadzenBadge` используйте `admiral-badge`; размер S включается классом
-  `admiral-badge--s`. Семантические цвета берутся из `BadgeStyle`.
+- Класс `admiral-badge` задаёт геометрию Admiral для `RadzenBadge`;
+  `admiral-badge--s` переключает размер на S. Для обычного `RadzenBadge`
+  форму задаёт `IsPill`, а `Variant` и `Shade` управляют цветом и рамкой.
 - Точечный индикатор создаётся элементом с классом `admiral-badge-dot` и
   модификаторами размера `--l`, `--s`, `--xs` и статуса `--info`, `--success`,
   `--warning`, `--error`, `--attention`.

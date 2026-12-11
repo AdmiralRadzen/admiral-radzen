@@ -3,29 +3,53 @@
 <PageTitle>Admiral Badge</PageTitle>
 
 <div class="admiral-component-page">
-    <AdmiralGalleryPageHeader Title="Badge"
-        Description="All Admiral badge appearances in M and S dimensions, plus BadgeDot dimensions and semantic colors."
+    <AdmiralGalleryPageHeader Title="Badge / BadgeDot"
+        Description="@T("Цветовые варианты Badge размеров M и S и точечные индикаторы BadgeDot.", "Badge appearances in sizes M and S, with BadgeDot sizes and semantic colors.")"
         SourceUrl="https://admiralds.github.io/react-ui/?path=/docs/admiral-2-1-badge--docs" />
     <ComponentDocTabs @bind-Value="tab" />
     @if (tab == ComponentDocTabs.Api)
     {
         <section class="admiral-component-page__section"><h2>@T("Использование и ограничения", "Usage and limitations")</h2>
-            <p>@T("Badge и BadgeDot отображают статус или число и не генерируют события. BadgeDot без видимого текста требует AriaLabel. Для интерактивного действия используйте Pill или Button; значение Badge обновляйте из состояния приложения.", "Badge and BadgeDot display status or an amount and emit no events. BadgeDot has no visible label, so provide AriaLabel. Use Pill or Button for an action; update Badge content from application state.")</p>
+            <p>@T("Укажите AmountAriaLabel для счётчика или AriaLabel для собственного доступного имени. Передайте AriaLabel для самостоятельного BadgeDot, если рядом нет видимой подписи.", "Use AmountAriaLabel for counts or AriaLabel for a custom accessible name. Give a standalone BadgeDot an AriaLabel when there is no adjacent text.")</p>
             <CopyableRazorExample Code="@AdmiralCode" Title="Razor · Admiral API" /><ApiReference Title="AdmiralBadge / AdmiralBadgeDot" Rows="@ApiRows" />
         </section>
     }
     else if (tab == ComponentDocTabs.Theme)
     {
         <section class="admiral-component-page__section"><h2>RadzenBadge + Admiral theme</h2>
-            <p>@T("Прямой RadzenBadge использует BadgeStyle и Text. Тема оформляет его, но не добавляет Appearance, Dimension и отдельную семантику BadgeDot.", "Direct RadzenBadge uses BadgeStyle and Text. The theme styles it but does not add Appearance, Dimension or BadgeDot semantics.")</p>
-            <div class="admiral-component-playground"><div class="admiral-component-playground__preview"><RadzenBadge Text="@text" BadgeStyle="@badgeStyle" /></div><div class="admiral-component-controls"><label><span>Text</span><input @bind="text" /></label><label><span>BadgeStyle</span><select @bind="badgeStyle">@foreach (var value in Enum.GetValues<BadgeStyle>()) { <option value="@value">@value</option> }</select></label></div></div>
+            <div class="admiral-component-playground" data-testid="badge-radzen-demo">
+                <div class="admiral-component-playground__preview">
+                    <RadzenBadge Text="@text" BadgeStyle="@badgeStyle" Variant="@variant" Shade="@shade" IsPill="@pill" />
+                </div>
+                <div class="admiral-component-controls">
+                    <label><span>@SmokeL["Text"]</span><input @bind="text" /></label>
+                    <label><span>BadgeStyle</span><select @bind="badgeStyle">
+                        @foreach (var value in Enum.GetValues<BadgeStyle>()) { <option value="@value">@value</option> }
+                    </select></label>
+                    <label><span>Variant</span><select @bind="variant">
+                        @foreach (var value in Enum.GetValues<Variant>()) { <option value="@value">@value</option> }
+                    </select></label>
+                    <label><span>Shade</span><select @bind="shade">
+                        @foreach (var value in Enum.GetValues<Shade>()) { <option value="@value">@value</option> }
+                    </select></label>
+                    <label class="admiral-component-controls__check"><input type="checkbox" @bind="pill" /> IsPill</label>
+                </div>
+            </div>
             <CopyableRazorExample Code="@DirectCode" Title="Razor · direct Radzen" />
+        </section>
+        <section class="admiral-component-page__section">
+            <h2>BadgeDot</h2>
+            <div class="admiral-component-row" data-testid="badge-dot-theme-demo">
+                <span class="admiral-badge-dot admiral-badge-dot--info admiral-badge-dot--s" aria-hidden="true"></span>
+                <span>@T("Новые уведомления", "New notifications")</span>
+            </div>
+            <CopyableRazorExample Code="@ThemeDotCode" Title="HTML · BadgeDot" />
         </section>
     }
     else
     {
     <section class="admiral-component-page__section"><h2>@T("Интерактивный пример", "Interactive playground")</h2>
-        <div class="admiral-component-playground"><div class="admiral-component-playground__preview"><AdmiralBadge Text="@text" Appearance="@appearance" Dimension="@dimension" /><AdmiralBadgeDot Appearance="AdmiralBadgeDotAppearance.Info" AriaLabel="New items" /></div><div class="admiral-component-controls"><label><span>Text</span><input @bind="text" /></label><label><span>@SmokeL["Appearance"]</span><select @bind="appearance">@foreach (var value in Enum.GetValues<AdmiralBadgeAppearance>()) { <option value="@value">@value</option> }</select></label><label><span>@SmokeL["Dimension"]</span><select @bind="dimension">@foreach (var value in Enum.GetValues<AdmiralBadgeDimension>()) { <option value="@value">@value</option> }</select></label></div></div>
+        <div class="admiral-component-playground" data-testid="badge-admiral-demo"><div class="admiral-component-playground__preview"><AdmiralBadge Text="@text" Appearance="@appearance" Dimension="@dimension" AmountAriaLabel="@T("Количество", "Amount")" /></div><div class="admiral-component-controls"><label><span>@SmokeL["Text"]</span><input @bind="text" /></label><label><span>@SmokeL["Appearance"]</span><select @bind="appearance">@foreach (var value in Enum.GetValues<AdmiralBadgeAppearance>()) { <option value="@value">@value</option> }</select></label><label><span>@SmokeL["Dimension"]</span><select @bind="dimension">@foreach (var value in Enum.GetValues<AdmiralBadgeDimension>()) { <option value="@value">@value</option> }</select></label></div></div>
         <CopyableRazorExample Code="@AdmiralCode" Title="Razor · Admiral API" />
     </section>
 
@@ -44,12 +68,15 @@
         <div class="admiral-component-row">
             <AdmiralBadge Text="Badge M · 20" Appearance="AdmiralBadgeAppearance.Info" />
             <AdmiralBadge Text="Badge S · 16" Appearance="AdmiralBadgeAppearance.Info" Dimension="AdmiralBadgeDimension.S" />
+            <AdmiralBadge Text="3" Appearance="AdmiralBadgeAppearance.Success" data-testid="badge-template">
+                @T("Готово", "Ready")
+            </AdmiralBadge>
         </div>
     </section>
 
     <section class="admiral-component-page__section">
         <AdmiralText Typography="AdmiralTypography.HeaderH4" Tag="AdmiralTextTag.H2">BadgeDot</AdmiralText>
-        <div class="admiral-badge-dot-grid">
+        <div class="admiral-badge-dot-grid" data-testid="badge-dot-grid">
             @foreach (var appearance in Enum.GetValues<AdmiralBadgeDotAppearance>())
             {
                 <AdmiralText Typography="AdmiralTypography.Body2Long">@appearance</AdmiralText>
@@ -72,6 +99,9 @@
     private AdmiralBadgeAppearance appearance = AdmiralBadgeAppearance.Info;
     private AdmiralBadgeDimension dimension;
     private BadgeStyle badgeStyle = BadgeStyle.Info;
+    private Variant variant = Variant.Filled;
+    private Shade shade = Shade.Default;
+    private bool pill;
     private static readonly IReadOnlyList<ApiReference.Entry> ApiRows = [
         new("Badge: Text / ChildContent", "string? / null; RenderFragment? / null", "Visible status or amount."),
         new("Badge: Appearance / Dimension", "AdmiralBadgeAppearance / default; AdmiralBadgeDimension / M", "Semantic color and M/S size."),
@@ -82,6 +112,10 @@
         <AdmiralBadgeDot Appearance="AdmiralBadgeDotAppearance.Info" AriaLabel="New items" />
         """;
     private const string DirectCode = """
-        <RadzenBadge Text="8" BadgeStyle="BadgeStyle.Info" />
+        <RadzenBadge Text="8" BadgeStyle="BadgeStyle.Info" Variant="Variant.Outlined" IsPill="true" />
+        """;
+    private const string ThemeDotCode = """
+        <span class="admiral-badge-dot admiral-badge-dot--info admiral-badge-dot--s" aria-hidden="true"></span>
+        <span>New notifications</span>
         """;
 }

@@ -359,7 +359,7 @@ $button-sizes: (
 ) !default;
 
 // Badge
-$badge-border-radius: 0.625rem !default;
+$badge-border-radius: var(--rz-border-radius-1) !default;
 $badge-pill-border-radius: 0.625rem !default;
 $badge-padding: 0 0.375rem !default;
 $badge-pill-padding: 0 0.375rem !default;
@@ -4953,62 +4953,7 @@ body:has(.admiral-drawer-backdrop--modal) .rz-body {
   }
 }
 
-.rz-badge.admiral-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 1.25rem;
-  min-height: 1.25rem;
-  padding: 0 0.375rem;
-  border: 0;
-  border-radius: 0.625rem;
-  background: rgba($rz-white, 0.08);
-  color: #E3E5E7;
-  font-size: 0.875rem;
-  font-weight: 400;
-  line-height: 1.25rem;
-  user-select: none;
-
-  &.admiral-badge--s {
-    height: 1rem;
-    min-height: 1rem;
-    padding-inline: 0.3125rem;
-    border-radius: 0.5rem;
-    font-size: 0.75rem;
-    line-height: 1rem;
-  }
-
-  &.rz-badge-primary,
-  &.rz-badge-info { background: #3984FF; color: #FFFFFF; }
-  &.rz-badge-warning { background: #EF5018; color: #FFFFFF; }
-  &.rz-badge-success { background: #16913F; color: #FFFFFF; }
-  &.rz-badge-danger { background: #EA3C3C; color: #FFFFFF; }
-  &.rz-badge-secondary,
-  &.admiral-badge--grey { background: #82868B; color: #FFFFFF; }
-  &.rz-badge-dark,
-  &.admiral-badge--dark { background: #C9CACD; color: #1B1C1D; }
-  &.admiral-badge--inactive { background: rgba($rz-white, 0.08); color: #82868B; }
-  &.admiral-badge--disabled { background: rgba($rz-white, 0.08); color: #515357; }
-  &.admiral-badge--white { background: #1B1C1D; color: #E3E5E7; }
-  &.admiral-badge--white-blue { background: #FFFFFF; color: #3984FF; }
-}
-
-.admiral-badge-dot {
-  display: inline-block;
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 50%;
-  background: #82868B;
-
-  &.admiral-badge-dot--l { width: 0.75rem; height: 0.75rem; }
-  &.admiral-badge-dot--s { width: 0.5rem; height: 0.5rem; }
-  &.admiral-badge-dot--xs { width: 0.375rem; height: 0.375rem; }
-  &.admiral-badge-dot--info { background: #3984FF; }
-  &.admiral-badge-dot--error { background: #EA3C3C; }
-  &.admiral-badge-dot--success { background: #16913F; }
-  &.admiral-badge-dot--warning { background: #EF5018; }
-  &.admiral-badge-dot--attention { background: #FFC400; }
-}
+@import 'admiral-badges';
 
 .rz-chip.admiral-chip {
   display: inline-flex;

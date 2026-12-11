@@ -167,20 +167,6 @@ $admiral-status-danger: if($theme-dark, #EA3C3C, #D92020);
 @media (prefers-reduced-motion: reduce) {
   .admiral-spinner svg { animation: none; }
 }
-$admiral-badge-neutral-00: if($theme-dark, #1B1C1D, #FFFFFF);
-$admiral-badge-neutral-30: if($theme-dark, #515357, #B2B5B8);
-$admiral-badge-neutral-50: if($theme-dark, #82868B, #74767B);
-
-.rz-badge.admiral-badge--white-inactive {
-  background: $admiral-badge-neutral-00;
-  color: $admiral-badge-neutral-50;
-}
-
-.rz-badge.admiral-badge--white-disabled {
-  background: $admiral-badge-neutral-00;
-  color: $admiral-badge-neutral-30;
-}
-
 .rz-chip.admiral-chip .admiral-chip__content {
   display: inline-flex;
   align-items: center;

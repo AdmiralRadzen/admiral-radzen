@@ -6,6 +6,25 @@ namespace Admiral.Playwright.Integration.Wasm;
 public sealed class WasmTests : BrowserTest
 {
     [Test]
+    public async Task BadgeAndNativeVariantsWorkUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/badge");
+
+        var admiral = page.GetByTestId("badge-admiral-demo");
+        await admiral.GetByRole(AriaRole.Combobox, new() { Name = "Dimension" }).SelectOptionAsync("S");
+        await Assertions.Expect(admiral.Locator(".rz-badge")).ToHaveCSSAsync("height", "16px");
+
+        await page.Locator("[data-doc-tab=theme]").ClickAsync();
+        var native = page.GetByTestId("badge-radzen-demo");
+        await native.GetByRole(AriaRole.Combobox, new() { Name = "Variant" }).SelectOptionAsync("Outlined");
+        await Assertions.Expect(native.Locator(".rz-badge")).ToHaveCSSAsync("background-color", "rgba(0, 0, 0, 0)");
+    }
+
+    [Test]
     public async Task SkeletonAndPulseHonorReducedMotionUnderStaticProjectSubpathAsync()
     {
         var host = Own(await AppHost.StartWasmAsync());
