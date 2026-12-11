@@ -4957,68 +4957,7 @@ body:has(.admiral-drawer-backdrop--modal) .rz-body {
 
 @import 'admiral-chips';
 
-.admiral-tag {
-  --admiral-tag-status: #82868B;
-  --admiral-tag-background: rgba(255, 255, 255, 0.08);
-  --admiral-tag-border: transparent;
-  position: relative;
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  max-width: 100%;
-  height: 1.5rem;
-  padding: 0.1875rem 0.4375rem;
-  border: var(--rz-border-width) solid var(--admiral-tag-border);
-  border-radius: var(--rz-border-radius-1);
-  background: var(--admiral-tag-background);
-  color: #E3E5E7;
-  font: inherit;
-  font-size: 0.75rem;
-  line-height: 1rem;
-
-  &.admiral-tag--s { height: 1.25rem; padding: 0.0625rem 0.3125rem; }
-  &.admiral-tag--success { --admiral-tag-status: #16913F; }
-  &.admiral-tag--primary { --admiral-tag-status: #3984FF; }
-  &.admiral-tag--danger { --admiral-tag-status: #EA3C3C; }
-  &.admiral-tag--warning { --admiral-tag-status: #EF5018; }
-
-  &.admiral-tag--background.admiral-tag--success { --admiral-tag-background: #1F2024; --admiral-tag-border: #0C7431; }
-  &.admiral-tag--background.admiral-tag--primary { --admiral-tag-background: #1F2024; --admiral-tag-border: #0062FF; }
-  &.admiral-tag--background.admiral-tag--danger { --admiral-tag-background: #1F2024; --admiral-tag-border: #D92020; }
-  &.admiral-tag--background.admiral-tag--warning { --admiral-tag-background: #1F2024; --admiral-tag-border: #BC3B0D; }
-  &.admiral-tag--background.admiral-tag--neutral { --admiral-tag-border: #5F6166; }
-  &.admiral-tag--borderless { --admiral-tag-border: transparent; }
-}
-
-.admiral-tag__dot {
-  flex: 0 0 auto;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--admiral-tag-status);
-}
-
-.admiral-tag__icon {
-  flex: 0 0 auto;
-  width: 1rem;
-  height: 1rem;
-  color: #82868B;
-  font-size: 1rem;
-  line-height: 1rem;
-}
-
-.admiral-tag__text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-button.admiral-tag--clickable { cursor: pointer; }
-button.admiral-tag--clickable:hover:not(:disabled) { background: rgba($rz-white, 0.12); }
-button.admiral-tag--clickable:focus-visible { outline: 0.125rem solid var(--rz-primary); outline-offset: 0.125rem; }
-.admiral-tag--disabled { color: #515357; cursor: not-allowed; opacity: 1; }
+@import 'admiral-tags';
 
 .rz-steps {
   gap: 1rem;

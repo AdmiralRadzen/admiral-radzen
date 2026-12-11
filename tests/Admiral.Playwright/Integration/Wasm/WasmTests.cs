@@ -6,6 +6,27 @@ namespace Admiral.Playwright.Integration.Wasm;
 public sealed class WasmTests : BrowserTest
 {
     [Test]
+    public async Task TagKeepsStatusHoverInBothTabsUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/tag");
+
+        var admiral = page.GetByTestId("tag-admiral-demo");
+        await admiral.GetByRole(AriaRole.Checkbox, new() { Name = "Background", Exact = true }).CheckAsync();
+        var tag = admiral.GetByRole(AriaRole.Button, new() { Name = "Long status to test truncation", Exact = true });
+        await tag.HoverAsync();
+        await Assertions.Expect(tag).ToHaveCSSAsync("background-color", "rgb(195, 244, 211)");
+
+        await page.Locator("[data-doc-tab=theme]").ClickAsync();
+        var native = page.GetByTestId("tag-radzen-demo").GetByRole(AriaRole.Button, new() { Name = "Success", Exact = true });
+        await native.HoverAsync();
+        await Assertions.Expect(native).ToHaveCSSAsync("background-color", "rgb(195, 244, 211)");
+    }
+
+    [Test]
     public async Task ChipKeepsKeyboardSelectionAndRemovalIndependentUnderStaticProjectSubpathAsync()
     {
         var host = Own(await AppHost.StartWasmAsync());

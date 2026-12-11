@@ -352,6 +352,7 @@ public sealed class DocsUxTests : GalleryTest
             ("/components/avatar", "avatar-admiral-demo", null),
             ("/components/badge", "badge-admiral-demo", "badge-radzen-demo"),
             ("/components/chips", "chip-admiral-demo", "chip-radzen-demo"),
+            ("/components/tag", "tag-admiral-demo", "tag-radzen-demo"),
             ("/components/global-search", "global-search-admiral-demo", null),
             ("/components/grid", "grid-admiral-demo", "grid-radzen-demo"),
             ("/components/pagination", "pagination-admiral-demo", "pagination-radzen-demo"),
