@@ -2,7 +2,7 @@
 
 Требуется подключённая [тема Admiral](../Radzen.AdmiralThemes/README.md).
 Это оформление обычных Radzen-компонентов, не замена поведения Admiral-обёрток.
-Примеры с иконками требуют также пакета Icons.
+Иконки с префиксом `admiral:` требуют пакета Icons.
 
 ## Кнопки Admiral
 
@@ -47,6 +47,19 @@
                   Size="ButtonSize.Small" Text="Создать" />
     <RadzenButton class="admiral-button admiral-button--primary"
                   Size="ButtonSize.Small" Text="Копировать" />
+</div>
+```
+
+## StatusIndicator
+
+Класс `admiral-status-indicator` задаёт размер M. Модификатор `--s`
+переключает на S. Для цвета доступны `--primary`, `--success`, `--warning`
+и `--danger`. Порядок текста и иконки определяется разметкой.
+
+```razor
+<div class="admiral-status-indicator admiral-status-indicator--s admiral-status-indicator--success" role="status">
+    <span class="admiral-status-indicator__text">Готово</span>
+    <RadzenIcon Icon="check" class="admiral-status-indicator__icon" aria-hidden="true" />
 </div>
 ```
 

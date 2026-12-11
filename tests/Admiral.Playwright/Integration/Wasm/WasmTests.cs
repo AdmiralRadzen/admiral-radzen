@@ -6,6 +6,22 @@ namespace Admiral.Playwright.Integration.Wasm;
 public sealed class WasmTests : BrowserTest
 {
     [Test]
+    public async Task StatusIndicatorLoadsItsIconUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/status-indicator");
+
+        var demo = page.GetByTestId("status-indicator-admiral-demo");
+        var indicator = demo.GetByRole(AriaRole.Status);
+        await Assertions.Expect(indicator.Locator("svg")).ToBeVisibleAsync();
+        await demo.GetByRole(AriaRole.Checkbox, new() { Name = "Icon at end" }).CheckAsync();
+        await Assertions.Expect(indicator.Locator(":scope > :last-child svg")).ToBeVisibleAsync();
+    }
+
+    [Test]
     public async Task ProgressAndSpinnerRespectReducedMotionUnderStaticProjectSubpathAsync()
     {
         var host = Own(await AppHost.StartWasmAsync());
