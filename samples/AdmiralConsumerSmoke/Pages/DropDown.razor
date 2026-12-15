@@ -50,7 +50,7 @@
                     <AdmiralDropDown TValue="string" TItem="string" Data="@cities" TextSelector="CityText" ValueSelector="CityValue"
                                      Value="@city" ValueChanged="OnCityChanged" AllowFiltering="@filtering" AllowClear="@clear"
                                      Disabled="@disabled" ReadOnly="@readOnly" Placeholder="@SmokeL["Choose city"]"
-                                     InputAttributes="@inputAttributes" />
+                                     aria-label="@T("Город", "City")" />
                     <span class="admiral-component-page__result" role="status">@SmokeL["Value"]: @(city ?? "—") · @SmokeL["Changes"]: @changes</span>
                 </div>
                 <div class="admiral-component-controls">
@@ -70,7 +70,6 @@
 
 @code {
     private readonly string[] cities = ["Москва", "Самара", "Казань", "Воронеж"];
-    private readonly IReadOnlyDictionary<string, object> inputAttributes = new Dictionary<string, object> { ["aria-label"] = "City" };
     private string tab = ComponentDocTabs.Admiral;
     private string T(string ru, string en) => IsRussian ? ru : en;
     private bool IsRussian => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru";
