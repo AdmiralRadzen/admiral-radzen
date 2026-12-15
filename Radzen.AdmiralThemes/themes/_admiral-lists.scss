@@ -1,0 +1,88 @@
+@counter-style admiral-lower-cyrillic { system: fixed; symbols: 'а' 'б' 'в' 'г' 'д' 'е' 'ж' 'з' 'и' 'к' 'л' 'м' 'н' 'о' 'п' 'р' 'с' 'т' 'у' 'ф' 'х' 'ц' 'ч' 'ш' 'щ' 'ы' 'э' 'ю' 'я'; }
+@counter-style admiral-upper-cyrillic { system: fixed; symbols: 'А' 'Б' 'В' 'Г' 'Д' 'Е' 'Ж' 'З' 'И' 'К' 'Л' 'М' 'Н' 'О' 'П' 'Р' 'С' 'Т' 'У' 'Ф' 'Х' 'Ц' 'Ч' 'Ш' 'Щ' 'Ы' 'Э' 'Ю' 'Я'; }
+
+$admiral-list-neutral-marker: var(--admiral-color-Neutral_Neutral50, #{if($theme-dark, #82868B, #74767B)});
+
+.admiral-list {
+  --admiral-list-marker-color: initial;
+  --admiral-list-marker-size: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--admiral-list-gap, 0.5rem);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: admiral-list-counter 0;
+
+  &[data-dimension='s'] { --admiral-list-marker-size: 1.25rem; }
+
+  // Resolve the outer gap on the item, before a nested list sets its own gap.
+  > li { --admiral-list-parent-gap: var(--admiral-list-gap, 0.5rem); }
+  > li :is(ul, ol) { margin-block-start: var(--admiral-list-parent-gap); }
+}
+
+.admiral-list-item {
+  display: inline-flex;
+  min-inline-size: 0;
+  color: if($theme-dark, #E3E5E7, #252629);
+  counter-increment: admiral-list-counter 1;
+}
+
+.admiral-list[data-dimension='m'] > .admiral-list-item { font-size: 1rem; line-height: 1.5rem; }
+.admiral-list[data-dimension='s'] > .admiral-list-item { font-size: 0.875rem; line-height: 1.25rem; }
+
+.admiral-list-item__content {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.admiral-list-item::before {
+  display: inline-flex;
+  flex-shrink: 0;
+  justify-content: center;
+  inline-size: var(--admiral-list-marker-size);
+  block-size: var(--admiral-list-marker-size);
+  margin-inline-end: 0.5rem;
+  color: var(--admiral-list-marker-color, currentColor);
+}
+
+.admiral-list--ordered > .admiral-list-item::before { justify-content: flex-start; }
+.admiral-list--ordered[data-style='numbers'] > .admiral-list-item::before {
+  inline-size: auto;
+  content: counters(admiral-list-counter, '.') '.';
+}
+.admiral-list--ordered[data-style='lowerletters'] > .admiral-list-item::before { content: counter(admiral-list-counter, admiral-lower-cyrillic) ')'; }
+.admiral-list--ordered[data-style='upperletters'] > .admiral-list-item::before { content: counter(admiral-list-counter, admiral-upper-cyrillic) ')'; }
+.admiral-list--unordered[data-style='bullet'] > .admiral-list-item::before {
+  content: '•';
+  color: var(--admiral-list-marker-color, #{$admiral-list-neutral-marker});
+  font-size: 1.125rem;
+}
+.admiral-list--unordered[data-style='virgule'] > .admiral-list-item::before { content: '—'; }
+.admiral-list--unordered[data-style='icon'] > .admiral-list-item::before { content: none; }
+
+.admiral-list-icon.rzi {
+  display: inline-block;
+  inline-size: var(--admiral-list-marker-size, 1.25rem);
+  block-size: var(--admiral-list-marker-size, 1.25rem);
+  font-size: var(--admiral-list-marker-size, 1.25rem);
+  line-height: var(--admiral-list-marker-size, 1.25rem);
+  margin-inline-end: 0.5rem;
+  vertical-align: bottom;
+  color: var(--admiral-list-marker-color, #{$admiral-list-neutral-marker});
+}
+
+.admiral-list--unordered[data-style='icon'] > .admiral-list-item > .admiral-list-item__content:has(> .admiral-list-icon:first-child) {
+  position: relative;
+  min-block-size: var(--admiral-list-marker-size);
+  padding-inline-start: calc(var(--admiral-list-marker-size) + 0.5rem);
+
+  > .admiral-list-icon:first-child {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    margin-inline-end: 0;
+  }
+}

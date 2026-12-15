@@ -6,6 +6,25 @@ namespace Admiral.Playwright.Integration.Wasm;
 public sealed class WasmTests : BrowserTest
 {
     [Test]
+    public async Task ListsKeepNestedSpacingAndDirectIconUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/lists");
+
+        var nested = page.GetByTestId("lists-nested-demo").Locator("ul");
+        await Assertions.Expect(nested).ToHaveCSSAsync("margin-block-start", "16px");
+        await Assertions.Expect(nested).ToHaveCSSAsync("row-gap", "4px");
+
+        await page.Locator("[data-doc-tab=theme]").ClickAsync();
+        var demo = page.GetByTestId("lists-theme-demo");
+        await Assertions.Expect(demo.Locator("ol")).ToHaveCSSAsync("list-style-type", "decimal");
+        await Assertions.Expect(demo.Locator(".admiral-list-icon svg")).ToBeVisibleAsync();
+    }
+
+    [Test]
     public async Task PillsKeepKeyboardActionsAndNativeBadgeShapeUnderStaticProjectSubpathAsync()
     {
         var host = Own(await AppHost.StartWasmAsync());

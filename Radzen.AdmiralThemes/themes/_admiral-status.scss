@@ -405,42 +405,7 @@ $admiral-status-danger: if($theme-dark, #EA3C3C, #D92020);
 .admiral-stepper[data-orientation='vertical'] .admiral-step__rail { width: 0.125rem; height: 100%; }
 .admiral-stepper[data-orientation='vertical'] .admiral-step__label { margin-block-end: 1.25rem; }
 
-@counter-style admiral-lower-cyrillic { system: fixed; symbols: 'а' 'б' 'в' 'г' 'д' 'е' 'ж' 'з' 'и' 'к' 'л' 'м' 'н' 'о' 'п' 'р' 'с' 'т' 'у' 'ф' 'х' 'ц' 'ч' 'ш' 'щ' 'ы' 'э' 'ю' 'я'; }
-@counter-style admiral-upper-cyrillic { system: fixed; symbols: 'А' 'Б' 'В' 'Г' 'Д' 'Е' 'Ж' 'З' 'И' 'К' 'Л' 'М' 'Н' 'О' 'П' 'Р' 'С' 'Т' 'У' 'Ф' 'Х' 'Ц' 'Ч' 'Ш' 'Щ' 'Ы' 'Э' 'Ю' 'Я'; }
-
-.admiral-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--admiral-list-gap, 0.5rem);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: admiral-list-counter 0;
-}
-.admiral-list > li ul,
-.admiral-list > li ol { margin-block-start: var(--admiral-list-gap, 0.5rem); }
-.admiral-list-item { display: inline-flex; color: if($theme-dark, #E3E5E7, #252629); counter-increment: admiral-list-counter 1; }
-.admiral-list[data-dimension='m'] > .admiral-list-item { font-size: 1rem; line-height: 1.5rem; }
-.admiral-list[data-dimension='s'] > .admiral-list-item { font-size: 0.875rem; line-height: 1.25rem; }
-.admiral-list-item::before {
-  display: inline-flex;
-  flex-shrink: 0;
-  justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  margin-inline-end: 0.5rem;
-  color: var(--admiral-list-marker-color, currentColor);
-}
-.admiral-list[data-dimension='s'] > .admiral-list-item::before { width: 1.25rem; height: 1.25rem; }
-.admiral-list--ordered[data-style='numbers'] > .admiral-list-item::before { width: auto; min-width: 0; content: counters(admiral-list-counter, '.') '.'; justify-content: flex-start; }
-.admiral-list--ordered[data-style='lowerletters'] > .admiral-list-item::before { content: counter(admiral-list-counter, admiral-lower-cyrillic) ')'; }
-.admiral-list--ordered[data-style='upperletters'] > .admiral-list-item::before { content: counter(admiral-list-counter, admiral-upper-cyrillic) ')'; }
-.admiral-list--unordered[data-style='bullet'] > .admiral-list-item::before { content: '•'; color: var(--admiral-list-marker-color, if($theme-dark, #82868B, #74767B)); font-size: 1.125rem; }
-.admiral-list--unordered[data-style='virgule'] > .admiral-list-item::before { content: '—'; }
-.admiral-list--unordered[data-style='icon'] > .admiral-list-item::before { content: none; }
-.admiral-list-icon { display: inline-block; margin-inline-end: 0.5rem; vertical-align: bottom; }
-.admiral-list[data-dimension='m'] .admiral-list-icon { width: 1.5rem !important; height: 1.5rem !important; }
-.admiral-list[data-dimension='s'] .admiral-list-icon { width: 1.25rem !important; height: 1.25rem !important; }
+@import 'admiral-lists';
 
 .rz-notification-item-wrapper {
   min-width: min(20rem, calc(100vw - 2rem));

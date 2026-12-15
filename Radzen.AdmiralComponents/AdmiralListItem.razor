@@ -1,4 +1,4 @@
-<li class="@CssClass" @attributes="AdditionalAttributes"><div class="admiral-list-item__content">@ChildContent</div></li>
+<li class="@CssClass" role="listitem" @attributes="AdditionalAttributes"><div class="admiral-list-item__content">@ChildContent</div></li>
 
 @code {
     [Parameter] public RenderFragment? ChildContent { get; set; }

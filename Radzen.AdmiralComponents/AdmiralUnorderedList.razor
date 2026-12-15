@@ -1,4 +1,4 @@
-<ul class="@CssClass" style="@CssStyle" data-dimension="@Dimension.ToString().ToLowerInvariant()"
+<ul class="@CssClass" role="list" style="@CssStyle" data-dimension="@Dimension.ToString().ToLowerInvariant()"
     data-style="@StyleType.ToString().ToLowerInvariant()" @attributes="AdditionalAttributes">@ChildContent</ul>
 
 @code {
@@ -10,5 +10,7 @@
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
     private string CssClass => string.Join(' ', new[] { "admiral-list admiral-list--unordered", Class }.Where(value => !string.IsNullOrWhiteSpace(value)));
-    private string CssStyle => $"--admiral-list-gap:{Gap};--admiral-list-marker-color:{MarkerColor ?? "currentColor"};";
+    private string CssStyle => string.IsNullOrWhiteSpace(MarkerColor)
+        ? $"--admiral-list-gap:{Gap};"
+        : $"--admiral-list-gap:{Gap};--admiral-list-marker-color:{MarkerColor};";
 }

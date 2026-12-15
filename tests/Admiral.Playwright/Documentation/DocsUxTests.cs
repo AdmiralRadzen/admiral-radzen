@@ -353,6 +353,7 @@ public sealed class DocsUxTests : GalleryTest
             ("/components/badge", "badge-admiral-demo", "badge-radzen-demo"),
             ("/components/chips", "chip-admiral-demo", "chip-radzen-demo"),
             ("/components/pills", "pills-admiral-demo", "pills-radzen-demo"),
+            ("/components/lists", "lists-admiral-demo", "lists-theme-demo"),
             ("/components/tag", "tag-admiral-demo", "tag-radzen-demo"),
             ("/components/global-search", "global-search-admiral-demo", null),
             ("/components/grid", "grid-admiral-demo", "grid-radzen-demo"),
@@ -387,7 +388,7 @@ public sealed class DocsUxTests : GalleryTest
                 await Page.GetByTestId(radzenDemo).WaitForAsync();
 
                 Assert.That(
-                    await Page.GetByTestId(radzenDemo).Locator("[class^=\"rz-\"], [class*=\" rz-\"]").CountAsync() > 0,
+                    await Page.GetByTestId(radzenDemo).Locator("[class^=\"rz-\"], [class*=\" rz-\"], .rzi").CountAsync() > 0,
                     Is.EqualTo(true),
                     $"{route} renders a direct Radzen control");
             }
