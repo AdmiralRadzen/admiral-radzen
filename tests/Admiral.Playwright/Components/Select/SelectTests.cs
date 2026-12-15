@@ -179,6 +179,9 @@ public sealed class SelectTests : BrowserTest
             Does.Match(new Regex("KZN.*[1-9]")),
             "Selection callback is visible in playground");
 
+        // Blazor can update the status before Radzen finishes closing the first popup.
+        await Assertions.Expect(popup).ToBeHiddenAsync();
+        await Assertions.Expect(select).ToHaveAttributeAsync("aria-expanded", "false");
         var afterSelection = await playground.Locator("[role=\"status\"]").InnerTextAsync();
 
         // Act: select the same value again.
