@@ -273,6 +273,7 @@
             ["/components/tabs"] = "вкладки horizontal tabs tabmenu",
             ["/components/breadcrumbs"] = "хлебные крошки breadcrumb путь",
             ["/components/side-menu"] = "боковое меню sidebar группы навигация",
+            ["/components/notification-item"] = "уведомление оповещение notification item",
             ["/components/modal"] = "модальное окно диалог radzendialog",
             ["/components/accordion"] = "аккордеон раскрываемые разделы",
             ["/components/avatar"] = "аватар группа аватаров",
@@ -291,7 +292,8 @@
         var query = componentSearch.Trim();
         return item.Text.Contains(query, StringComparison.CurrentCultureIgnoreCase)
             || L[item.Text].Value.Contains(query, StringComparison.CurrentCultureIgnoreCase)
-            || ComponentSearchAliases[item.Href].Contains(query, StringComparison.CurrentCultureIgnoreCase);
+            || (ComponentSearchAliases.TryGetValue(item.Href, out var aliases)
+                && aliases.Contains(query, StringComparison.CurrentCultureIgnoreCase));
     }
     private void OnComponentSearch(ChangeEventArgs args) => componentSearch = args.Value?.ToString() ?? string.Empty;
     private async Task ClearComponentSearch()

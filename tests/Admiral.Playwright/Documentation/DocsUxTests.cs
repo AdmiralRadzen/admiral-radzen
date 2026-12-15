@@ -137,6 +137,9 @@ public sealed class DocsUxTests : GalleryTest
 
         // Assert
         await checkbox.WaitForAsync();
+        await search.FillAsync(language == "ru" ? "уведомление" : "notification item");
+        await Assertions.Expect(sidebar.Locator("a[href='/components/notification-item']")).ToBeVisibleAsync();
+        await Assertions.Expect(checkbox).ToHaveCountAsync(0);
 
         // Act
         await Page.GetByTestId("component-search-clear").FocusAsync();
