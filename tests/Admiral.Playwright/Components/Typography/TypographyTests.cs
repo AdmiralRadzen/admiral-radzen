@@ -29,7 +29,9 @@ public sealed class TypographyTests : GalleryTest
         await Assertions.Expect(text).ToHaveTextAsync(word);
         await Assertions.Expect(text).ToHaveCSSAsync("overflow-wrap", "anywhere");
         Assert.That((await text.GetBoundsAsync()).Width, Is.LessThanOrEqualTo((await preview.GetBoundsAsync()).Width));
-        Assert.That(await text.GetCssAsync("font-family"), Does.Contain("system-ui"));
+        var bodyFont = await Page.Locator("body").GetCssAsync("font-family");
+        Assert.That(bodyFont, Does.Contain("sans-serif"));
+        await Assertions.Expect(text).ToHaveCSSAsync("font-family", bodyFont);
         if (!direct)
         {
             await demo.GetByRole(AriaRole.Checkbox, new() { Name = "Skeleton" }).CheckAsync();

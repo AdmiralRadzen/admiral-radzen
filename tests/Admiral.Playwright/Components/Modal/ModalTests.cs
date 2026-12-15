@@ -44,7 +44,8 @@ public sealed class ModalTests : GalleryTest
         var bounds = await dialog.GetBoundsAsync();
         Assert.That(bounds.Height, Is.EqualTo(height * limit).Within(1));
         Assert.That(bounds.Y, Is.EqualTo((height - bounds.Height) / 2).Within(1));
-        Assert.That(bounds.Width, Is.EqualTo(Math.Min(488, width - 32)).Within(1));
+        var viewportWidth = await Page.EvaluateAsync<int>("() => document.documentElement.clientWidth");
+        Assert.That(bounds.Width, Is.EqualTo(Math.Min(488, viewportWidth - 32)).Within(1));
 
         var confirm = dialog.GetByRole(AriaRole.Button, new() { Name = "Confirm" });
         var cancel = dialog.GetByRole(AriaRole.Button, new() { Name = "Cancel" });

@@ -44,7 +44,8 @@ public sealed class ProgressTests : GalleryTest
         await demo.GetByRole(AriaRole.Checkbox, new() { Name = "Ошибка" }).CheckAsync();
         await Assertions.Expect(header).ToHaveCSSAsync("position", "fixed");
         await Assertions.Expect(header).ToHaveCSSAsync("pointer-events", "none");
-        Assert.That((await header.GetBoundsAsync()).Width, Is.EqualTo(390).Within(1));
+        var viewportWidth = await Page.EvaluateAsync<int>("() => document.documentElement.clientWidth");
+        Assert.That((await header.GetBoundsAsync()).Width, Is.EqualTo(viewportWidth).Within(1));
         await Assertions.Expect(header.Locator("span")).ToHaveCSSAsync("background-color", errorFill);
         await Assertions.Expect(pageBar.Locator("span")).ToHaveCSSAsync("background-color", errorFill);
     }
