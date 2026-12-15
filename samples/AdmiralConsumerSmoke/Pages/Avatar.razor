@@ -26,10 +26,11 @@
     {
         <section class="admiral-component-page__section"><h2>@SmokeL["Playground"]</h2>
             <div class="admiral-component-playground" data-testid="avatar-admiral-demo"><div class="admiral-component-playground__preview">
-                <AdmiralAvatar Name="Alex Morozov" Size="@size" Appearance="@appearance" Status="@status" Disabled="@disabled" Click="@(_ => clicks++)" />
+                <AdmiralAvatar Name="@name" Size="@size" Appearance="@appearance" Status="@status" Disabled="@disabled" Click="@(_ => clicks++)" />
                 <AdmiralAvatarGroup Items="@people" Size="@size" MaxVisible="@maxVisible" ItemClick="OnItemClick" OverflowClick="OnOverflowClick" />
                 <span class="admiral-component-page__result" role="status">@T("Нажатия", "Clicks"): @clicks · @message</span>
             </div><div class="admiral-component-controls">
+                <label><span>Name</span><input @bind="name" /></label>
                 <label><span>@SmokeL["Size"]</span><select @bind="size">@foreach (var option in Enum.GetValues<AdmiralAvatarSize>()) { <option value="@option">@option</option> }</select></label>
                 <label><span>@SmokeL["Appearance"]</span><select @bind="appearance">@foreach (var option in Enum.GetValues<AdmiralAvatarAppearance>()) { <option value="@option">@option</option> }</select></label>
                 <label><span>@SmokeL["Status"]</span><select @bind="status">@foreach (var option in Enum.GetValues<AdmiralAvatarStatus>()) { <option value="@option">@option</option> }</select></label>
@@ -41,6 +42,7 @@
     }
 </div>
 @code {
+    private string name = "Alex Morozov";
     private string tab = ComponentDocTabs.Admiral;
     private static string T(string ru, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? ru : en;
     private AdmiralAvatarSize size = AdmiralAvatarSize.Medium;

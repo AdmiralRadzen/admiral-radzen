@@ -55,8 +55,9 @@
             }
 
             var maximumLength = EffectiveSize is AdmiralAvatarSize.Xxs or AdmiralAvatarSize.Xs ? 1 : 2;
-            var words = Name.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            return string.Concat(words.Select(word => char.ToUpperInvariant(word[0]))).Substring(0, Math.Min(maximumLength, words.Length));
+            var words = Name.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            return string.Concat(words.Take(maximumLength)
+                .Select(word => System.Globalization.StringInfo.GetNextTextElement(word).ToUpperInvariant()));
         }
     }
 
