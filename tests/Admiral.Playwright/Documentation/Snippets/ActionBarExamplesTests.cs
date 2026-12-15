@@ -10,7 +10,7 @@ public sealed class ActionBarExamplesTests : GalleryTest
     {
         await StartPageAsync("admiral", "en");
         await new GalleryPage(Page).NavigateAsync("/components/action-bar");
-        var compiler = await SnippetCompiler.CreateAsync();
+        var snippets = new List<RenderedSnippet>();
         foreach (var tab in new[] { "admiral", "theme" })
         {
             await Page.Locator($"[data-doc-tab={tab}]").ClickAsync();
@@ -21,9 +21,10 @@ public sealed class ActionBarExamplesTests : GalleryTest
                 var code = await examples[index].InnerTextAsync();
                 var snippet = new RenderedSnippet($"action-bar-{tab}-{index}", code,
                     [new("ActionBar.razor", "/components/action-bar", tab, "Razor", code)]);
-                var result = await compiler.CompileAsync(snippet);
-                Assert.That(result.Status, Is.EqualTo("self-contained"), result.Output);
+                snippets.Add(snippet);
             }
         }
+
+        await SnippetCompiler.AssertSelfContainedAsync(snippets);
     }
 }

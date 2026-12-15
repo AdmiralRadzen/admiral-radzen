@@ -9,7 +9,7 @@ public sealed class MenuActionExamplesTests : GalleryTest
     public async Task AdmiralAndDirectRadzenExamplesCompileWithoutHostContextAsync()
     {
         await StartPageAsync("admiral", "en");
-        var compiler = await SnippetCompiler.CreateAsync();
+        var snippets = new List<RenderedSnippet>();
         foreach (var route in new[] { "/components/menu-button", "/components/overflow-menu", "/components/multi-button", "/components/text-button-menu", "/components/tag-menu" })
         {
             foreach (var themeOnly in new[] { false, true })
@@ -19,9 +19,10 @@ public sealed class MenuActionExamplesTests : GalleryTest
                 var code = await Page.Locator(".docs-code-example pre code").First.InnerTextAsync();
                 var snippet = new RenderedSnippet(route.Split('/').Last() + "-" + themeOnly, code,
                     [new("MenuActionPlayground.razor", route, themeOnly ? "theme" : "admiral", "Razor", code)]);
-                var result = await compiler.CompileAsync(snippet);
-                Assert.That(result.Status, Is.EqualTo("self-contained"), result.Output);
+                snippets.Add(snippet);
             }
         }
+
+        await SnippetCompiler.AssertSelfContainedAsync(snippets);
     }
 }

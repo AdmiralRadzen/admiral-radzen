@@ -9,7 +9,7 @@ public sealed class LayoutGridExamplesTests : GalleryTest
     public async Task LayoutAndGridExamplesCompileWithPackagedSlotsAndDimensionsAsync()
     {
         await StartPageAsync("admiral", "en");
-        var compiler = await SnippetCompiler.CreateAsync();
+        var snippets = new List<RenderedSnippet>();
         var gallery = new GalleryPage(Page);
         foreach (var route in new[] { "/components/layout", "/components/grid" })
         {
@@ -22,9 +22,10 @@ public sealed class LayoutGridExamplesTests : GalleryTest
                 var code = await Page.Locator(".docs-code-example pre code").First.InnerTextAsync();
                 var snippet = new RenderedSnippet(route.Split('/').Last() + "-" + tab, code,
                     [new(route.Split('/').Last() + ".razor", route, tab, "Razor", code)]);
-                var result = await compiler.CompileAsync(snippet);
-                Assert.That(result.Status, Is.EqualTo("self-contained"), result.Output);
+                snippets.Add(snippet);
             }
         }
+
+        await SnippetCompiler.AssertSelfContainedAsync(snippets);
     }
 }
