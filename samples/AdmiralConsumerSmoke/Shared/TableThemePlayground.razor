@@ -3,7 +3,7 @@
     <p>@SmokeL["Only RadzenDataGrid and RadzenDataGridColumn. All shown classes ship with the theme. Paging and column selection are native Radzen features, without AdmiralGroupActionsPane."]</p>
     <div class="admiral-component-playground admiral-table-playground">
         <div class="admiral-component-playground__preview admiral-table-playground__preview">
-            <RadzenDataGrid @key="pageSize" TItem="DemoRow" Data="@Rows" class="@CssClass"
+            <RadzenDataGrid @key="pageSize" TItem="DemoRow" Style="width: 100%; min-width: 0" Data="@Rows" class="@CssClass"
                             AllowPaging="@paging" PageSize="@pageSize" AllowSorting="@sorting"
                             AllowFiltering="@filtering" AllowColumnResize="@resize" AllowColumnReorder="@reorder"
                             AllowGrouping="@grouping" AllowColumnPicking="@picking"
@@ -12,8 +12,8 @@
                             GroupPanelText="@SmokeL["Drag a column header here"]">
                 <Columns>
                     <RadzenDataGridColumn TItem="DemoRow" Property="Id" Title="ID" Width="5rem" />
-                    <RadzenDataGridColumn TItem="DemoRow" Property="Name" Title="@SmokeL["Beneficiary"]" />
-                    <RadzenDataGridColumn TItem="DemoRow" Property="Purpose" Title="@SmokeL["Detailed payment purpose"]" />
+                    <RadzenDataGridColumn TItem="DemoRow" Property="Name" Width="12rem" Title="@SmokeL["Beneficiary"]" />
+                    <RadzenDataGridColumn TItem="DemoRow" Property="Purpose" Width="18rem" Title="@SmokeL["Detailed payment purpose"]" />
                     <RadzenDataGridColumn TItem="DemoRow" Property="Amount" Title="@SmokeL["Amount"]" FormatString="{0:N2}" TextAlign="TextAlign.Right" Width="8rem" />
                 </Columns>
             </RadzenDataGrid>
@@ -52,15 +52,15 @@
         @using Radzen
         @using Radzen.Blazor
 
-        <RadzenDataGrid TItem="DemoRow" Data="@rows" class="{{CssClass}}"
+        <RadzenDataGrid TItem="DemoRow" Style="width: 100%; min-width: 0" Data="@rows" class="{{CssClass}}"
             AllowPaging="{{paging.ToString().ToLowerInvariant()}}" PageSize="{{pageSize}}" AllowSorting="{{sorting.ToString().ToLowerInvariant()}}"
             AllowFiltering="{{filtering.ToString().ToLowerInvariant()}}" AllowColumnResize="{{resize.ToString().ToLowerInvariant()}}" AllowColumnReorder="{{reorder.ToString().ToLowerInvariant()}}"
             AllowGrouping="{{grouping.ToString().ToLowerInvariant()}}" AllowColumnPicking="{{picking.ToString().ToLowerInvariant()}}"
             AllowAlternatingRows="{{zebra.ToString().ToLowerInvariant()}}" GridLines="DataGridGridLines.{{lines}}">
             <Columns>
                 <RadzenDataGridColumn TItem="DemoRow" Property="Id" Title="ID" Width="5rem" />
-                <RadzenDataGridColumn TItem="DemoRow" Property="Name" Title="Получатель платежа" />
-                <RadzenDataGridColumn TItem="DemoRow" Property="Purpose" Title="Подробное назначение платежа" />
+                <RadzenDataGridColumn TItem="DemoRow" Property="Name" Width="12rem" Title="Получатель платежа" />
+                <RadzenDataGridColumn TItem="DemoRow" Property="Purpose" Width="18rem" Title="Подробное назначение платежа" />
                 <RadzenDataGridColumn TItem="DemoRow" Property="Amount" Title="Сумма" FormatString="{0:N2}" Width="8rem" TextAlign="TextAlign.Right" />
             </Columns>
         </RadzenDataGrid>
