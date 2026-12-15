@@ -29,15 +29,12 @@
             <p>@SmokeL["У Radzen нет прямого аналога ImageViewer. Можно использовать"] <code>RadzenButton</code>, <code>RadzenIcon</code> @SmokeL["и обычный"] <code>img</code> @SmokeL["с темой, но навигацию и трансформации тогда реализует приложение."]</p>
             <div class="admiral-component-playground">
                 <div class="admiral-component-playground__preview">
-                    <img src="images/image-viewer-a.svg" alt="Горный пейзаж" width="192" height="120" style="object-fit: cover; border-radius: var(--rz-border-radius)" />
-                    <RadzenButton Text="@SmokeL["Открыть изображение"]" Icon="admiral:category/gallery-outline" Click="@(() => radzenOpen = true)" />
-                    @if (radzenOpen)
-                    {
-                        <div style="position: fixed; z-index: 2100; inset: 0; display: grid; place-items: center; background: rgb(43 49 59 / 60%)" role="dialog" aria-modal="true" aria-label="Пример прямого Radzen API">
-                            <RadzenButton Text="@SmokeL["Закрыть"]" Click="@(() => radzenOpen = false)" Style="position: absolute; top: 1rem; right: 1rem" />
-                            <img src="images/image-viewer-a.svg" alt="Горный пейзаж" style="max-width: 80vw; max-height: 70vh" />
-                        </div>
-                    }
+                    <img src="images/image-viewer-a.svg" alt="@Landscape" width="192" height="120" style="object-fit: cover; border-radius: var(--rz-border-radius)" />
+                    <RadzenButton Text="@SmokeL["Открыть изображение"]" Icon="admiral:category/gallery-outline" commandfor="image-preview" command="show-modal" />
+                    <dialog id="image-preview" aria-label="@Landscape" style="background: var(--rz-base-background-color); color: inherit; border: 0">
+                        <RadzenButton Text="@SmokeL["Закрыть"]" commandfor="image-preview" command="close" />
+                        <img src="images/image-viewer-a.svg" alt="@Landscape" style="display: block; max-width: 80vw; max-height: 70vh" />
+                    </dialog>
                 </div>
             </div>
             <CopyableRazorExample Code="@ThemeCode" Title="@SmokeL["Razor · прямой Radzen API"]" />
@@ -80,7 +77,8 @@
 @code {
     private string tab = ComponentDocTabs.Admiral;
     private AdmiralImageViewerDimension dimension = AdmiralImageViewerDimension.M;
-    private bool multiple = true, showCounter = true, showNavigation = true, visible, radzenOpen;
+    private bool multiple = true, showCounter = true, showNavigation = true, visible;
+    private static string Landscape => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? "Горный пейзаж" : "Mountain landscape";
     private int activeIndex;
     private AdmiralImageViewer? viewer;
     private string methodResult = "—";
@@ -111,15 +109,11 @@
     private const string ThemeCode = """
         <img src="images/image-viewer-a.svg" alt="Описание" width="192" />
         <RadzenButton Text="Открыть изображение" Icon="admiral:category/gallery-outline"
-                      Click="@(_ => open = true)" />
-        @if (open) {
-            <div role="dialog" aria-modal="true" aria-label="Просмотр изображения">
-                <RadzenButton Text="Закрыть" Click="@(_ => open = false)" />
-                <img src="images/image-viewer-a.svg" alt="Описание" width="480" />
-            </div>
-        }
-        <span role="status">Open: @open</span>
-        @code { private bool open; }
+                      commandfor="image-preview" command="show-modal" />
+        <dialog id="image-preview" aria-label="Просмотр изображения">
+            <RadzenButton Text="Закрыть" commandfor="image-preview" command="close" />
+            <img src="images/image-viewer-a.svg" alt="Описание" style="max-width: 80vw; max-height: 70vh" />
+        </dialog>
         @* Radzen does not provide ImageViewer navigation or zoom. *@
         """;
     private static readonly IReadOnlyList<ApiReference.Entry> MethodRows =
