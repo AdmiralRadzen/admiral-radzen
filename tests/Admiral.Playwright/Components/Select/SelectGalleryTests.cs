@@ -17,7 +17,7 @@ public sealed class SelectGalleryTests : GalleryTest
         await tab.ClickAsync();
         await Assertions.Expect(tab).ToHaveAttributeAsync("aria-pressed", "true");
         var size = demo.GetByRole(AriaRole.Combobox, new() { Name = "Theme size" });
-        var field = preview.GetByRole(AriaRole.Combobox);
+        var field = preview.Locator(".rz-dropdown[role=combobox]");
         foreach (var (option, height) in new[] { ("s", 32), ("m", 40), ("xl", 56) })
         {
             await size.SelectOptionAsync(option);
@@ -34,6 +34,7 @@ public sealed class SelectGalleryTests : GalleryTest
         await Page.GetByRole(AriaRole.Option, new() { Name = "Moscow" }).ClickAsync();
         await Assertions.Expect(kazan).ToHaveAttributeAsync("aria-selected", "true");
         await Page.Keyboard.PressAsync("Escape");
+        await Assertions.Expect(kazan).ToBeHiddenAsync();
         await multiple.UncheckAsync();
         await Assertions.Expect(field).ToHaveAccessibleNameAsync("City");
         await Assertions.Expect(field).ToContainTextAsync("Moscow");
