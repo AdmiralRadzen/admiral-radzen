@@ -8,7 +8,7 @@
   text-rendering: geometricPrecision;
 }
 
-.admiral-text { margin: 0; color: var(--rz-text-color); }
+.admiral-text { overflow-wrap: anywhere; margin: 0; color: var(--rz-text-color); }
 .admiral-text--headerhl1 { @include admiral-typography(Header_HL1, 550, 72px, 80px); }
 .admiral-text--headerhl2 { @include admiral-typography(Header_HL2, 550, 56px, 64px); }
 .admiral-text--headerhl3 { @include admiral-typography(Header_HL3, 550, 48px, 56px); }

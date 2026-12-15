@@ -18,7 +18,7 @@
     {
         <section class="admiral-component-page__section"><h2>RadzenText + Admiral theme</h2>
             <p>@T("Прямой RadzenText использует TextStyle и TagName; тема задаёт шрифт, но не добавляет AdmiralTypography и Skeleton. Для заголовка H3 укажите TagName.H3, если он должен быть h3 в документе.", "Direct RadzenText uses TextStyle and TagName; the theme supplies typography but does not add AdmiralTypography or Skeleton. Set TagName.H3 when an H3 visual style should also be an h3 in the document.")</p>
-            <div class="admiral-component-playground"><div class="admiral-component-playground__preview"><RadzenText TextStyle="TextStyle.H3" TagName="TagName.H3">@text</RadzenText></div><div class="admiral-component-controls"><label><span>Text</span><input @bind="text" /></label></div></div>
+            <div class="admiral-component-playground"><div class="admiral-component-playground__preview"><RadzenText TextStyle="TextStyle.H3" TagName="TagName.H3" Style="overflow-wrap:anywhere">@text</RadzenText></div><div class="admiral-component-controls"><label><span>Text</span><input @bind="text" /></label></div></div>
             <CopyableRazorExample Code="@DirectCode" Title="Razor · direct Radzen" />
         </section>
     }
@@ -105,7 +105,7 @@
         </AdmiralText>
         """;
     private const string DirectCode = """
-        <RadzenText TextStyle="TextStyle.H3" TagName="TagName.H3">Account details</RadzenText>
+        <RadzenText TextStyle="TextStyle.H3" TagName="TagName.H3" Style="overflow-wrap:anywhere">Account details</RadzenText>
         """;
     private static readonly AdmiralTypography[] HeaderStyles =
     [
