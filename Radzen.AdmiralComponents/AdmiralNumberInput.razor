@@ -4,7 +4,7 @@
 @inject IJSRuntime JS
 
 <div @ref="root" class="@CssClass" data-status="@StatusName">
-    <RadzenNumeric TValue="TValue"
+    <RadzenNumeric @ref="input" TValue="TValue"
                    Value="@Value"
                    ValueChanged="@ValueChanged"
                    ValueExpression="@ValueExpression"
@@ -118,7 +118,13 @@
     private static string Literal(string? value) => string.IsNullOrEmpty(value)
         ? string.Empty
         : string.Concat(value.Select(character => $"\\{character}"));
-    private Task ClearAsync() => ValueChanged.InvokeAsync(default);
+    private RadzenNumeric<TValue> input = default!;
+
+    private async Task ClearAsync()
+    {
+        await input.FocusAsync();
+        await ValueChanged.InvokeAsync(default);
+    }
 
     private string CssClass => string.Join(' ', new[]
     {

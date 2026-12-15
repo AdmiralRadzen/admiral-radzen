@@ -19,7 +19,7 @@
                 case "Select": <RadzenDropDown TValue="string" Data="@Cities" @bind-Value="value" AllowFiltering="@filtering" AllowClear="true" Multiple="@multiple" Disabled="@disabled" class="@InputClass" /> break;
                 case "Skeleton": <RadzenSkeleton Width="12rem" Height="1.5rem" /> break;
                 case "Stepper": <RadzenSteps @bind-SelectedIndex="step"><Steps><RadzenStepsItem Text="@SmokeL["Данные"]" /><RadzenStepsItem Text="@SmokeL["Проверка"]" /><RadzenStepsItem Text="@SmokeL["Готово"]" /></Steps></RadzenSteps> break;
-                case "TextInput": <RadzenFormField Text="@SmokeL["Подпись"]" class="@InputClass"><ChildContent><RadzenTextBox @bind-Value="value" Placeholder="@SmokeL["Введите значение"]" Disabled="@disabled" /></ChildContent></RadzenFormField> break;
+                case "TextInput": <RadzenFormField Text="@SmokeL["Подпись"]" class="@InputClass"><ChildContent><RadzenTextBox @bind-Value="text" Placeholder="@SmokeL["Введите значение"]" Disabled="@disabled" /></ChildContent></RadzenFormField> break;
                 case "Tooltip": <RadzenButton Text="@text" title="@T("Подсказка Radzen / браузера", "Radzen / browser tooltip")" /> break;
                 case "Typography": <RadzenText TextStyle="@textStyle" TagName="TagName.P">@text</RadzenText> break;
             }

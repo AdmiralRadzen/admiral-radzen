@@ -2,7 +2,7 @@
 @inject IJSRuntime JS
 
 <div class="@ContainerClass" data-status="@Status.ToString().ToLowerInvariant()" aria-busy="@(Loading ? "true" : null)">
-    <RadzenTextArea Value="@Value" ValueChanged="@HandleValueChanged" ValueExpression="@ValueExpression"
+    <RadzenTextArea @ref="input" Value="@Value" ValueChanged="@HandleValueChanged" ValueExpression="@ValueExpression"
                     Name="@Name" Placeholder="@Placeholder" Disabled="@(Disabled || Loading)" ReadOnly="@ReadOnly"
                     Rows="@Rows" MaxLength="@MaxLength" Immediate="@Immediate"
                     Style="@ControlStyle" class="@ControlClass" @attributes="@ControlAttributes" />
@@ -76,7 +76,13 @@
     }
 
     private Task HandleValueChanged(string value) => ValueChanged.InvokeAsync(value);
-    private Task ClearAsync() => ValueChanged.InvokeAsync(string.Empty);
+    private RadzenTextArea input = default!;
+
+    private async Task ClearAsync()
+    {
+        await input.FocusAsync();
+        await ValueChanged.InvokeAsync(string.Empty);
+    }
     private async Task CopyAsync()
     {
         try

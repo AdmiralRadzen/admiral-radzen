@@ -842,3 +842,16 @@ $admiral-input-success-hover: if($theme-dark, #1FA951, #128238);
   width: 100%;
   min-width: 0;
 }
+
+// Opt-in heights for direct Radzen controls and the floating-label field.
+@each $size, $height in (s: 2rem, m: 2.5rem, xl: 3.5rem) {
+  :is(.rz-textbox, .rz-numeric).admiral-input--#{$size},
+  .rz-form-field.admiral-input--#{$size} .rz-textbox {
+    --rz-input-height: #{$height};
+    --rz-input-font-size: #{if($size == s, 0.875rem, 1rem)};
+  }
+
+  .rz-form-field.admiral-input--#{$size} .rz-textbox {
+    --rz-input-height: calc(#{$height} - 2 * var(--rz-border-width));
+  }
+}

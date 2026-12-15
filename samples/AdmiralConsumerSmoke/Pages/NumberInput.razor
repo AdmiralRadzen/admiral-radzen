@@ -107,7 +107,7 @@
     private void OnPlaygroundValueChanged(decimal? next) { playgroundValue = next; playgroundChanges++; }
     private AdmiralInputSize playgroundSize = AdmiralInputSize.Medium;
     private AdmiralInputStatus playgroundStatus;
-    private string? playgroundBefore = "От ";
+    private string? playgroundBefore = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? "От " : "From ";
     private string? playgroundAfter = " ₽";
     private bool playgroundSteppers = true;
     private bool playgroundClear = true;
