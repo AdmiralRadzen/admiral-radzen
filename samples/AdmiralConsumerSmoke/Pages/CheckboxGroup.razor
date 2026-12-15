@@ -94,7 +94,7 @@
     private bool Partial => selected.Any(value => value) && !selected.All(value => value);
     private bool? ParentValue => selected.Any(value => value);
     private bool ThemePartial => themeSelected.Any(value => value) && !themeSelected.All(value => value);
-    private bool? ThemeParentValue => themeSelected.Any(value => value);
+    private bool? ThemeParentValue => ThemePartial ? null : themeSelected.All(value => value);
 
     private void OnAllChanged(bool? value)
     {
@@ -130,7 +130,7 @@
 
     private const string ThemeCode = """
         <RadzenStack Gap="1rem">
-            <label><RadzenCheckBox TValue="bool?" Value="@anyChecked" Change="SelectAll" TriState="@partiallyChecked" AriaLabel="Города" /> Города</label>
+            <label><RadzenCheckBox TValue="bool?" Value="@(partiallyChecked ? (bool?)null : anyChecked)" Change="SelectAll" TriState="@partiallyChecked" AriaLabel="Города" /> Города</label>
             <RadzenStack Gap="1rem" Style="padding-inline-start: 32px">
                 <label><RadzenCheckBox TValue="bool?" @bind-Value="moscow" AriaLabel="Москва" /> Москва</label>
                 <label><RadzenCheckBox TValue="bool?" @bind-Value="samara" AriaLabel="Самара" /> Самара</label>
