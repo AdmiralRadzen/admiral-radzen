@@ -33,7 +33,7 @@ public sealed class ToastTests : GalleryTest
         await Assertions.Expect(host.Locator(".admiral-notification-item__status-icon")).ToHaveCountAsync(0);
         var bounds = await host.GetBoundsAsync();
         Assert.That(bounds.X, Is.EqualTo(8).Within(1));
-        var viewportWidth = await Page.EvaluateAsync<int>("() => document.documentElement.clientWidth");
+        var viewportWidth = await FixedViewportWidthAsync();
         Assert.That(bounds.X + bounds.Width, Is.EqualTo(viewportWidth - 8).Within(1));
         Assert.That(bounds.Y, Is.GreaterThanOrEqualTo(0));
         Assert.That(bounds.Y + bounds.Height, Is.LessThanOrEqualTo(550));
