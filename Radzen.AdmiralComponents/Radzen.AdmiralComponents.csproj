@@ -10,8 +10,8 @@
     <Title>Radzen Admiral Components</Title>
     <Description>Reusable Admiral Design System compositions for Radzen Blazor.</Description>
     <IsPackable>true</IsPackable>
-    <Version>2.1.0</Version>
-    <PackageReleaseNotes>Regression fixes, configurable Layout footer and dimensions, and expanded menu action states. Release notes: https://github.com/irlyk/admiral-radzen/blob/main/docs/releases/2.1.0-part-1.md</PackageReleaseNotes>
+    <Version>2.2.0</Version>
+    <PackageReleaseNotes>Add AdmiralPulse, menu loading and skeleton states. Fix keyboard navigation, selection and date range actions. Release notes: https://github.com/irlyk/admiral-radzen/blob/main/docs/releases/2.2.0-part-2.md</PackageReleaseNotes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <Authors>irlyk</Authors>
     <Copyright>Copyright (c) 2026 irlyk</Copyright>

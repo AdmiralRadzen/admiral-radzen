@@ -62,7 +62,7 @@ PowerShell-скрипт не требует `ripgrep`, `unzip` или Unix-ут�
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="AdmiralRadzen.Components" Version="2.1.0" />
+  <PackageReference Include="AdmiralRadzen.Components" Version="2.2.0" />
 </ItemGroup>
 ```
 
@@ -232,7 +232,7 @@ Cookie-сервис сохраняет выбор темы, но начальн�
 ## Только Radzen с темой Admiral
 
 Если обёртки не нужны, подключите `Radzen.Blazor` 12.0.6,
-`AdmiralRadzen.Themes` 2.0.1 и, при необходимости,
+`AdmiralRadzen.Themes` 2.1.0 и, при необходимости,
 `AdmiralRadzen.Icons` 2.0.1. Используйте стандартную регистрацию сервисов
 Radzen и его сервисные хосты, а не `AddAdmiralComponents`/`AdmiralServices`.
 

@@ -10,8 +10,8 @@
     <Title>Radzen Admiral Themes</Title>
     <Description>Admiral Design System light and dark themes for Radzen Blazor.</Description>
     <IsPackable>true</IsPackable>
-    <Version>2.0.1</Version>
-    <PackageReleaseNotes>Fix disabled states, layout and grid geometry, dark footer and menu colors, and direct Radzen tree alignment.</PackageReleaseNotes>
+    <Version>2.1.0</Version>
+    <PackageReleaseNotes>Add Pulse styles and opt-in input sizes for direct Radzen controls. Improve focus, disabled states, contrast and wrapping. Release notes: https://github.com/irlyk/admiral-radzen/blob/main/docs/releases/2.2.0-part-2.md</PackageReleaseNotes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <Authors>irlyk</Authors>
     <Copyright>Copyright (c) 2026 irlyk</Copyright>
