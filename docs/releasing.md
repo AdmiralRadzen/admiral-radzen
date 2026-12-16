@@ -26,18 +26,18 @@
 
 Первый публичный снимок: [`release-2026.10.22.1`](https://github.com/irlyk/admiral-radzen/releases/tag/release-2026.10.22.1) — Icons 1.0.3, Themes 1.1.2, Components 1.2.2.
 
-Следующий подготовленный выпуск — [регресс, часть 1](releases/2.1.0-part-1.md):
+Следующий подготовленный выпуск — [регресс, часть 2](releases/2.2.0-part-2.md):
 
 | Пакет | Версия |
 | --- | --- |
 | AdmiralRadzen.Icons | 2.0.1 |
-| AdmiralRadzen.Themes | 2.0.1 |
-| AdmiralRadzen.Components | 2.1.0 |
+| AdmiralRadzen.Themes | 2.1.0 |
+| AdmiralRadzen.Components | 2.2.0 |
 
-Components получает MINOR за новые совместимые параметры Layout и меню;
-исправления темы и SVG-адаптера получают PATCH. Зависимости Components на
-Icons/Themes и примеры потребителей обновлены вместе с версиями пакетов.
-Radzen.Blazor остаётся 12.0.6, целевая платформа — .NET 10.
+Components добавляет AdmiralPulse и параметры меню. Themes добавляет стили
+Pulse и классы размеров для прямых полей Radzen. Оба пакета получают MINOR.
+Icons остаётся на ранее опубликованной версии 2.0.1. Workflow публикует только
+Themes, затем Components. Radzen.Blazor остаётся на 12.0.6, целевая платформа — .NET 10.
 
 `.github/workflows/publish-nuget.yml` закреплён на этом составе и запускается
 вручную только из `main`. Публикация и создание GitHub Release выполняются

@@ -15,6 +15,14 @@ export function connect(root, dotnet) {
             : clamp(Number((config.min + Math.floor((value - config.min) / config.step + 0.5000000001) * config.step)
                 .toFixed(Math.max(decimalPlaces(config.min), decimalPlaces(config.step)))));
     }
+    function keyboardValue(value, steps) {
+        if (!config.any && value === config.max && steps < 0) {
+            // Max is a selectable endpoint even when it falls between two steps.
+            const maxIndex = Math.ceil((config.max - config.min) / config.step - 1e-10);
+            return config.min + (maxIndex + steps) * config.step;
+        }
+        return value + steps * config.step;
+    }
     function draw() {
         if (!config || disposed) return;
         const percent = value => (value - config.min) / (config.max - config.min) * 100;
@@ -110,7 +118,7 @@ export function connect(root, dotnet) {
         let value;
         if (event.key === 'Home') value = config.min;
         else if (event.key === 'End') value = config.max;
-        else if (Object.hasOwn(changes, event.key)) value = values[active] + changes[event.key] * config.step;
+        else if (Object.hasOwn(changes, event.key)) value = keyboardValue(values[active], changes[event.key]);
         else return; // Tab and all other keys remain native.
         event.preventDefault();
         event.stopPropagation();

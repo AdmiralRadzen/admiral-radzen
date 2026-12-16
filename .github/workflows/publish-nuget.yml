@@ -49,12 +49,11 @@ jobs:
         with:
           user: irlyk
 
-      - name: Publish Icons, Themes, and Components
+      - name: Publish Themes and Components
         env:
           NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: |
           set -euo pipefail
           source=https://api.nuget.org/v3/index.json
-          dotnet nuget push artifacts/packages/admiral/AdmiralRadzen.Icons.2.0.1.nupkg --api-key "$NUGET_API_KEY" --source "$source"
-          dotnet nuget push artifacts/packages/admiral/AdmiralRadzen.Themes.2.0.1.nupkg --api-key "$NUGET_API_KEY" --source "$source"
-          dotnet nuget push artifacts/packages/admiral/AdmiralRadzen.Components.2.1.0.nupkg --api-key "$NUGET_API_KEY" --source "$source"
+          dotnet nuget push artifacts/packages/admiral/AdmiralRadzen.Themes.2.1.0.nupkg --api-key "$NUGET_API_KEY" --source "$source"
+          dotnet nuget push artifacts/packages/admiral/AdmiralRadzen.Components.2.2.0.nupkg --api-key "$NUGET_API_KEY" --source "$source"

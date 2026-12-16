@@ -1,10 +1,19 @@
-<ul class="@CssClass" style="@CssStyle" role="list" data-orientation="@Orientation.ToString().ToLowerInvariant()" @attributes="AdditionalAttributes">
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<ul @ref="element" class="@CssClass" style="@CssStyle" role="list" data-orientation="@Orientation.ToString().ToLowerInvariant()" @attributes="AdditionalAttributes">
     <CascadingValue Value="this">@ChildContent</CascadingValue>
 </ul>
 
 @code {
     private int nextIndex;
     private int currentActiveStep = -1;
+    private int? previousActiveStep;
+    private int? revealedStep;
+    private ElementReference element;
+    private Task<IJSObjectReference>? scrollModule;
+    private bool disposed;
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public AdmiralStepperOrientation Orientation { get; set; }
@@ -20,7 +29,11 @@
 
     protected override void OnParametersSet()
     {
-        currentActiveStep = ActiveStep;
+        if (ActiveStepChanged.HasDelegate || previousActiveStep != ActiveStep)
+        {
+            currentActiveStep = ActiveStep;
+        }
+        previousActiveStep = ActiveStep;
     }
 
     internal int CurrentActiveStep => currentActiveStep;
@@ -31,6 +44,29 @@
         currentActiveStep = index;
         await ActiveStepChanged.InvokeAsync(index);
         StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!Mobile || Orientation == AdmiralStepperOrientation.Vertical)
+        {
+            revealedStep = null;
+            return;
+        }
+        if (revealedStep == currentActiveStep) return;
+
+        revealedStep = currentActiveStep;
+        scrollModule ??= JS.InvokeAsync<IJSObjectReference>("import", "./_content/Radzen.Admiral.Components/admiral-stepper.js").AsTask();
+        var module = await scrollModule;
+        if (!disposed) await module.InvokeVoidAsync("revealActiveStep", element);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        disposed = true;
+        if (scrollModule is null) return;
+        try { await (await scrollModule).DisposeAsync(); }
+        catch (JSDisconnectedException) { }
     }
 
     private string CssClass => string.Join(' ', new[] { "admiral-stepper", Mobile ? "admiral-stepper--mobile" : null,

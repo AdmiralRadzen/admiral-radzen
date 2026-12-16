@@ -1,0 +1,33 @@
+.link-anchor-options {
+    margin-block: 1rem;
+}
+
+.link-anchor-demo {
+    display: grid;
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+}
+
+#link-anchor-scroll {
+    height: 12rem;
+    overflow: auto;
+    border: var(--rz-border-normal);
+    border-radius: var(--rz-border-radius-2);
+}
+
+#link-anchor-scroll section {
+    min-height: 12rem;
+    padding-inline: 1rem;
+}
+
+#link-anchor-scroll h3 {
+    margin: 0;
+    padding-block: 0.5rem;
+}
+
+@media (max-width: 40rem) {
+    .link-anchor-demo {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

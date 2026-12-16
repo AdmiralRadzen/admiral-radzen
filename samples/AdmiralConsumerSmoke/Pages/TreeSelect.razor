@@ -33,11 +33,11 @@
             <div class="admiral-component-playground">
                 <div class="admiral-component-playground__preview" style="display:block;width:100%">
                     <RadzenTree class="admiral-tree" @bind-Value="radzenValue" @bind-CheckedValues="radzenChecked" AllowCheckBoxes="@radzenMultiple" AllowCheckChildren="true" AllowCheckParents="true">
-                        <RadzenTreeItem Text="@SmokeL["Финансы"]" Value="@("finance")" Expanded="true">
+                        <RadzenTreeItem Text="@SmokeL["Финансы"]" Value="@("finance")" HasChildren="true" Expanded="true">
                             <RadzenTreeItem Text="@SmokeL["Платежи"]" Value="@("payments")" />
                             <RadzenTreeItem Text="@SmokeL["Отчеты"]" Value="@("reports")" />
                         </RadzenTreeItem>
-                        <RadzenTreeItem Text="@SmokeL["Документы"]" Value="@("documents")" Expanded="true">
+                        <RadzenTreeItem Text="@SmokeL["Документы"]" Value="@("documents")" HasChildren="true" Expanded="true">
                             <RadzenTreeItem Text="@SmokeL["Акты"]" Value="@("acts")" />
                             <RadzenTreeItem Text="@SmokeL["Выписки"]" Value="@("statements")" />
                         </RadzenTreeItem>
@@ -181,9 +181,10 @@
         }
         """;
     private string ThemeCode => $$"""
-        <RadzenTree class="admiral-tree" @bind-Value="selectedId" AllowCheckBoxes="true">
-            <RadzenTreeItem Text="{{T("Финансы", "Finance")}}" Value="@("finance")">
+        <RadzenTree class="admiral-tree" @bind-Value="selectedId" AllowCheckBoxes="true" AllowCheckChildren="true" AllowCheckParents="true">
+            <RadzenTreeItem Text="{{T("Финансы", "Finance")}}" Value="@("finance")" HasChildren="true" Expanded="true">
                 <RadzenTreeItem Text="{{T("Платежи", "Payments")}}" Value="@("payments")" />
+                <RadzenTreeItem Text="{{T("Отчёты", "Reports")}}" Value="@("reports")" />
             </RadzenTreeItem>
         </RadzenTree>
         <span role="status">{{T("Выбрано", "Selected")}}: @selectedId</span>

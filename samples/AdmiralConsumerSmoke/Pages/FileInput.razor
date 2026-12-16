@@ -31,17 +31,21 @@
                 <div class="admiral-component-playground__preview">
                     <div class="file-input-playground__sample">
                     <RadzenUpload @ref="radzenUpload" class="@($"admiral-file-input admiral-file-input--{radzenDimension.ToString().ToLowerInvariant()}")"
-                                  Url="/upload/smoke/success" Multiple="false" Auto="false" MaxFileCount="1"
+                                  Url="@(radzenFail ? "/upload/smoke/error" : "/upload/smoke/success")" Multiple="false" Auto="false" MaxFileCount="1" Disabled="@radzenDisabled"
                                   Accept=".pdf,.png,.jpg" Icon="admiral:system/attach-file-outline"
                                   ChooseText="Перетащите файл сюда или нажмите для выбора"
                                   Change="OnRadzenChange" Complete="OnRadzenComplete" Error="OnRadzenError" />
                     <div style="margin-top: 12px; display: flex; gap: 12px; align-items: center">
-                        <RadzenButton Text="@SmokeL["Отправить"]" Icon="admiral:system/upload-outline" Disabled="@(!radzenHasFile)" Click="@(_ => UploadRadzen())" />
+                        <RadzenButton Text="@SmokeL["Отправить"]" Icon="admiral:system/upload-outline" Disabled="@(!radzenHasFile || radzenDisabled)" Click="@(_ => UploadRadzen())" />
                         <span class="admiral-component-page__result" aria-live="polite">@radzenResult</span>
                     </div>
                     </div>
                 </div>
-                <div class="admiral-component-controls"><label><span>@SmokeL["Dimension"]</span><select @bind="radzenDimension"><option value="Xl">XL</option><option value="M">M</option></select></label></div>
+                <div class="admiral-component-controls">
+                    <label><span>@SmokeL["Dimension"]</span><select @bind="radzenDimension"><option value="Xl">XL</option><option value="M">M</option></select></label>
+                    <label class="admiral-component-controls__check"><input type="checkbox" @bind="radzenDisabled" /> Disabled</label>
+                    <label class="admiral-component-controls__check"><input type="checkbox" @bind="radzenFail" /> Simulate error</label>
+                </div>
             </div>
             <CopyableRazorExample Code="@ThemeCode" Title="@SmokeL["Razor · прямой Radzen API"]" />
             <ApiReference Title="@SmokeL["Параметры RadzenUpload + тема"]" Rows="@RadzenRows" />
@@ -99,7 +103,7 @@
     private AdmiralFileInputDimension dimension = AdmiralFileInputDimension.Xl;
     private AdmiralFileInputDimension radzenDimension = AdmiralFileInputDimension.Xl;
     private AdmiralUploadState state = AdmiralUploadState.Idle;
-    private bool multiple = true, disabled, skeleton, radzenHasFile, customTrigger;
+    private bool multiple = true, disabled, skeleton, radzenHasFile, radzenDisabled, radzenFail, customTrigger;
     private double progress = 40;
     private int maxFiles = 3;
     private long maxFileSize = 10485760;

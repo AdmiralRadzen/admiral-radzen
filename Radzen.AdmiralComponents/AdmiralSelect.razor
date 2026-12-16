@@ -126,7 +126,7 @@
         $"admiral-select--{(Size == AdmiralInputSize.Small ? "s" : Size == AdmiralInputSize.ExtraLarge ? "xl" : "m")}",
         Status == AdmiralInputStatus.Default ? null : $"admiral-select--{StatusName}",
         Loading ? "admiral-select--loading" : null,
-        Skeleton ? "rz-skeleton admiral-select--skeleton" : null,
+        Skeleton ? "rz-skeleton rz-skeleton-pulse admiral-select--skeleton" : null,
         Class
     }.Where(value => !string.IsNullOrWhiteSpace(value)));
 

@@ -1,0 +1,28 @@
+@page "/components/menu-button"
+<PageTitle>Admiral MenuButton</PageTitle>
+<div class="admiral-component-page">
+    <AdmiralGalleryPageHeader Title="MenuButton" Description="@T("Кнопка, открывающая меню действий.", "A button opening an action menu.")"
+        SourceUrl="https://admiralds.github.io/react-ui/?path=/docs/admiral-2-1-menubutton--docs" />
+    <ComponentDocTabs @bind-Value="tab" />
+    @if (tab == ComponentDocTabs.Api)
+    {
+        <ApiReference Title="AdmiralMenuButton" Rows="@Rows" />
+        <p>@T("Пункты задаются через AdmiralMenuItem. Вложенные подменю и React render-функции не поддерживаются.", "Items use AdmiralMenuItem. Nested submenus and React render functions are not supported.")</p>
+    }
+    else
+    {
+        <MenuActionPlayground Kind="Button" ThemeOnly="@(tab == ComponentDocTabs.Theme)" @key="tab" />
+    }
+    <a href="components/menu">Menu / OverflowMenu</a>
+</div>
+@code {
+    private string tab = ComponentDocTabs.Admiral;
+    private static string T(string ru, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? ru : en;
+    private static readonly IReadOnlyList<ApiReference.Entry> Rows = [
+        new("Text / IconStart", "string / string?", "Label and optional leading icon."),
+        new("Dimension / Appearance", "AdmiralButtonDimension / AdmiralButtonAppearance", "S/M/L/XL button geometry and appearance."),
+        new("Disabled / Loading / Skeleton", "bool; false", "Blocks activation and closes an open menu. Loading and Skeleton preserve trigger dimensions."),
+        new("MatchTriggerWidth", "bool; true", "Matches trigger width, respecting popup minimum and viewport maximum."),
+        new("AriaLabel / MenuClass / ChildContent", "string / string? / RenderFragment?", "Menu accessible name, menu class and items.")
+    ];
+}

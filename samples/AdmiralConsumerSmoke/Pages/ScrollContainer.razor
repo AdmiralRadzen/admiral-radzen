@@ -4,28 +4,67 @@
 
 <div class="admiral-component-page">
     <AdmiralGalleryPageHeader Title="ScrollContainer"
-        Description="Container with native vertical and horizontal scrolling styled with Admiral geometry and theme colors."
+        Description="@T("Контейнер с нативной вертикальной и горизонтальной прокруткой.", "A container with native vertical and horizontal scrolling.")"
         SourceUrl="https://admiralds.github.io/react-ui/?path=/docs/admiral-2-1-scrollcontainer--docs" />
     <ComponentDocTabs @bind-Value="tab" />
     @if (tab == ComponentDocTabs.Api)
     {
         <section class="admiral-component-page__section"><h2>@T("Использование и ограничения", "Usage and limitations")</h2>
-            <p>@T("ScrollContainer использует нативную прокрутку браузера. Height или MaxHeight нужны для вертикального переполнения; Width или MaxWidth — для горизонтального. Horizontal и Vertical по умолчанию true и управляют overflow-x/y. Компонент не посылает события прокрутки; если нужен scroll callback, добавьте обработчик в дочернее содержимое или собственный контейнер.", "ScrollContainer uses native browser scrolling. Height or MaxHeight is needed for vertical overflow; Width or MaxWidth for horizontal overflow. Horizontal and Vertical default to true and control overflow-x/y. The component emits no scroll callback; use a child handler or custom container if one is required.")</p>
+            <p>@T("Размер области прокрутки можно ограничить параметрами Height, MaxHeight, Width и MaxWidth или размерами родительского контейнера. Horizontal и Vertical по умолчанию true. При включённой оси контейнер доступен по Tab. Передайте aria-label и role=\"region\", чтобы назвать область в скринридере.", "Constrain the scrolling area with Height, MaxHeight, Width and MaxWidth or the parent layout. Horizontal and Vertical default to true. With an axis enabled, Tab can focus the container. Set aria-label and role=\"region\" to name it for screen readers.")</p>
             <CopyableRazorExample Code="@AdmiralCode" Title="Razor · Admiral API" /><ApiReference Title="AdmiralScrollContainer" Rows="@ApiRows" />
         </section>
     }
     else if (tab == ComponentDocTabs.Theme)
     {
         <section class="admiral-component-page__section"><h2>HTML overflow + Admiral theme</h2>
-            <p>@T("Прямой HTML div с классом admiral-scroll-container и overflow:auto использует стиль темы. Размер и оси прокрутки задайте CSS; тема не добавляет параметры Height/Horizontal как API.", "A direct HTML div with admiral-scroll-container and overflow:auto uses theme styling. Set dimensions and axes in CSS; the theme does not add Height/Horizontal parameters as an API.")</p>
-            <div class="admiral-component-playground"><div class="admiral-component-playground__preview"><div class="admiral-scroll-container" style="height:8rem;overflow:auto"><div style="width:32rem">@foreach (var item in Enumerable.Range(1, 10)) { <p>Scrollable item @item</p> }</div></div></div></div>
+            <p>@T("Класс admiral-scroll-container задаёт нативную прокрутку и оформление полос. Размер и оси прокрутки можно переопределить в CSS. Добавьте tabindex=\"0\", чтобы область была доступна по Tab.", "The admiral-scroll-container class enables native scrolling and styles the scrollbars. Override dimensions and overflow axes through CSS. Add tabindex=\"0\" so Tab can focus the region.")</p>
+            <div class="admiral-component-playground">
+                <div class="admiral-component-playground__preview">
+                    <div class="admiral-scroll-container" style="height:8rem;width:100%;max-width:32rem" tabindex="0"
+                         role="region" aria-label="@T("Область HTML-прокрутки", "HTML scroll area")">
+                        <div style="width:40rem">@Rows</div>
+                    </div>
+                </div>
+            </div>
             <CopyableRazorExample Code="@DirectCode" Title="HTML · direct theme" />
+        </section>
+        <section class="admiral-component-page__section">
+            <h2>@T("Вложенные панели RadzenSplitter", "Nested RadzenSplitter panes")</h2>
+            <p>@T("Задайте высоту внешнего RadzenSplitter и примените класс к панелям с содержимым. Вложенный splitter занимает высоту своей панели.", "Set the outer RadzenSplitter height and apply the class to panes with scrollable content. The nested splitter fills its pane.")</p>
+            <RadzenSplitter Style="height:16rem" data-testid="scroll-splitter">
+                <RadzenSplitterPane Size="50%">
+                    <RadzenSplitter Orientation="Orientation.Vertical">
+                        <RadzenSplitterPane Size="50%" class="admiral-scroll-container" tabindex="0" role="region"
+                                            aria-label="@T("Верхняя левая панель", "Upper left pane")">@Rows</RadzenSplitterPane>
+                        <RadzenSplitterPane class="admiral-scroll-container" tabindex="0" role="region"
+                                            aria-label="@T("Нижняя левая панель", "Lower left pane")">@Rows</RadzenSplitterPane>
+                    </RadzenSplitter>
+                </RadzenSplitterPane>
+                <RadzenSplitterPane class="admiral-scroll-container" tabindex="0" role="region"
+                                    aria-label="@T("Правая панель", "Right pane")">@Rows</RadzenSplitterPane>
+            </RadzenSplitter>
+            <CopyableRazorExample Code="@SplitterCode" Title="Razor · RadzenSplitter" />
         </section>
     }
     else
     {
     <section class="admiral-component-page__section"><h2>@T("Интерактивный пример", "Interactive playground")</h2>
-        <div class="admiral-component-playground"><div class="admiral-component-playground__preview"><AdmiralScrollContainer Height="@($"{height}rem")" MaxWidth="32rem" Horizontal="@horizontal" Vertical="@vertical"><div style="width:32rem">@foreach (var item in Enumerable.Range(1, 12)) { <p>Scrollable item @item</p> }</div></AdmiralScrollContainer></div><div class="admiral-component-controls"><label><span>@SmokeL["Height, rem"]</span><input type="number" min="4" max="20" @bind="height" /></label><label class="admiral-component-controls__check"><input type="checkbox" @bind="horizontal" /> @SmokeL["Horizontal"]</label><label class="admiral-component-controls__check"><input type="checkbox" @bind="vertical" /> Vertical</label></div></div>
+        <div class="admiral-component-playground" data-testid="scroll-admiral-demo">
+            <div class="admiral-component-playground__preview">
+                <AdmiralScrollContainer Height="@($"{height}rem")" Width="100%" MaxWidth="32rem" Horizontal="@horizontal" Vertical="@vertical"
+                                         role="region" aria-label="@T("Область прокрутки Admiral", "Admiral scroll area")">
+                    <div style="width:40rem">
+                        @Rows
+                        <a href="components/typography">@T("Типографика", "Typography")</a>
+                    </div>
+                </AdmiralScrollContainer>
+            </div>
+            <div class="admiral-component-controls">
+                <label><span>@SmokeL["Height, rem"]</span><input type="number" min="4" max="20" @bind="height" /></label>
+                <label class="admiral-component-controls__check"><input type="checkbox" @bind="horizontal" /> @SmokeL["Horizontal"]</label>
+                <label class="admiral-component-controls__check"><input type="checkbox" @bind="vertical" /> @T("Вертикально", "Vertical")</label>
+            </div>
+        </div>
         <CopyableRazorExample Code="@AdmiralCode" Title="Razor · Admiral API" />
     </section>
 
@@ -76,21 +115,53 @@
     private static string T(string ru, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? ru : en;
     private int height = 8;
     private bool horizontal = true, vertical = true;
+    private RenderFragment Rows => @<div>
+        @foreach (var item in Enumerable.Range(1, 12))
+        {
+            <p>@T("Элемент", "Item") @item</p>
+        }
+    </div>;
     private static readonly IReadOnlyList<ApiReference.Entry> ApiRows = [
         new("ChildContent", "RenderFragment? / null", "Scrollable content."),
         new("Width / Height / MaxWidth / MaxHeight", "string? / null", "CSS dimensions for overflow viewport."),
         new("Horizontal / Vertical", "bool / true", "Enable native overflow-x / overflow-y."),
+        new("tabindex", "HTML attribute; 0 while scrolling is enabled", "Pass tabindex=-1 to skip the region during keyboard tab navigation."),
         new("Class / Style", "string? / null", "Additional CSS class and inline style.")];
     private const string AdmiralCode = """
-        <AdmiralScrollContainer Height="8rem" MaxWidth="32rem" Horizontal="true" Vertical="true">
+        <AdmiralScrollContainer Height="8rem" Width="100%" MaxWidth="32rem" Horizontal="true" Vertical="true"
+                                 role="region" aria-label="Scrollable items">
             <div style="width:40rem">
                 @foreach (var item in Enumerable.Range(1, 12)) { <p>Scrollable item @item</p> }
             </div>
         </AdmiralScrollContainer>
         """;
     private const string DirectCode = """
-        <div class="admiral-scroll-container" style="height:8rem;max-width:32rem;overflow:auto">
+        <div class="admiral-scroll-container" style="height:8rem;width:100%;max-width:32rem" tabindex="0"
+             role="region" aria-label="Scrollable items">
             <div style="width:40rem">Scrollable content</div>
         </div>
+        """;
+    private const string SplitterCode = """
+        <RadzenSplitter Style="height:16rem">
+            <RadzenSplitterPane Size="50%">
+                <RadzenSplitter Orientation="Orientation.Vertical">
+                    <RadzenSplitterPane Size="50%" class="admiral-scroll-container" tabindex="0"
+                                        role="region" aria-label="Upper left pane">@Rows</RadzenSplitterPane>
+                    <RadzenSplitterPane class="admiral-scroll-container" tabindex="0"
+                                        role="region" aria-label="Lower left pane">@Rows</RadzenSplitterPane>
+                </RadzenSplitter>
+            </RadzenSplitterPane>
+            <RadzenSplitterPane class="admiral-scroll-container" tabindex="0"
+                                role="region" aria-label="Right pane">@Rows</RadzenSplitterPane>
+        </RadzenSplitter>
+
+        @code {
+            private RenderFragment Rows => @<div>
+                @for (var item = 1; item <= 12; item++)
+                {
+                    <p>Item @item</p>
+                }
+            </div>;
+        }
         """;
 }

@@ -22,6 +22,8 @@ public static class ComponentDocsCatalog
         "Link" => [typeof(AdmiralLink)],
         "Lists" => [typeof(AdmiralOrderedList), typeof(AdmiralUnorderedList), typeof(AdmiralListItem)],
         "Menu" => [typeof(AdmiralMenu), typeof(AdmiralMenuItem), typeof(AdmiralMenuButton), typeof(AdmiralOverflowMenu)],
+        "MenuButton" => [typeof(AdmiralMenuButton), typeof(AdmiralMenuItem)],
+        "OverflowMenu" => [typeof(AdmiralOverflowMenu), typeof(AdmiralMenuItem)],
         "NumberInput" => [typeof(AdmiralNumberInput<decimal>), typeof(AdmiralNumberInputField<decimal>)],
         "PhoneNumberInput" => [typeof(AdmiralPhoneNumberInput), typeof(AdmiralPhoneNumberInputField)],
         "Pills" => [typeof(AdmiralPill), typeof(AdmiralPills)],
@@ -31,7 +33,7 @@ public static class ComponentDocsCatalog
         "Slider" => [typeof(AdmiralNumericSlider), typeof(AdmiralSlider)],
         "TreeSelect" => [typeof(AdmiralTreeSelect)],
         "Tree" => [typeof(AdmiralTree)],
-        "Skeleton" => [typeof(AdmiralPseudoText), typeof(AdmiralPseudoIcon)],
+        "Skeleton" => [typeof(AdmiralPseudoText), typeof(AdmiralPseudoIcon), typeof(AdmiralPulse)],
         "Stepper" => [typeof(AdmiralStepper), typeof(AdmiralStep)],
         "TextButton" => [typeof(AdmiralTextButton)],
         "TextInput" => [typeof(AdmiralTextInput), typeof(AdmiralTextField)],
@@ -50,7 +52,7 @@ public static class ComponentDocsCatalog
         "PhoneNumberInput" => "PhoneNumberInput / PhoneInputField",
         "ScrollContainer" => "ScrollContainer",
         "Select" => "Select / SelectField",
-        "Skeleton" => "PseudoText / PseudoIcon",
+        "Skeleton" => "Skeleton / Pulse",
         "TextInput" => "TextInput / TextField",
         "Typography" => "T / Typography",
         _ => component
@@ -195,7 +197,7 @@ public static class ComponentDocsCatalog
         "Slider" => "<AdmiralSlider @bind-Value=\"value\" Min=\"0\" Max=\"100\" ShowTooltip=\"true\" />",
         "TreeSelect" => "<AdmiralTreeSelect Items=\"sections\" Multiple=\"true\" @bind-Values=\"selectedIds\" />",
         "Tree" => "<AdmiralTree Items=\"items\" @bind-Value=\"selected\" @bind-CheckedValues=\"checkedIds\" @bind-ExpandedValues=\"expandedIds\" />",
-        "Skeleton" => "<AdmiralPseudoText Appearance=\"AdmiralPseudoTextAppearance.Primary\" />",
+        "Skeleton" => "<AdmiralPseudoText Appearance=\"AdmiralButtonAppearance.Primary\" />",
         "Stepper" => "<AdmiralStepper @bind-ActiveStep=\"step\"><AdmiralStep>Данные</AdmiralStep><AdmiralStep>Проверка</AdmiralStep></AdmiralStepper>",
         "TextButton" => "<AdmiralTextButton Text=\"Подробнее\" IconEnd=\"admiral:system/arrow-right-outline\" Click=\"Open\" />",
         "TextInput" => "<AdmiralTextField Label=\"Название\" Placeholder=\"Введите название\" @bind-Value=\"name\" />",
@@ -212,7 +214,7 @@ public static class ComponentDocsCatalog
         "Carousel" => "<RadzenCarousel class=\"admiral-carousel admiral-carousel--outer\" Auto=\"false\" PagerOverlay=\"false\" Style=\"height:16rem\"><Items><RadzenCarouselItem>Первый слайд</RadzenCarouselItem></Items></RadzenCarousel>",
         "CheckboxGroup" => "<RadzenStack Gap=\"1rem\"><label><RadzenCheckBox TValue=\"bool?\" @bind-Value=\"anyChecked\" /> Все</label><RadzenStack Gap=\"1rem\" Style=\"padding-inline-start:32px\"><label><RadzenCheckBox TValue=\"bool?\" @bind-Value=\"moscow\" /> Москва</label></RadzenStack></RadzenStack>",
         "FloatingButtonMenu" => "<RadzenFabMenu Icon=\"admiral:system/email-outline\" ToggleIcon=\"admiral:service/close-outline\" @bind-IsOpen=\"menuOpen\"><RadzenFabMenuItem Icon=\"admiral:system/print-outline\" Text=\"Печать\" Click=\"Print\" /></RadzenFabMenu>",
-        "Chips" => "<RadzenButton Text=\"Фильтр\" Icon=\"admiral:system/close-outline\" Variant=\"Variant.Outlined\" Size=\"ButtonSize.Small\" />",
+        "Chips" => "<RadzenChip Text=\"Фильтр\" Variant=\"Variant.Outlined\" Size=\"ChipSize.Small\" />",
         "Divider" => "<hr class=\"admiral-divider admiral-divider--horizontal admiral-divider--s admiral-divider--primary\" role=\"separator\" aria-orientation=\"horizontal\" />",
         "IconButton" => "<RadzenButton Icon=\"admiral:system/edit-outline\" aria-label=\"Редактировать\" Variant=\"Variant.Text\" Size=\"ButtonSize.Small\" />",
         "TextButton" => "<RadzenButton Text=\"Подробнее\" Icon=\"admiral:system/arrow-right-outline\" Variant=\"Variant.Text\" Size=\"ButtonSize.Small\" />",
@@ -247,7 +249,7 @@ public static class ComponentDocsCatalog
                 private string? city;
             }
             """,
-        "Skeleton" => "<RadzenSkeleton Width=\"12rem\" Height=\"1.5rem\" />",
+        "Skeleton" => "<RadzenSkeleton Style=\"width:12rem;height:1.5rem\" />",
         "Stepper" => "<RadzenSteps @bind-SelectedIndex=\"step\"><Steps><RadzenStepsItem Text=\"Данные\" /><RadzenStepsItem Text=\"Готово\" /></Steps></RadzenSteps>",
         "TextInput" => """
             <RadzenFormField Text="Name" class="admiral-input--m">

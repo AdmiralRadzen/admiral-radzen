@@ -2,7 +2,7 @@
 
 Требуется подключённая [тема Admiral](../Radzen.AdmiralThemes/README.md).
 Это оформление обычных Radzen-компонентов, не замена поведения Admiral-обёрток.
-Примеры с иконками требуют также пакета Icons.
+Иконки с префиксом `admiral:` требуют пакета Icons.
 
 ## Кнопки Admiral
 
@@ -48,6 +48,31 @@
     <RadzenButton class="admiral-button admiral-button--primary"
                   Size="ButtonSize.Small" Text="Копировать" />
 </div>
+```
+
+## StatusIndicator
+
+Класс `admiral-status-indicator` задаёт размер M. Модификатор `--s`
+переключает на S. Для цвета доступны `--primary`, `--success`, `--warning`
+и `--danger`. Порядок текста и иконки определяется разметкой.
+
+```razor
+<div class="admiral-status-indicator admiral-status-indicator--s admiral-status-indicator--success" role="status">
+    <span class="admiral-status-indicator__text">Готово</span>
+    <RadzenIcon Icon="check" class="admiral-status-indicator__icon" aria-hidden="true" />
+</div>
+```
+
+## Pulse
+
+Класс `admiral-pulse` задаёт точку диаметром 12 px. Модификаторы
+`admiral-pulse--s` и `admiral-pulse--l` задают 8 и 16 px.
+Для статусов доступны `--success`, `--warning` и `--danger`.
+Свойство `--admiral-pulse-color` меняет цвет точки и кольца.
+
+```html
+<span class="admiral-pulse admiral-pulse--warning" aria-hidden="true"></span>
+<span>Ожидает проверки</span>
 ```
 
 ## Альтернативные поверхности и скругления Admiral
@@ -125,12 +150,22 @@
 </RadzenSelectBar>
 ```
 
-Для SegmentedControl доступны appearance `--outlined` и `--filled`, а также
+Для SegmentedControl доступны appearance `--outlined` (по умолчанию) и `--filled`, а также
 размеры `--xl`, `--l`, `--m`, `--s` (`xl` используется по умолчанию). Для
 ContentSwitcher доступны обычный и `--primary` appearance, размеры `--l`,
 `--m`, `--s` (`m` используется по умолчанию) и адаптивная ширина `--fill`.
 Параметр `Multiple="true"` у `RadzenSelectBar` даёт checkbox-вариант
 SegmentedControl.
+
+Это CSS-оформление `RadzenSelectBar`, отдельной Admiral-обёртки нет.
+Рабочие примеры: [SegmentedControl](../samples/AdmiralConsumerSmoke/Pages/SegmentedControl.razor),
+[ContentSwitcher](../samples/AdmiralConsumerSmoke/Pages/ContentSwitcher.razor).
+Сохраняются `@bind-Value`, `Disabled`, `RadzenSelectBarItem.Disabled` и клавиатура Radzen:
+Tab переводит фокус в группу, стрелки и Home/End выбирают доступный пункт;
+в режиме Multiple Space/Enter переключают текущий пункт. Для пунктов без текста
+задайте `AriaLabel`; у SegmentedControl они получают квадратную геометрию.
+У ContentSwitcher `--fill` задаёт равную ширину пунктов и сохраняет минимальную
+ширину содержимого. Если места меньше, используйте прокручиваемый контейнер.
 
 ## HorizontalTabs
 
@@ -139,6 +174,47 @@ SegmentedControl.
 классом `admiral-tabs--m`, нижняя нейтральная линия — `admiral-tabs--underline`,
 растягивание вкладок по ширине — `admiral-tabs--fill`, а нейтральный активный
 индикатор — `admiral-tabs--secondary`.
+
+Для узких контейнеров задайте `Overflow="TabsOverflow.Scroll"`. Radzen
+покажет стрелки прокрутки и выведет в видимую область вкладку, на которую
+переходит клавиатурный фокус. В режиме `admiral-tabs--fill` вкладки занимают
+доступную ширину с учётом минимального места для подписей и иконок.
+
+## Breadcrumbs
+
+`RadzenBreadCrumb` использует размер L по умолчанию (16/20 px).
+`data-admiral-breadcrumb-size="m"` включает 14/16 px,
+а `data-admiral-breadcrumb-size="s"` — 12/16 px. Укажите `AriaLabel`, чтобы назвать
+область навигации, и опустите `Path` у последнего пункта, если он должен
+отображаться текстом. В узком контейнере тема переносит пункты и длинные
+подписи на дополнительные строки.
+
+~~~razor
+<RadzenBreadCrumb data-admiral-breadcrumb-size="s" AriaLabel="Путь страницы">
+    <RadzenBreadCrumbItem Text="Главная" Path="/" Icon="admiral:system/home-outline" />
+    <RadzenBreadCrumbItem Text="Документы" Path="/documents" />
+    <RadzenBreadCrumbItem Text="Текущий документ" />
+</RadzenBreadCrumb>
+~~~
+
+## Accordion
+
+Тема применяет размер L к обычному `RadzenAccordion`. Для размера M укажите
+`data-admiral-accordion-size="m"`. В этом размере шрифт заголовка — 14 px,
+шеврон — 20 px, вертикальный отступ заголовка — 10 px. Для отключения пункта
+используйте `Disabled="true"`; тема сама применит приглушённое оформление.
+
+## ScrollContainer
+
+Класс `admiral-scroll-container` задаёт `overflow: auto` и оформление
+нативных полос прокрутки. Для HTML и `RadzenSplitterPane` добавьте
+`tabindex="0"`, если область должна получать фокус по Tab. У
+`AdmiralScrollContainer` этот атрибут включён при активной оси прокрутки.
+Чтобы пропустить контейнер при навигации по Tab, передайте `tabindex="-1"`.
+
+Для вложенного Splitter задайте высоту внешнему `RadzenSplitter`. Класс
+прокрутки применяйте к панелям с содержимым, а вложенному Splitter оставьте
+высоту панели. Так каждая панель прокручивается независимо.
 
 ## Link и Anchor
 
@@ -175,13 +251,15 @@ SegmentedControl.
 
 ## Badge, BadgeDot, Chips и Tag
 
-- Для `RadzenBadge` используйте `admiral-badge`; размер S включается классом
-  `admiral-badge--s`. Семантические цвета берутся из `BadgeStyle`.
+- Класс `admiral-badge` задаёт геометрию Admiral для `RadzenBadge`;
+  `admiral-badge--s` переключает размер на S. Для обычного `RadzenBadge`
+  форму задаёт `IsPill`, а `Variant` и `Shade` управляют цветом и рамкой.
 - Точечный индикатор создаётся элементом с классом `admiral-badge-dot` и
   модификаторами размера `--l`, `--s`, `--xs` и статуса `--info`, `--success`,
   `--warning`, `--error`, `--attention`.
-- Для `RadzenChip` используйте `admiral-chip`, `Variant.Outlined` или
-  `Variant.Filled`, параметры `Selected`, `Disabled`, `Size` и callback `Close`.
+- Класс `admiral-chip` задаёт размеры и оформление Admiral для `RadzenChip`.
+  Для настройки используйте `Variant.Outlined` или `Variant.Filled`,
+  параметры `Selected`, `Disabled`, `Size` и callback `Close`.
 - Статусные метки предоставляет пакет компонентов через `AdmiralTag`.
 
 ## Размеры и статусы Modal
@@ -218,3 +296,9 @@ new DialogOptions
 Контейнер действий должен иметь класс `admiral-dialog__actions`. Ниже 576 px
 кнопки автоматически становятся полноширинными и располагаются вертикально,
 основное действие — первым.
+
+Высота модального окна Admiral ограничена 90% высоты окна браузера, а ниже
+576 px — 84%. Для фиксированных действий под прокручиваемым текстом добавьте
+`admiral-dialog--scroll` к классам диалога, оберните содержимое и действия в
+вертикальный `RadzenStack` с классом `admiral-dialog__scroll-layout`, а текст
+поместите в `admiral-dialog__scroll-content`.

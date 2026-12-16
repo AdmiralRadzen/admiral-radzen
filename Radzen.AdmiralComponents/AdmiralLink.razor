@@ -1,4 +1,7 @@
-<RadzenLink Path="@Path" Target="@Target" Match="@Match" Disabled="@Disabled"
+@implements IDisposable
+@inject NavigationManager Navigation
+
+<RadzenLink Path="@ResolvedPath" Target="@Target" Match="@Match" Disabled="@Disabled"
             class="@CssClass" @onclick="HandleClick"
             aria-disabled="@(Disabled ? "true" : null)" @attributes="AdditionalAttributes">
     @if (IconStartContent is not null) { @IconStartContent }
@@ -24,6 +27,39 @@
     [Parameter] public EventCallback<MouseEventArgs> Click { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string? fragmentPage;
+    private string ResolvedPath => fragmentPage is null ? Path : fragmentPage + Path;
+
+    protected override void OnParametersSet()
+    {
+        if (Path?.StartsWith('#') == true)
+        {
+            if (fragmentPage is null) Navigation.LocationChanged += OnLocationChanged;
+            fragmentPage = PageUri(Navigation.Uri);
+        }
+        else if (fragmentPage is not null)
+        {
+            Navigation.LocationChanged -= OnLocationChanged;
+            fragmentPage = null;
+        }
+    }
+
+    private static string PageUri(string uri)
+    {
+        var fragment = uri.IndexOf('#');
+        return fragment < 0 ? uri : uri[..fragment];
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        var page = PageUri(args.Location);
+        if (fragmentPage == page) return;
+        fragmentPage = page;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
 
     private AdmiralIconSize IconSize => Dimension == AdmiralLinkDimension.S ? AdmiralIconSize.Medium : AdmiralIconSize.Large;
     private Task HandleClick(MouseEventArgs args) => Disabled ? Task.CompletedTask : Click.InvokeAsync(args);

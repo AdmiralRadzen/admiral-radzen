@@ -18,26 +18,29 @@ else
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
-    private RenderFragment Content => builder =>
-    {
-        var sequence = 0;
-        if (!string.IsNullOrWhiteSpace(IconStart))
+    private RenderFragment Content => @<text>
+        @if (!string.IsNullOrWhiteSpace(IconStart))
         {
-            builder.OpenComponent<AdmiralIcon>(sequence++);
-            builder.AddAttribute(sequence++, nameof(AdmiralIcon.Icon), IconStart);
-            builder.AddAttribute(sequence++, nameof(AdmiralIcon.Size), AdmiralIconSize.Small);
-            builder.CloseComponent();
+            <AdmiralIcon Icon="@IconStart" Size="AdmiralIconSize.Small" Class="admiral-pill__icon" aria-hidden="true" />
         }
-        if (ChildContent is not null) builder.AddContent(sequence++, ChildContent);
-        else builder.AddContent(sequence++, Text);
-        if (!string.IsNullOrWhiteSpace(IconEnd))
+        @if (ChildContent is not null || !string.IsNullOrEmpty(Text))
         {
-            builder.OpenComponent<AdmiralIcon>(sequence++);
-            builder.AddAttribute(sequence++, nameof(AdmiralIcon.Icon), IconEnd);
-            builder.AddAttribute(sequence++, nameof(AdmiralIcon.Size), AdmiralIconSize.Small);
-            builder.CloseComponent();
+            <span class="admiral-pill__text">
+                @if (ChildContent is not null)
+                {
+                    @ChildContent
+                }
+                else
+                {
+                    @Text
+                }
+            </span>
         }
-    };
+        @if (!string.IsNullOrWhiteSpace(IconEnd))
+        {
+            <AdmiralIcon Icon="@IconEnd" Size="AdmiralIconSize.Small" Class="admiral-pill__icon" aria-hidden="true" />
+        }
+    </text>;
 
     private string CssClass => string.Join(' ', new[]
     {

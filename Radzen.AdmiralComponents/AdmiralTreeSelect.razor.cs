@@ -146,10 +146,7 @@ public partial class AdmiralTreeSelect : IAsyncDisposable
         {
             Close();
         }
-        if (activeId is not null && !VisibleItems(Items).Any(item => item.Id == activeId))
-        {
-            activeId = null;
-        }
+        EnsureActiveNodeIsVisible();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -289,8 +286,18 @@ public partial class AdmiralTreeSelect : IAsyncDisposable
         if (!expandedIds.Add(id))
         {
             expandedIds.Remove(id);
+            EnsureActiveNodeIsVisible(id);
         }
     }
+
+    private void EnsureActiveNodeIsVisible(string? fallback = null)
+    {
+        if (activeId is not null && !VisibleItems(Items).Any(item => item.Id == activeId))
+        {
+            activeId = fallback;
+        }
+    }
+
     private bool IsVisible(AdmiralTreeSelectItem item) => MatchesQuery(item, query);
 
     private async Task SelectAsync(AdmiralTreeSelectItem item)

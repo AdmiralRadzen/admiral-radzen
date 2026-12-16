@@ -5,6 +5,87 @@ namespace Admiral.Playwright.Components.FileInput;
 [Category("FileInput")]
 public sealed class FileInputTests : GalleryTest
 {
+    [TestCase("admiral")]
+    [TestCase("admiral-dark")]
+    public async Task CompactUploadStatusKeepsProgressAndErrorsBelowTheFilenameAsync(string theme)
+    {
+        await StartPageAsync(theme, "ru", 600, 900);
+        var fileInput = new FileInputPage(Page);
+        await fileInput.InitializeAsync();
+        await fileInput.Input.SetInputFilesAsync(fileInput.FirstFilePath);
+        var controls = Page.Locator(".admiral-component-controls select");
+        await controls.Nth(0).SelectOptionAsync("M");
+        await controls.Nth(1).SelectOptionAsync("Loading");
+        var card = Page.Locator(".admiral-upload-file--m");
+        var name = card.Locator(".admiral-upload-file__name");
+        var progressBar = card.GetByRole(AriaRole.Progressbar);
+        await Assertions.Expect(progressBar).ToHaveAttributeAsync("aria-valuenow", "40");
+        var fileNameBounds = await name.GetBoundsAsync();
+        var progressBounds = await progressBar.GetBoundsAsync();
+        Assert.That(progressBounds.Y, Is.GreaterThanOrEqualTo(fileNameBounds.Y + fileNameBounds.Height - 0.5));
+        await Assertions.Expect(progressBar).ToHaveAccessibleNameAsync("file-input-first.svg");
+        var metadata = card.Locator(".admiral-upload-file__meta");
+        var background = await card.EvaluateAsync<string>("""
+            element => {
+                for (let surface = element; surface; surface = surface.parentElement) {
+                    const color = getComputedStyle(surface).backgroundColor;
+                    if (color !== 'rgba(0, 0, 0, 0)') return color;
+                }
+                return 'rgb(255, 255, 255)';
+            }
+            """);
+        Assert.That(ColorContrast.Ratio(await metadata.GetCssAsync("color"), background), Is.GreaterThanOrEqualTo(4.5));
+        await card.ScrollIntoViewIfNeededAsync();
+        await Page.ScreenshotAsync(new() { Path = $"{Output}/upload-status-m-loading-{theme}.png", Animations = ScreenshotAnimations.Disabled });
+
+        await controls.Nth(1).SelectOptionAsync("Error");
+        var error = card.GetByText("Тестовая ошибка загрузки", new() { Exact = true });
+        await Assertions.Expect(error).ToBeVisibleAsync();
+        fileNameBounds = await name.GetBoundsAsync();
+        Assert.That((await error.GetBoundsAsync()).Y, Is.GreaterThanOrEqualTo(fileNameBounds.Y + fileNameBounds.Height - 0.5));
+        await Assertions.Expect(card).ToHaveAttributeAsync("role", "alert");
+        await Assertions.Expect(progressBar).ToHaveCountAsync(0);
+
+        await controls.Nth(1).SelectOptionAsync("Complete");
+        await Assertions.Expect(card).ToHaveAttributeAsync("role", "status");
+        await Assertions.Expect(error).ToHaveCountAsync(0);
+    }
+
+    [TestCase("admiral")]
+    [TestCase("admiral-dark")]
+    public async Task PlainRadzenUploadKeepsDisabledAppearanceAndReportsTransportResultAsync(string theme)
+    {
+        await StartPageAsync(theme, "ru");
+        var fileInput = new FileInputPage(Page);
+        await fileInput.NavigateAsync("/components/file-input");
+        await Page.Locator("[data-doc-tab=theme]").ClickAsync();
+        var upload = Page.Locator(".rz-fileupload.admiral-file-input");
+        var choose = upload.Locator(".rz-fileupload-choose");
+        var input = upload.Locator("input[type=file]");
+        var send = Page.GetByRole(AriaRole.Button, new() { Name = "Отправить", Exact = true });
+        var enabledColor = await choose.GetCssAsync("color");
+        await fileInput.SetToggleAsync("Disabled");
+        await Assertions.Expect(choose).ToHaveAttributeAsync("aria-disabled", "true");
+        await Assertions.Expect(choose).ToHaveAttributeAsync("tabindex", "-1");
+        await Assertions.Expect(input).ToBeDisabledAsync();
+        await Assertions.Expect(choose).Not.ToHaveCSSAsync("color", enabledColor);
+        var disabledColor = await choose.GetCssAsync("color");
+        await choose.HoverAsync();
+        await Assertions.Expect(choose).ToHaveCSSAsync("color", disabledColor);
+
+        await fileInput.SetToggleAsync("Disabled", false);
+        await Assertions.Expect(input).ToBeEnabledAsync();
+        await input.SetInputFilesAsync(fileInput.FirstFilePath);
+        await Assertions.Expect(send).ToBeEnabledAsync();
+        await send.ClickAsync();
+        await Assertions.Expect(fileInput.Result).ToHaveTextAsync("Файл отправлен");
+
+        await fileInput.SetToggleAsync("Simulate error");
+        await input.SetInputFilesAsync(fileInput.SecondFilePath);
+        await send.ClickAsync();
+        await Assertions.Expect(fileInput.Result).ToHaveTextAsync("Ошибка отправки");
+    }
+
     [TestCase("admiral", TestName = "FileInput: External removal preserves native FileList and remaining streams / admiral")]
     [TestCase("admiral-dark", TestName = "FileInput: External removal preserves native FileList and remaining streams / admiral-dark")]
     public async Task ExternalRemovalPreservesNativeFileListAndRemainingStreamsAsync(string theme)

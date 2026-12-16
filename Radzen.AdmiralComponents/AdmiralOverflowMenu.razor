@@ -1,7 +1,9 @@
 <AdmiralMenu AriaLabel="@AriaLabel" Class="@MenuClass" Disabled="@Disabled">
     <Trigger>
-        <AdmiralIconButton Icon="@Icon" AriaLabel="@AriaLabel" Appearance="@Appearance"
-                           Dimension="@Dimension" Disabled="@Disabled" />
+        <button type="button" class="@TriggerCssClass" aria-label="@AriaLabel" disabled="@Disabled">
+            <span class="admiral-overflow-menu__highlight" aria-hidden="true"></span>
+            <AdmiralIcon Icon="@Icon" Size="@IconSize" aria-hidden="true" />
+        </button>
     </Trigger>
     <ChildContent>@ChildContent</ChildContent>
 </AdmiralMenu>
@@ -14,4 +16,15 @@
     [Parameter] public bool Disabled { get; set; }
     [Parameter] public string? MenuClass { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    // OverflowMenu uses IconPlacement geometry, rather than IconButton geometry.
+    // Retain the existing dimension enum; XL uses the largest reference size (L).
+    private AdmiralIconSize IconSize => Dimension switch
+    {
+        AdmiralButtonDimension.S => AdmiralIconSize.Small,
+        AdmiralButtonDimension.M => AdmiralIconSize.Medium,
+        _ => AdmiralIconSize.Large
+    };
+
+    private string TriggerCssClass => $"admiral-overflow-menu__button admiral-overflow-menu__button--{Dimension.ToString().ToLowerInvariant()} admiral-overflow-menu__button--{Appearance.ToString().ToLowerInvariant()}";
 }

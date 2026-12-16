@@ -73,7 +73,7 @@
         "admiral-text-button",
         Appearance == AdmiralTextButtonAppearance.Secondary ? "admiral-text-button--secondary" : null,
         Loading ? "admiral-text-button--loading" : null,
-        Skeleton ? "rz-skeleton admiral-text-button--skeleton" : null,
+        Skeleton ? "rz-skeleton rz-skeleton-pulse admiral-text-button--skeleton" : null,
         Class
     }.Where(value => !string.IsNullOrWhiteSpace(value)));
 }

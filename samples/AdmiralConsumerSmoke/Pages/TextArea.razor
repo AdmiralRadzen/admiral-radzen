@@ -83,15 +83,16 @@
 
 @code {
     private string tab = ComponentDocTabs.Admiral;
-    private string? value = "Комментарий к операции";
-    private string? radzenValue = "Прямое использование Radzen";
-    private string copyResult = "копирования ещё не было";
+    private static bool Russian => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru";
+    private string? value = Russian ? "Комментарий к операции" : "Transaction comment";
+    private string? radzenValue = Russian ? "Прямое использование Radzen" : "Direct Radzen example";
+    private string copyResult = Russian ? "копирования ещё не было" : "Not copied yet";
     private AdmiralInputSize size = AdmiralInputSize.Medium;
     private AdmiralInputStatus status;
     private int rows = 3, radzenRows = 3;
     private string radzenSize = "m";
     private bool autoHeight, resizable, showClear = true, showCopy = true, disabled, readOnly, skeleton, radzenDisabled;
-    private Task OnCopied() { copyResult = "скопировано"; return Task.CompletedTask; }
+    private Task OnCopied() { copyResult = Russian ? "скопировано" : "Copied"; return Task.CompletedTask; }
 
     private const string AdmiralCode = """
         <AdmiralTextAreaField Label="Комментарий" @bind-Value="comment"

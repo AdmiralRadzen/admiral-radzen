@@ -5,6 +5,47 @@ namespace Admiral.Playwright.Components.Slider;
 [Category("Slider")]
 public sealed class SliderTests : GalleryTest
 {
+    [TestCase("admiral")]
+    [TestCase("admiral-dark")]
+    public async Task PlainRadzenRangeKeepsIndependentHandlesAndVisibleDisabledStateAsync(string theme)
+    {
+        await StartPageAsync(theme, "en", 600, 900);
+        var slider = new SliderPage(Page);
+        await slider.NavigateAsync("/components/slider");
+        await Page.Locator("[data-doc-tab=theme]").ClickAsync();
+
+        var start = Page.GetByRole(AriaRole.Slider, new() { Name = "Radzen range start", Exact = true });
+        var end = Page.GetByRole(AriaRole.Slider, new() { Name = "Radzen range end", Exact = true });
+        var result = Page.GetByTestId("radzen-range-value");
+        await Assertions.Expect(result).ToHaveTextAsync("2.25 – 7.75");
+        await Assertions.Expect(start).ToHaveCSSAsync("width", "16px");
+        await slider.SetToggleAsync("M Radzen", false);
+        await Assertions.Expect(start).ToHaveCSSAsync("width", "20px");
+        var enabledColor = await start.GetCssAsync("background-color");
+
+        await start.PressAsync("ArrowRight");
+        await Assertions.Expect(result).ToHaveTextAsync("2.5 – 7.75");
+        await end.PressAsync("ArrowLeft");
+        await Assertions.Expect(result).ToHaveTextAsync("2.5 – 7.5");
+        await Assertions.Expect(end).ToHaveCSSAsync("outline-style", "solid");
+
+        await slider.SetToggleAsync("Disabled Radzen");
+        var disabledColor = theme == "admiral" ? "rgb(178, 181, 184)" : "rgb(81, 83, 87)";
+        Assert.That(disabledColor, Is.Not.EqualTo(enabledColor));
+        foreach (var handle in new[] { start, end })
+        {
+            await Assertions.Expect(handle).ToHaveAttributeAsync("aria-disabled", "true");
+            await Assertions.Expect(handle).ToHaveAttributeAsync("tabindex", "-1");
+            await Assertions.Expect(handle).ToHaveCSSAsync("background-color", disabledColor);
+        }
+        await start.HoverAsync();
+        await Page.Mouse.DownAsync();
+        await Assertions.Expect(start).ToHaveCSSAsync("background-color", disabledColor);
+        await Page.Mouse.UpAsync();
+        await Assertions.Expect(result).ToHaveTextAsync("2.5 – 7.5");
+        await Page.ScreenshotAsync(new() { Path = $"{Output}/radzen-range-disabled-{theme}.png", Animations = ScreenshotAnimations.Disabled });
+    }
+
     [TestCase("admiral", TestName = "Slider: Fractional arrows, Home/End, callbacks and ARIA / admiral")]
     [TestCase("admiral-dark", TestName = "Slider: Fractional arrows, Home/End, callbacks and ARIA / admiral-dark")]
     public async Task FractionalArrowsHomeEndCallbacksAndARIAAsync(string theme)
@@ -965,12 +1006,18 @@ public sealed class SliderTests : GalleryTest
         await Page.Keyboard.PressAsync("End");
 
         // Assert
-        await slider.ExpectValueAsync(h, 3.05);
+        await slider.ExpectValueAsync(h, 3.18);
 
         // Act
         await Page.Keyboard.PressAsync("ArrowLeft");
 
         // Assert
-        await slider.ExpectValueAsync(h, 2.9);
+        await slider.ExpectValueAsync(h, 3.1);
+
+        await Page.Keyboard.PressAsync("ArrowRight");
+        await slider.ExpectValueAsync(h, 3.18);
+
+        await Page.Keyboard.PressAsync("PageDown");
+        await slider.ExpectValueAsync(h, 1.3);
     }
 }

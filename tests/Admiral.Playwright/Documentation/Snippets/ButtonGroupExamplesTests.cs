@@ -9,7 +9,7 @@ public sealed class ButtonGroupExamplesTests : GalleryTest
     public async Task DirectGroupExamplesCompileInDefaultAndMixedStatesAsync()
     {
         await StartPageAsync("admiral", "en");
-        var compiler = await SnippetCompiler.CreateAsync();
+        var snippets = new List<RenderedSnippet>();
         var gallery = new ButtonGroupPage(Page);
         foreach (var route in new[] { "/components/button-groups", "/components/icon-button-group" })
         {
@@ -27,9 +27,10 @@ public sealed class ButtonGroupExamplesTests : GalleryTest
                 var code = await Page.Locator(".docs-code-example pre code").First.InnerTextAsync();
                 var snippet = new RenderedSnippet(route.Split('/').Last() + "-" + mixed, code,
                     [new("ButtonGroupThemePlayground.razor", route, "theme", "Razor · direct Radzen", code)]);
-                var result = await compiler.CompileAsync(snippet);
-                Assert.That(result.Status, Is.EqualTo("self-contained"), result.Output);
+                snippets.Add(snippet);
             }
         }
+
+        await SnippetCompiler.AssertSelfContainedAsync(snippets);
     }
 }

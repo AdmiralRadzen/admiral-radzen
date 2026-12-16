@@ -8,7 +8,7 @@ namespace Radzen.Admiral.Components;
 public partial class AdmiralSideMenuItem
 {
 
-    [CascadingParameter]
+    [CascadingParameter(Name = AdmiralLayoutContext.SideMenuCascadeName)]
     internal AdmiralLayoutContext? Layout { get; set; }
 
     [CascadingParameter(Name = "AdmiralMenuDepth")]
@@ -54,8 +54,8 @@ public partial class AdmiralSideMenuItem
     public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
     private readonly string childrenId = $"admiral-side-menu-children-{Guid.NewGuid():N}";
+    private bool? previousExpanded;
     private bool expanded;
-    private bool initialized;
     private bool HasChildren => ChildContent is not null;
     private string EffectiveAriaLabel => AriaLabel ?? Text;
 
@@ -91,15 +91,12 @@ public partial class AdmiralSideMenuItem
 
     protected override void OnParametersSet()
     {
-        if (!initialized)
-        {
-            expanded = Expanded;
-            initialized = true;
-        }
-        else if (Expanded != expanded && ExpandedChanged.HasDelegate)
+        if (previousExpanded != Expanded || ExpandedChanged.HasDelegate)
         {
             expanded = Expanded;
         }
+
+        previousExpanded = Expanded;
     }
 
     private async Task ToggleExpandedAsync()

@@ -9,7 +9,7 @@ public sealed class FloatingButtonExamplesTests : GalleryTest
     public async Task StandaloneAndMenuExamplesCompileWithoutHostStateAsync()
     {
         await StartPageAsync("admiral", "en");
-        var compiler = await SnippetCompiler.CreateAsync();
+        var snippets = new List<RenderedSnippet>();
         var gallery = new GalleryPage(Page);
         foreach (var route in new[] { "/components/floating-button", "/components/floating-button-menu" })
         {
@@ -24,9 +24,10 @@ public sealed class FloatingButtonExamplesTests : GalleryTest
                 var text = await code.InnerTextAsync();
                 var snippet = new RenderedSnippet(route.Split('/').Last() + "-" + tab, text,
                     [new(route.Split('/').Last() + ".razor", route, tab, "Razor", text)]);
-                var result = await compiler.CompileAsync(snippet);
-                Assert.That(result.Status, Is.EqualTo("self-contained"), result.Output);
+                snippets.Add(snippet);
             }
         }
+
+        await SnippetCompiler.AssertSelfContainedAsync(snippets);
     }
 }

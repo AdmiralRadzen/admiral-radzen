@@ -14,6 +14,7 @@
                tabindex="-1"
                @onclick:stopPropagation="true"
                @onkeydown="HandleKeyDown"
+               @onkeydown:stopPropagation="true"
                @attributes="AdditionalAttributes">
             <header class="admiral-drawer__header">
                 <AdmiralText Typography="@(Mobile ? AdmiralTypography.HeaderH6 : AdmiralTypography.HeaderH5)"

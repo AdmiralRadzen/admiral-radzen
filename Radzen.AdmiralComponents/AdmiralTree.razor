@@ -1,5 +1,5 @@
 <div @ref="element" class="@CssClass" role="tree" aria-label="@AriaLabel" aria-disabled="@(Disabled ? "true" : null)"
-     tabindex="@(visibleNodes.All(node => node.Disabled) ? "0" : null)" @onkeydown="KeyDown" @attributes="AdditionalAttributes">
+     tabindex="@(Disabled ? "-1" : visibleNodes.All(node => node.Disabled) ? "0" : null)" @onkeydown="KeyDown" @attributes="AdditionalAttributes">
     @foreach (var node in visibleNodes)
     {
         var expanded = expandedIds.Contains(node.Item.Id);

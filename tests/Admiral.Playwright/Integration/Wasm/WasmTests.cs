@@ -5,6 +5,283 @@ namespace Admiral.Playwright.Integration.Wasm;
 [Category("Wasm")]
 public sealed class WasmTests : BrowserTest
 {
+    [Test]
+    public async Task ListsKeepNestedSpacingAndDirectIconUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/lists");
+
+        var nested = page.GetByTestId("lists-nested-demo").Locator("ul");
+        await Assertions.Expect(nested).ToHaveCSSAsync("margin-block-start", "16px");
+        await Assertions.Expect(nested).ToHaveCSSAsync("row-gap", "4px");
+
+        await page.Locator("[data-doc-tab=theme]").ClickAsync();
+        var demo = page.GetByTestId("lists-theme-demo");
+        await Assertions.Expect(demo.Locator("ol")).ToHaveCSSAsync("list-style-type", "decimal");
+        await Assertions.Expect(demo.Locator(".admiral-list-icon svg")).ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task PillsKeepKeyboardActionsAndNativeBadgeShapeUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/pills");
+
+        var demo = page.GetByTestId("pills-admiral-demo");
+        var pill = demo.GetByRole(AriaRole.Button, new() { Name = "Details", Exact = true });
+        await pill.PressAsync("Space");
+        await Assertions.Expect(demo.Locator("output")).ToHaveTextAsync("Clicks: 1");
+        await Assertions.Expect(pill).ToHaveCSSAsync("outline-style", "solid");
+
+        await page.Locator("[data-doc-tab=theme]").ClickAsync();
+        await Assertions.Expect(page.GetByTestId("pills-native-badge")).ToHaveCSSAsync("border-radius", "10px");
+    }
+
+    [Test]
+    public async Task TagKeepsStatusHoverInBothTabsUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/tag");
+
+        var admiral = page.GetByTestId("tag-admiral-demo");
+        await admiral.GetByRole(AriaRole.Checkbox, new() { Name = "Background", Exact = true }).CheckAsync();
+        var tag = admiral.GetByRole(AriaRole.Button, new() { Name = "Long status to test truncation", Exact = true });
+        await tag.HoverAsync();
+        await Assertions.Expect(tag).ToHaveCSSAsync("background-color", "rgb(195, 244, 211)");
+
+        await page.Locator("[data-doc-tab=theme]").ClickAsync();
+        var native = page.GetByTestId("tag-radzen-demo").GetByRole(AriaRole.Button, new() { Name = "Success", Exact = true });
+        await native.HoverAsync();
+        await Assertions.Expect(native).ToHaveCSSAsync("background-color", "rgb(195, 244, 211)");
+    }
+
+    [Test]
+    public async Task ChipKeepsKeyboardSelectionAndRemovalIndependentUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/chips");
+
+        var demo = page.GetByTestId("chip-admiral-demo");
+        var selection = demo.Locator(".admiral-chip__action");
+        await selection.PressAsync("Space");
+        await Assertions.Expect(selection).ToHaveAttributeAsync("aria-pressed", "true");
+        await demo.GetByRole(AriaRole.Button, new() { Name = "Remove filter" }).PressAsync("Enter");
+        await Assertions.Expect(demo.Locator("output")).ToHaveTextAsync("Selected: True · Last event: Close");
+    }
+
+    [Test]
+    public async Task BadgeAndNativeVariantsWorkUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/badge");
+
+        var admiral = page.GetByTestId("badge-admiral-demo");
+        await admiral.GetByRole(AriaRole.Combobox, new() { Name = "Dimension" }).SelectOptionAsync("S");
+        await Assertions.Expect(admiral.Locator(".rz-badge")).ToHaveCSSAsync("height", "16px");
+
+        await page.Locator("[data-doc-tab=theme]").ClickAsync();
+        var native = page.GetByTestId("badge-radzen-demo");
+        await native.GetByRole(AriaRole.Combobox, new() { Name = "Variant" }).SelectOptionAsync("Outlined");
+        await Assertions.Expect(native.Locator(".rz-badge")).ToHaveCSSAsync("background-color", "rgba(0, 0, 0, 0)");
+    }
+
+    [Test]
+    public async Task SkeletonAndPulseHonorReducedMotionUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
+        await page.GotoAsync(host.Url + "components/skeleton");
+
+        var pulse = page.GetByTestId("pulse-admiral-demo").Locator(".admiral-pulse");
+        await Assertions.Expect(pulse).ToHaveCSSAsync("width", "12px");
+        Assert.That(await pulse.EvaluateAsync<string>("el => getComputedStyle(el, '::before').content"), Is.EqualTo("none"));
+
+        await page.Locator("[data-doc-tab=theme]").ClickAsync();
+        var demo = page.GetByTestId("skeleton-radzen-demo");
+        await demo.GetByRole(AriaRole.Combobox, new() { Name = "Animation" }).SelectOptionAsync("Wave");
+        var skeleton = demo.Locator(".rz-skeleton-wave");
+        await Assertions.Expect(skeleton).ToHaveCSSAsync("animation-name", "none");
+        await Assertions.Expect(skeleton).ToHaveCSSAsync("height", "24px");
+    }
+
+    [Test]
+    public async Task StatusIndicatorLoadsItsIconUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/status-indicator");
+
+        var demo = page.GetByTestId("status-indicator-admiral-demo");
+        var indicator = demo.GetByRole(AriaRole.Status);
+        await Assertions.Expect(indicator.Locator("svg")).ToBeVisibleAsync();
+        await demo.GetByRole(AriaRole.Checkbox, new() { Name = "Icon at end" }).CheckAsync();
+        await Assertions.Expect(indicator.Locator(":scope > :last-child svg")).ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task ProgressAndSpinnerRespectReducedMotionUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
+        await page.GotoAsync(host.Url + "components/progress");
+
+        var progress = page.GetByRole(AriaRole.Progressbar, new() { Name = "Uploading documents" });
+        var value = page.GetByTestId("progress-admiral-demo").GetByRole(AriaRole.Spinbutton);
+        await value.FillAsync("12.5");
+        await value.PressAsync("Tab");
+        await Assertions.Expect(progress).ToHaveAttributeAsync("aria-valuenow", "12.5");
+        await Assertions.Expect(progress.Locator("span")).ToHaveCSSAsync("transition-duration", "0s");
+
+        await page.GotoAsync(host.Url + "components/spinner");
+        var spinner = page.GetByTestId("spinner-admiral-demo").GetByRole(AriaRole.Alert);
+        await Assertions.Expect(spinner.Locator("svg")).ToHaveCSSAsync("animation-name", "none");
+        await page.Locator("[data-doc-tab=theme]").ClickAsync();
+        var circle = page.GetByRole(AriaRole.Progressbar, new() { Name = "Radzen loading progress" });
+        await Assertions.Expect(circle.Locator(".rz-progressbar-circular-value")).ToHaveCSSAsync("stroke-dasharray", "28px, 100px");
+    }
+
+    [Test]
+    public async Task NotificationsWorkUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/notification-item");
+
+        var notice = page.GetByTestId("notification-item-demo").Locator(".admiral-notification-item--info");
+        await notice.GetByRole(AriaRole.Button, new() { Name = "Close notification" }).ClickAsync();
+        await Assertions.Expect(notice).ToHaveCountAsync(0);
+
+        await page.GotoAsync(host.Url + "components/toast");
+        await page.GetByRole(AriaRole.Checkbox, new() { Name = "AutoDeleteTime: 5 s" }).UncheckAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Info", Exact = true }).ClickAsync();
+        var toasts = page.GetByRole(AriaRole.Region, new() { Name = "Notifications" });
+        await Assertions.Expect(toasts.GetByText("Info · message 1")).ToBeInViewportAsync();
+        await toasts.GetByRole(AriaRole.Button, new() { Name = "Close notification" }).ClickAsync();
+        await Assertions.Expect(toasts.GetByText("Info · message 1")).ToHaveCountAsync(0);
+    }
+
+    [Test]
+    public async Task ScrollContainerFocusesAndScrollsUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/scroll-container");
+
+        var region = page.GetByRole(AriaRole.Region, new() { Name = "Admiral scroll area" });
+        await page.Locator("[data-doc-tab=api]").PressAsync("Tab");
+        await Assertions.Expect(region).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.WaitForFunctionAsync("() => document.activeElement.scrollTop > 0");
+    }
+
+    [Test]
+    public async Task AccordionExpandsAndAppliesCompactSizeUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/accordion");
+
+        var demo = page.GetByTestId("accordion-demo");
+        await demo.GetByRole(AriaRole.Combobox, new() { Name = "Size" }).SelectOptionAsync("m");
+        var header = demo.GetByRole(AriaRole.Button, new() { Name = "Payment details" });
+        await Assertions.Expect(header).ToHaveCSSAsync("font-size", "14px");
+        await header.ClickAsync();
+        await Assertions.Expect(demo.GetByRole(AriaRole.Status)).ToHaveTextAsync("Opened section 1");
+    }
+
+    [Test]
+    public async Task ModalOpensAndReturnsActionUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/modal");
+
+        var demo = page.GetByTestId("modal-demo");
+        await demo.GetByRole(AriaRole.Button, new() { Name = "Open dialog" }).ClickAsync();
+        var modal = page.GetByRole(AriaRole.Dialog, new() { Name = "Transaction details" });
+        await modal.GetByRole(AriaRole.Button, new() { Name = "Confirm" }).ClickAsync();
+        await Assertions.Expect(demo.GetByRole(AriaRole.Status)).ToHaveTextAsync("Confirmed");
+    }
+
+    [Test]
+    public async Task SideMenuExpandsAndNavigatesUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/side-menu");
+
+        var menu = page.GetByRole(AriaRole.Navigation, new() { Name = "Admiral sections" });
+        await page.GetByRole(AriaRole.Checkbox, new() { Name = "Open reports from the application" }).CheckAsync();
+        await menu.GetByRole(AriaRole.Link, new() { Name = "Monthly report" }).ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(host.Url + "components/pagination");
+    }
+
+    [Test]
+    public async Task BreadcrumbsKeepLinksAndCompactSizeUnderStaticProjectSubpathAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", width: 390, height: 800, url: host.Url);
+        page.SetDefaultTimeout(20000);
+        await page.AddInitScriptAsync("localStorage.setItem('admiral-docs-culture', 'en')");
+        await page.GotoAsync(host.Url + "components/breadcrumbs");
+
+        var demo = page.GetByTestId("breadcrumb-demo");
+        await demo.GetByRole(AriaRole.Combobox, new() { Name = "Size" }).SelectOptionAsync("s");
+        var nav = demo.GetByRole(AriaRole.Navigation, new() { Name = "Page path" });
+        await Assertions.Expect(nav.Locator("[aria-current=page]")).ToHaveCSSAsync("font-size", "12px");
+        await nav.GetByRole(AriaRole.Link, new() { Name = "Components" }).ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(host.Url + "components/link");
+    }
+
+    [Test]
+    public async Task FragmentLinkKeepsStaticProjectSubpathAndQueryAsync()
+    {
+        var host = Own(await AppHost.StartWasmAsync());
+        var (_, page) = await NewPageAsync(culture: "en", url: host.Url);
+        page.SetDefaultTimeout(20000);
+        var route = host.Url + "components/link?source=docs";
+        await page.GotoAsync(route);
+        var link = page.GetByRole(AriaRole.Link, new() { Name = "Details", Exact = true });
+        await link.WaitForAsync();
+        Assert.That(await link.GetAttributeAsync("href"), Is.EqualTo(route + "#link-demo-target"));
+        await link.PressAsync("Enter");
+        await Assertions.Expect(page).ToHaveURLAsync(route + "#link-demo-target");
+        await Assertions.Expect(page.Locator(".admiral-component-playground output")).ToHaveTextAsync(new Regex(@":\s*1$"));
+    }
+
     [TestCase(1280, 850)]
     [TestCase(390, 800)]
     public async Task ExamplesWorkUnderStaticProjectSubpathAsync(int width, int height)
@@ -22,6 +299,11 @@ public sealed class WasmTests : BrowserTest
             "/components/button",
             "/components/button-groups",
             "/components/icon-button-group",
+            "/components/menu-button",
+            "/components/overflow-menu",
+            "/components/action-bar",
+            "/components/segmented-control",
+            "/components/content-switcher",
             "/components/multi-button",
             "/components/text-button-menu",
             "/components/tag-menu",
@@ -36,7 +318,8 @@ public sealed class WasmTests : BrowserTest
             "/guide/getting-started",
             "/guide/integration",
             "/components/typography",
-            "/components/switch"
+            "/components/switch",
+            "/components/tabs"
         };
         var viewport = new
         {
@@ -177,6 +460,16 @@ public sealed class WasmTests : BrowserTest
                 Does.Match(new Regex("admiral-dark-base\\.css")));
         }
 
+        // Act & assert: switch the active panel in the shared Tabs example.
+        await page.GotoAsync(url + "components/tabs");
+        var tabsDemo = page.GetByTestId("tabs-admiral-demo");
+        var tabList = tabsDemo.GetByRole(AriaRole.Tablist, new() { Name = "Account sections" });
+        var settingsTab = tabList.GetByRole(AriaRole.Tab, new() { Name = "Account settings" });
+        await tabList.PressAsync("End");
+        await Assertions.Expect(tabList).ToHaveAttributeAsync("aria-activedescendant", (await settingsTab.GetAttributeAsync("id"))!);
+        await tabList.PressAsync("Enter");
+        await Assertions.Expect(tabsDemo.GetByRole(AriaRole.Tabpanel)).ToHaveTextAsync("Account preferences");
+
         // Act: exercise the shared switch example.
         await page.GotoAsync(url + "components/switch");
 
@@ -281,8 +574,8 @@ public sealed class WasmTests : BrowserTest
         await Assertions.Expect(floatingDirect).ToBeDisabledAsync();
         await Assertions.Expect(floatingDirect.Locator(".admiral-floating-button__content")).ToHaveCSSAsync("color", "rgb(81, 83, 87)");
 
-        // The three menu-action pages share working examples with the package consumer.
-        foreach (var route in new[] { "multi-button", "text-button-menu", "tag-menu" })
+        // Menu-action pages share working examples with the package consumer.
+        foreach (var route in new[] { "menu-button", "overflow-menu", "multi-button", "text-button-menu", "tag-menu" })
         {
             await page.GotoAsync(url + "components/" + route);
             var demo = page.GetByTestId("menu-action-playground");
@@ -302,6 +595,46 @@ public sealed class WasmTests : BrowserTest
             var related = page.Locator("#main-content a[href='components/menu']");
             Assert.That(new Uri(new Uri(url), await related.GetAttributeAsync("href")).AbsolutePath,
                 Is.EqualTo("/admiral-radzen/components/menu"));
+        }
+
+        // Both SelectBar mappings and the plain Radzen variant use the same static documentation pages.
+        foreach (var selectRoute in new[] { "segmented-control", "content-switcher" })
+        {
+            await page.GotoAsync(url + "components/" + selectRoute);
+            foreach (var nativeSelectBar in new[] { false, true })
+            {
+                await page.Locator(nativeSelectBar ? "[data-doc-tab=theme]" : "[data-doc-tab=admiral]").ClickAsync();
+                var selectDemo = page.GetByTestId("select-bar-playground");
+                var selectControl = selectDemo.Locator(nativeSelectBar
+                    ? ".rz-selectbar:not(.admiral-segmented-control):not(.admiral-content-switcher)"
+                    : ".rz-selectbar");
+                await selectControl.WaitForAsync();
+                var selectItems = selectControl.Locator(":scope > button");
+                await selectItems.Nth(1).ClickAsync();
+                await Assertions.Expect(selectDemo.Locator("output")).ToHaveTextAsync("Value: cards · Changes: 1");
+                await selectDemo.GetByLabel("Disabled", new() { Exact = true }).CheckAsync();
+                await Assertions.Expect(selectItems.Nth(1)).ToBeDisabledAsync();
+                await Assertions.Expect(selectControl).ToHaveAttributeAsync("tabindex", "-1");
+            }
+        }
+
+        // Column selection and tool disabling work without the server-side smoke host.
+        await page.GotoAsync(url + "components/action-bar");
+        foreach (var nativePane in new[] { false, true })
+        {
+            await page.Locator(nativePane ? "[data-doc-tab=theme]" : "[data-doc-tab=admiral]").ClickAsync();
+            var demo = page.GetByTestId(nativePane ? "group-actions-native-playground" : "group-actions-playground");
+            var columnsButton = demo.Locator("[aria-haspopup=dialog]");
+            await columnsButton.ClickAsync();
+            var columnsPopup = page.Locator(".admiral-group-actions-pane__popup:visible");
+            await Assertions.Expect(columnsPopup.GetByRole(AriaRole.Checkbox).First).ToBeFocusedAsync();
+            await page.Keyboard.PressAsync("Space");
+            await Assertions.Expect(demo.Locator("output")).ToContainTextAsync("Column changes: 1");
+            await page.Keyboard.PressAsync("Escape");
+            await Assertions.Expect(columnsPopup).ToHaveCountAsync(0);
+            await Assertions.Expect(columnsButton).ToBeFocusedAsync();
+            await demo.GetByLabel("SettingsButtonsDisabled", new() { Exact = true }).CheckAsync();
+            await Assertions.Expect(columnsButton).ToBeDisabledAsync();
         }
 
         // Optional layout sections must also compose without the smoke host's shell.

@@ -900,7 +900,7 @@ body {
     color: var(--rz-primary-light);
 }
 
-.rz-admiral-dark.admiral-consumer-shell .admiral-component-page__section a:not(.rz-button),
+.rz-admiral-dark.admiral-consumer-shell .admiral-component-page__section a:not(.rz-button, .rz-link, .rz-toc-link, .rz-navigation-item-link),
 .rz-admiral-dark.admiral-consumer-shell .docs-home__intro > a {
     color: var(--rz-primary-light);
 }

@@ -10,22 +10,82 @@
     @if (tab == ComponentDocTabs.Api)
     {
         <section class="admiral-component-page__section"><h2>@T("Использование и ограничения", "Usage and limitations")</h2>
-            <p>@T("OrderedList и UnorderedList сохраняют семантику HTML ol/ul; AdmiralListItem — li. StyleType выбирает маркер, Dimension задаёт M/S, Gap расстояние между пунктами. MarkerColor меняет цвет маркера. Для Icon style поместите AdmiralListIcon в пункт. У списка нет событий: ссылки и кнопки размещайте внутри пунктов.", "OrderedList and UnorderedList keep HTML ol/ul semantics; AdmiralListItem is li. StyleType selects the marker, Dimension selects M/S, and Gap spaces items. MarkerColor colors the marker. For Icon style place AdmiralListIcon inside an item. Lists emit no events; put links or buttons inside items.")</p>
+            <p>@T("StyleType выбирает маркер, Dimension задаёт размер M/S, Gap — расстояние между пунктами и перед вложенным списком. MarkerColor задаёт цвет маркеров. В режиме Icon поставьте AdmiralListIcon первым элементом пункта. Его Color может переопределить цвет списка.", "StyleType selects the marker, Dimension sets the M/S size, and Gap sets spacing between items and before a nested list. MarkerColor sets the marker color. In Icon mode, place AdmiralListIcon first in the item. Its Color can override the list color.")</p>
             <CopyableRazorExample Code="@AdmiralCode" Title="Razor · Admiral API" /><ApiReference Title="AdmiralOrderedList / AdmiralUnorderedList" Rows="@ApiRows" />
         </section>
     }
     else if (tab == ComponentDocTabs.Theme)
     {
         <section class="admiral-component-page__section"><h2>HTML lists + Admiral theme</h2>
-            <p>@T("Для прямого использования достаточно семантических ol/ul/li и классов admiral-text для шрифта. Тема не преобразует нативный список в Admiral StyleType, Gap, Dimension или иконные маркеры; задайте CSS приложения, если они нужны.", "For direct use, semantic ol/ul/li and the admiral-text class provide typography. The theme does not turn a native list into Admiral StyleType, Gap, Dimension or icon markers; add application CSS if needed.")</p>
-            <div class="admiral-component-playground"><div class="admiral-component-playground__preview"><ol class="admiral-text admiral-text--body1long"><li>@T("Первый пункт", "First item")</li><li>@T("Второй пункт", "Second item")</li></ol><ul class="admiral-text admiral-text--body1long"><li>@T("Другой пункт", "Another item")</li></ul></div></div>
-            <CopyableRazorExample Code="@DirectCode" Title="HTML · direct theme" />
+            <p>@T("Нативный список использует HTML-нумерацию, включая start. Для маркера с иконкой примените классы Admiral к ul и li и добавьте RadzenIcon.", "A native list uses HTML numbering, including start. For an icon marker, apply the Admiral classes to ul and li and add a RadzenIcon.")</p>
+            <div class="admiral-component-playground" data-testid="lists-theme-demo">
+                <div class="admiral-component-playground__preview">
+                    <ol class="admiral-text admiral-text--body1long" start="3">
+                        <li>@T("Пункт с вложенным списком", "Item with a nested list")
+                            <ul><li>@T("Вложенный пункт", "Nested item")</li></ul>
+                        </li>
+                        <li><a href="#lists-theme-icon">@T("Пример с иконкой", "Icon example")</a></li>
+                    </ol>
+                    <ul id="lists-theme-icon" class="admiral-list admiral-list--unordered" role="list" data-dimension="s" data-style="icon">
+                        <li class="admiral-list-item" role="listitem">
+                            <div class="admiral-list-item__content">
+                                <RadzenIcon Icon="admiral:service/check-outline" class="admiral-list-icon" aria-hidden="true" />
+                                <span>@T("В готовой версии этот пункт можно отметить иконкой.", "The icon marks an item that is ready to use.")</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <CopyableRazorExample Code="@DirectCode" Title="Razor · HTML + RadzenIcon" />
         </section>
     }
     else
     {
     <section class="admiral-component-page__section"><h2>@T("Интерактивный пример", "Interactive playground")</h2>
-        <div class="admiral-component-playground"><div class="admiral-component-playground__preview"><AdmiralOrderedList StyleType="@style" Dimension="@dimension"><AdmiralListItem>@text</AdmiralListItem><AdmiralListItem>@T("Второй пункт", "Second item")</AdmiralListItem></AdmiralOrderedList></div><div class="admiral-component-controls"><label><span>@SmokeL["Text"]</span><input @bind="text" /></label><label><span>@SmokeL["Marker"]</span><select @bind="style">@foreach (var value in Enum.GetValues<AdmiralOrderedListStyle>()) { <option value="@value">@value</option> }</select></label><label><span>@SmokeL["Dimension"]</span><select @bind="dimension">@foreach (var value in Enum.GetValues<AdmiralListDimension>()) { <option value="@value">@value</option> }</select></label></div></div>
+        <div class="admiral-component-playground" data-testid="lists-admiral-demo">
+            <div class="admiral-component-playground__preview">
+                @if (ordered)
+                {
+                    <AdmiralOrderedList StyleType="@orderedStyle" Dimension="@dimension" Gap="@gap" MarkerColor="@MarkerColor">@ListItems</AdmiralOrderedList>
+                }
+                else
+                {
+                    <AdmiralUnorderedList StyleType="@unorderedStyle" Dimension="@dimension" Gap="@gap" MarkerColor="@MarkerColor">@ListItems</AdmiralUnorderedList>
+                }
+            </div>
+            <div class="admiral-component-controls">
+                <label><span>@SmokeL["Text"]</span><input @bind="text" /></label>
+                <label class="admiral-component-controls__check"><input type="checkbox" @bind="ordered" /> @T("Нумерованный", "Ordered")</label>
+                @if (ordered)
+                {
+                    <label><span>@SmokeL["Marker"]</span><select @bind="orderedStyle">
+                        @foreach (var value in Enum.GetValues<AdmiralOrderedListStyle>())
+                        {
+                            <option value="@value">@value</option>
+                        }
+                    </select></label>
+                }
+                else
+                {
+                    <label><span>@SmokeL["Marker"]</span><select @bind="unorderedStyle">
+                        @foreach (var value in Enum.GetValues<AdmiralUnorderedListStyle>())
+                        {
+                            <option value="@value">@value</option>
+                        }
+                    </select></label>
+                }
+                <label><span>@SmokeL["Dimension"]</span><select @bind="dimension">
+                    <option value="M">M</option>
+                    <option value="S">S</option>
+                </select></label>
+                <label><span>Gap</span><select @bind="gap">
+                    <option value="4px">4 px</option>
+                    <option value="8px">8 px</option>
+                    <option value="16px">16 px</option>
+                </select></label>
+                <label class="admiral-component-controls__check"><input type="checkbox" @bind="customColor" /> @T("Цветной маркер", "Custom marker color")</label>
+            </div>
+        </div>
         <CopyableRazorExample Code="@AdmiralCode" Title="Razor · Admiral API" />
     </section>
 
@@ -63,15 +123,21 @@
 
     <section class="admiral-component-page__section">
         <AdmiralText Typography="AdmiralTypography.HeaderH4" Tag="AdmiralTextTag.H2">@SmokeL["Nested list"]</AdmiralText>
-        <AdmiralOrderedList>
+        <AdmiralOrderedList Gap="16px" data-testid="lists-nested-demo">
             <AdmiralListItem>
                 @SmokeL["Parent item"]
-                <AdmiralUnorderedList Dimension="AdmiralListDimension.S" StyleType="AdmiralUnorderedListStyle.Virgule">
+                <AdmiralUnorderedList Dimension="AdmiralListDimension.S" StyleType="AdmiralUnorderedListStyle.Virgule" Gap="4px">
                     <AdmiralListItem>@SmokeL["Nested item"]</AdmiralListItem>
                     <AdmiralListItem>@SmokeL["Nested item"]</AdmiralListItem>
                 </AdmiralUnorderedList>
             </AdmiralListItem>
-            <AdmiralListItem>@SmokeL["Second parent item"]</AdmiralListItem>
+            <AdmiralListItem>
+                @SmokeL["Second parent item"]
+                <AdmiralOrderedList>
+                    <AdmiralListItem>@SmokeL["Nested item"]</AdmiralListItem>
+                    <AdmiralListItem>@SmokeL["Nested item"]</AdmiralListItem>
+                </AdmiralOrderedList>
+            </AdmiralListItem>
         </AdmiralOrderedList>
     </section>
     }
@@ -80,8 +146,30 @@
     private string tab = ComponentDocTabs.Admiral;
     private static string T(string ru, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? ru : en;
     private string text = T("Первый пункт", "First item");
-    private AdmiralOrderedListStyle style;
+    private AdmiralOrderedListStyle orderedStyle;
+    private AdmiralUnorderedListStyle unorderedStyle;
     private AdmiralListDimension dimension;
+    private string gap = "8px";
+    private bool ordered = true;
+    private bool customColor;
+    private string? MarkerColor => customColor ? "var(--rz-primary)" : null;
+    private bool ShowIcons => !ordered && unorderedStyle == AdmiralUnorderedListStyle.Icon;
+    private RenderFragment ListItems => @<text>
+        <AdmiralListItem>
+            @if (ShowIcons)
+            {
+                <AdmiralListIcon Icon="admiral:system/star-outline" />
+            }
+            <span>@text</span>
+        </AdmiralListItem>
+        <AdmiralListItem>
+            @if (ShowIcons)
+            {
+                <AdmiralListIcon Icon="admiral:service/check-outline" Color="var(--rz-success)" />
+            }
+            @T("Второй пункт", "Second item")
+        </AdmiralListItem>
+    </text>;
     private static readonly IReadOnlyList<ApiReference.Entry> ApiRows = [
         new("ChildContent", "RenderFragment? / null", "AdmiralListItem children; nested lists are allowed."),
         new("Dimension / StyleType", "AdmiralListDimension / M; ordered/unordered style / default", "Typography size and marker kind."),
@@ -98,5 +186,13 @@
             <li>First item</li>
             <li>Second item</li>
         </ol>
+        <ul class="admiral-list admiral-list--unordered" role="list" data-dimension="s" data-style="icon">
+            <li class="admiral-list-item" role="listitem">
+                <div class="admiral-list-item__content">
+                    <RadzenIcon Icon="admiral:service/check-outline" class="admiral-list-icon" aria-hidden="true" />
+                    Ready
+                </div>
+            </li>
+        </ul>
         """;
 }

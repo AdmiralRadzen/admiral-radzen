@@ -1,5 +1,5 @@
 <div class="@CssClass" data-status="@StatusName" aria-busy="@(Loading ? "true" : null)">
-    <RadzenTextBox Value="@Value"
+    <RadzenTextBox @ref="input" Value="@Value"
                    ValueChanged="@HandleValueChanged"
                    ValueExpression="@ValueExpression"
                    Name="@Name"
@@ -113,7 +113,13 @@
     }
 
     private Task HandleValueChanged(string value) => ValueChanged.InvokeAsync(value);
-    private Task ClearAsync() => ValueChanged.InvokeAsync(string.Empty);
+    private RadzenTextBox input = default!;
+
+    private async Task ClearAsync()
+    {
+        await input.FocusAsync();
+        await ValueChanged.InvokeAsync(string.Empty);
+    }
     private void TogglePassword() => passwordVisible = !passwordVisible;
 
     private string CssClass => string.Join(' ', new[]
@@ -123,7 +129,7 @@
         Status == AdmiralInputStatus.Default ? null : $"admiral-text-input--{StatusName}",
         !string.IsNullOrWhiteSpace(IconStart) ? "admiral-text-input--with-leading" : null,
         HasTrailingContent ? $"admiral-text-input--trailing-{TrailingCount}" : null,
-        Skeleton ? "rz-skeleton admiral-text-input--skeleton" : null,
+        Skeleton ? "rz-skeleton rz-skeleton-pulse admiral-text-input--skeleton" : null,
         Class
     }.Where(value => !string.IsNullOrWhiteSpace(value)));
 

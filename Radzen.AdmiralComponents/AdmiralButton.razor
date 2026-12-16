@@ -158,7 +158,7 @@
         DisplayAsSquare ? "rz-button-icon-only admiral-button--square" : null,
         DisplayAsDisabled ? "rz-state-disabled admiral-button--display-disabled" : null,
         Loading ? "admiral-button--loading" : null,
-        Skeleton ? "rz-skeleton admiral-button--skeleton" : null,
+        Skeleton ? "rz-skeleton rz-skeleton-pulse admiral-button--skeleton" : null,
         Class
     }.Where(value => !string.IsNullOrWhiteSpace(value)));
 }

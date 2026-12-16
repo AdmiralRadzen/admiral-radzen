@@ -6,6 +6,67 @@ namespace Admiral.Playwright.Components.Selection;
 [Category("TreeSelect")]
 public sealed class TreeSelectTests : GalleryTest
 {
+    [TestCase("admiral")]
+    [TestCase("admiral-dark")]
+    public async Task PlainRadzenTreeRendersSelectedAndMixedStatesAndCascadesChecksAsync(string theme)
+    {
+        await StartPageAsync(theme, "en", 600, 900);
+        var tree = new TreeSelectPage(Page);
+        await tree.NavigateAsync("/components/tree-select");
+        await Page.Locator("[data-doc-tab=theme]").ClickAsync();
+        var native = Page.Locator(".rz-tree.admiral-tree");
+        var finance = native.GetByRole(AriaRole.Treeitem).Filter(new() { HasTextString = "Finance" });
+        var payments = native.GetByRole(AriaRole.Treeitem).Filter(new() { HasTextString = "Payments" });
+        var reports = native.GetByRole(AriaRole.Treeitem).Filter(new() { HasTextString = "Reports" });
+        var initialBackground = await payments.GetCssAsync("background-color");
+        await payments.ClickAsync();
+        await Assertions.Expect(payments).ToHaveAttributeAsync("aria-selected", "true");
+        await Page.Mouse.MoveAsync(0, 0);
+        await Assertions.Expect(payments).Not.ToHaveCSSAsync("background-color", initialBackground);
+        await tree.SetToggleAsync("Checkboxes");
+        await payments.GetByRole(AriaRole.Checkbox).ClickAsync();
+        await Assertions.Expect(finance).ToHaveAttributeAsync("aria-checked", "mixed");
+        await Assertions.Expect(payments).ToHaveAttributeAsync("aria-checked", "true");
+        await Assertions.Expect(reports).ToHaveAttributeAsync("aria-checked", "false");
+        await Page.ScreenshotAsync(new() { Path = $"{Output}/radzen-tree-mixed-{theme}.png", Animations = ScreenshotAnimations.Disabled });
+        var parentCheckbox = finance.GetByRole(AriaRole.Checkbox);
+        await Assertions.Expect(parentCheckbox).ToHaveAttributeAsync("aria-checked", "mixed");
+        await parentCheckbox.ClickAsync();
+        await Assertions.Expect(payments).ToHaveAttributeAsync("aria-checked", "false");
+        await Assertions.Expect(finance).ToHaveAttributeAsync("aria-checked", "false");
+        await parentCheckbox.ClickAsync();
+        await Assertions.Expect(finance).ToHaveAttributeAsync("aria-checked", "true");
+        await Assertions.Expect(payments).ToHaveAttributeAsync("aria-checked", "true");
+        await Assertions.Expect(reports).ToHaveAttributeAsync("aria-checked", "true");
+    }
+
+    [TestCase("admiral")]
+    [TestCase("admiral-dark")]
+    public async Task CollapsingBranchWithMouseKeepsKeyboardCursorAtVisibleAncestorAsync(string theme)
+    {
+        await StartPageAsync(theme, "en");
+        var tree = new TreeSelectPage(Page);
+        await tree.NavigateAsync("/components/tree-select");
+        await tree.Trigger.FocusAsync();
+        await tree.PressKeyAsync("ArrowDown");
+        await tree.WaitForActiveNodeAsync("Finance");
+        await tree.PressKeyAsync("ArrowRight");
+        await tree.PressKeyAsync("ArrowDown");
+        await tree.WaitForActiveNodeAsync("Payments");
+        await tree.PressKeyAsync("ArrowRight");
+        await tree.PressKeyAsync("ArrowDown");
+        await tree.WaitForActiveNodeAsync("Incoming");
+
+        var finance = tree.GetNode("Finance");
+        await finance.Locator(":scope > .admiral-tree-select__row .admiral-tree-select__expand").ClickAsync();
+        await Assertions.Expect(tree.GetNode("Incoming")).ToHaveCountAsync(0);
+        await Assertions.Expect(tree.Trigger).ToHaveAttributeAsync("aria-activedescendant", (await finance.GetAttributeAsync("id"))!);
+        await Assertions.Expect(tree.Trigger).ToBeFocusedAsync();
+
+        await tree.PressKeyAsync("ArrowDown");
+        await tree.WaitForActiveNodeAsync("Documents");
+    }
+
     [TestCase("admiral", TestName = "Combo: TreeSelect: keyboard opening, cascade normalization and mixed ARIA / admiral")]
     [TestCase("admiral-dark", TestName = "Combo: TreeSelect: keyboard opening, cascade normalization and mixed ARIA / admiral-dark")]
     public async Task TreeSelectKeyboardOpeningCascadeNormalizationAndMixedARIAAsync(string theme)

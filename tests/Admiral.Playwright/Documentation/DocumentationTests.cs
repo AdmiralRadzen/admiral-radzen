@@ -44,6 +44,7 @@ public sealed class DocumentationTests : BrowserTest
             "/components/stepper",
             "/components/tree",
             "/components/pagination",
+            "/components/tabs",
             "/components/typography",
             "/components/divider",
             "/components/badge",
@@ -62,6 +63,7 @@ public sealed class DocumentationTests : BrowserTest
             "/components/skeleton",
             "/components/tooltip",
             "/components/hint",
+            "/components/notification-item",
             "/components/toast",
             "/components/progress",
             "/components/spinner"
@@ -280,7 +282,7 @@ public sealed class DocumentationTests : BrowserTest
                 await page.GotoAsync(
                     BaseUrl + route,
                     new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded });
-                await page.WaitForTimeoutAsync(600);
+                await page.Locator(".admiral-consumer-shell[data-interactive=true]").WaitForAsync();
 
                 var preview = page.Locator(".admiral-component-playground__preview").First;
                 var result = preview.Locator("output");
@@ -360,7 +362,7 @@ public sealed class DocumentationTests : BrowserTest
         // Act & assert: inspect controls whose size changes geometry.
         foreach (var (route, control) in new[]
         {
-            ("/components/chips", ".admiral-chip"),
+            ("/components/chips", ".admiral-chip__action"),
             ("/components/action-bar", ".admiral-action-bar button")
         })
         {
@@ -369,7 +371,7 @@ public sealed class DocumentationTests : BrowserTest
                 await page.GotoAsync(
                     BaseUrl + route,
                     new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded });
-                await page.WaitForTimeoutAsync(600);
+                await page.Locator(".admiral-consumer-shell[data-interactive=true]").WaitForAsync();
 
                 var preview = page.Locator(".admiral-component-playground__preview").First;
                 var result = preview.Locator("output").First;

@@ -6,6 +6,53 @@
 
 .admiral-menu__trigger { display: inline-flex; max-width: 100%; }
 
+.admiral-overflow-menu__button {
+  --admiral-overflow-icon-size: 24px;
+  --admiral-overflow-offset: 6px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: var(--admiral-overflow-icon-size);
+  height: var(--admiral-overflow-icon-size);
+  margin: var(--admiral-overflow-offset);
+  padding: 0;
+  border: 0;
+  border-radius: var(--admiral-radius-small, 4px);
+  background: transparent;
+  color: $admiral-button-neutral-50;
+  appearance: none;
+  cursor: pointer;
+
+  &--s { --admiral-overflow-icon-size: 16px; --admiral-overflow-offset: 4px; }
+  &--m { --admiral-overflow-icon-size: 20px; }
+  &--primary { color: $admiral-button-primary-60; }
+  &--danger { color: $admiral-button-danger-60; }
+
+  > * { pointer-events: none; }
+  > .admiral-icon { position: relative; }
+  &:disabled { color: $admiral-button-neutral-30; cursor: not-allowed; }
+  &:not(:disabled) {
+    &[aria-expanded='true'] > .admiral-overflow-menu__highlight { background: #{if($theme-dark, rgba(#FFFFFF, 0.09), rgba(#000000, 0.09))}; }
+    &:hover > .admiral-overflow-menu__highlight { background: $admiral-button-hover; }
+    &:active > .admiral-overflow-menu__highlight { background: $admiral-button-press; }
+    &:focus-visible {
+      outline: 2px solid $admiral-button-primary-60;
+      outline-offset: 2px;
+      > .admiral-overflow-menu__highlight { background: transparent; }
+    }
+  }
+}
+
+.admiral-overflow-menu__highlight {
+  position: absolute;
+  inset: calc(-1 * var(--admiral-overflow-offset));
+  border-radius: 50%;
+  background: transparent;
+}
+
 .admiral-menu__popup {
   position: absolute;
   z-index: 1100;
@@ -89,6 +136,7 @@
   &.admiral-multi-button--disabled > .admiral-menu-root::before { background: $admiral-button-neutral-30; }
 }
 .admiral-multi-button__toggle[aria-expanded='true'] .admiral-icon,
+.admiral-menu-button__trigger [aria-expanded='true'] .admiral-button__content > .admiral-icon:last-child,
 .admiral-text-button-menu__trigger [aria-expanded='true'] .admiral-text-button__content > .admiral-icon:last-child {
   transform: rotate(180deg);
 }
@@ -102,14 +150,3 @@
 .admiral-tag-menu__chevron { flex: 0 0 auto; color: $admiral-button-neutral-50; }
 .admiral-tag-menu:disabled .admiral-tag-menu__chevron { color: $admiral-button-neutral-30; }
 .admiral-tag-menu[aria-expanded='true'] .admiral-tag-menu__chevron { transform: rotate(180deg); }
-// Preserve the status hue instead of replacing every background with neutral hover.
-.admiral-tag-menu { --admiral-tag-hover-background: #{$admiral-button-neutral-12}; }
-button.admiral-tag-menu:hover:not(:disabled) {
-  background: var(--admiral-tag-hover-background);
-}
-.admiral-tag-menu.admiral-tag--background {
-  &.admiral-tag--primary { --admiral-tag-hover-background: #{if($theme-dark, #162B67, #DDE9FF)}; }
-  &.admiral-tag--success { --admiral-tag-hover-background: #{if($theme-dark, #0E3B1E, #C3F4D3)}; }
-  &.admiral-tag--danger { --admiral-tag-hover-background: #{if($theme-dark, #571B1B, #FFDDDD)}; }
-  &.admiral-tag--warning { --admiral-tag-hover-background: #{if($theme-dark, #591C04, #FFDECE)}; }
-}

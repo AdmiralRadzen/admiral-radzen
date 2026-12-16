@@ -3,7 +3,7 @@
         @if (ThemeOnly)
         {
             <RadzenSplitButton Text="@Label" ButtonAriaLabel="@Label" OpenAriaLabel="More actions"
-                Icon="@(Kind == "Tag" ? null : "admiral:documents/copy-outline")" DropDownIcon="admiral:system/chevron-down-outline"
+                Icon="@(Kind == "Tag" ? null : Kind == "Overflow" ? OverflowIcon : "admiral:documents/copy-outline")" DropDownIcon="admiral:system/chevron-down-outline"
                 AlwaysOpenPopup="@(Kind != "Multi")" Size="@NativeSize" Variant="@NativeVariant" ButtonStyle="@NativeStyle"
                 Disabled="@disabled" IsBusy="@loading" Click="DirectAction" ButtonContent="@(Kind == "Tag" ? BadgeContent : null)">
                 <ChildContent>
@@ -11,6 +11,16 @@
                     <RadzenSplitButtonItem Text="Print" Value="print" />
                 </ChildContent>
             </RadzenSplitButton>
+        }
+        else if (Kind == "Overflow")
+        {
+            <AdmiralOverflowMenu AriaLabel="More actions" Icon="@OverflowIcon" Dimension="@ButtonDimension"
+                Appearance="@IconAppearance" Disabled="@disabled">@Items</AdmiralOverflowMenu>
+        }
+        else if (Kind == "Button")
+        {
+            <AdmiralMenuButton Text="@Label" IconStart="admiral:documents/copy-outline" Dimension="@ButtonDimension"
+                Appearance="@ButtonAppearance" Disabled="@disabled" Loading="@loading" Skeleton="@skeleton">@Items</AdmiralMenuButton>
         }
         else if (Kind == "Multi")
         {
@@ -29,10 +39,10 @@
         <output aria-live="polite">Main: @mainCount · Actions: @actions · Last: @lastAction · Checked: @pinned</output>
     </div>
     <div class="admiral-component-controls">
-        <label><span>Dimension</span><select @bind="dimension"><option>S</option><option>M</option>@if (Kind == "Multi" || ThemeOnly) { <option>L</option><option>Xl</option> }</select></label>
+        <label><span>Dimension</span><select @bind="dimension"><option>S</option><option>M</option>@if (Kind is "Multi" or "Button" or "Overflow" || ThemeOnly) { <option>L</option><option>Xl</option> }</select></label>
         @if (Kind != "Tag")
         {
-            <label><span>Appearance</span><select @bind="appearance"><option>Primary</option><option>Secondary</option>@if (Kind == "Multi") { @foreach (var value in Enum.GetValues<AdmiralButtonAppearance>().Where(x => x is not (AdmiralButtonAppearance.Primary or AdmiralButtonAppearance.Secondary))) { <option>@value</option> } }</select></label>
+            <label><span>Appearance</span><select @bind="appearance"><option>Primary</option><option>Secondary</option>@if (Kind is "Multi" or "Button") { @foreach (var value in Enum.GetValues<AdmiralButtonAppearance>().Where(x => x is not (AdmiralButtonAppearance.Primary or AdmiralButtonAppearance.Secondary))) { <option>@value</option> } }@if (Kind == "Overflow") { <option>Danger</option> }</select></label>
         }
         else
         {
@@ -40,13 +50,17 @@
             <label class="admiral-component-controls__check"><input type="checkbox" @bind="statusBackground" /> StatusViaBackground</label>
         }
         <label class="admiral-component-controls__check"><input type="checkbox" @bind="disabled" /> Disabled</label>
-        @if (!ThemeOnly && Kind != "Tag")
+        @if (Kind == "Overflow")
+        {
+            <label class="admiral-component-controls__check"><input type="checkbox" @bind="vertical" /> Vertical icon</label>
+        }
+        @if (!ThemeOnly && Kind is not ("Tag" or "Overflow"))
         {
             <label class="admiral-component-controls__check"><input type="checkbox" @bind="skeleton" /> Skeleton</label>
             @if (Kind == "Multi") { <label class="admiral-component-controls__check"><input type="checkbox" @bind="disabledMain" /> DisabledMainButton</label> }
         }
         <label class="admiral-component-controls__check"><input type="checkbox" @bind="itemDisabled" /> Item Disabled</label>
-        @if (Kind != "Tag")
+        @if (Kind != "Tag" && (Kind != "Overflow" || ThemeOnly))
         {
             <label class="admiral-component-controls__check"><input type="checkbox" @bind="loading" /> @(ThemeOnly ? "IsBusy" : "Loading")</label>
         }
@@ -61,17 +75,23 @@
     [Parameter] public string Kind { get; set; } = "Multi";
     [Parameter] public bool ThemeOnly { get; set; }
     private string dimension = "M", appearance = "Primary", lastAction = "—";
-    private bool disabled, disabledMain, skeleton, loading, itemDisabled = true, statusBackground, pinned;
+    private bool disabled, disabledMain, skeleton, loading, itemDisabled = true, statusBackground, pinned, vertical;
     private int mainCount, actions;
     private AdmiralTagKind tagKind = AdmiralTagKind.Primary;
-    private string Label => Kind == "Tag" ? "Status" : "Actions";
+    protected override void OnInitialized()
+    {
+        if (Kind == "Overflow") appearance = "Secondary";
+    }
+    private string Label => Kind == "Tag" ? "Status" : Kind == "Overflow" ? "More actions" : "Actions";
+    private string OverflowIcon => vertical ? "admiral:system/more-vertical-outline" : "admiral:system/more-horizontal-outline";
+    private AdmiralIconButtonAppearance IconAppearance => Enum.Parse<AdmiralIconButtonAppearance>(appearance);
     private AdmiralButtonDimension ButtonDimension => Enum.Parse<AdmiralButtonDimension>(dimension);
     private AdmiralTextButtonDimension TextDimension => dimension == "S" ? AdmiralTextButtonDimension.S : AdmiralTextButtonDimension.M;
     private AdmiralTagSize TagSize => dimension == "S" ? AdmiralTagSize.Small : AdmiralTagSize.Medium;
     private AdmiralButtonAppearance ButtonAppearance => Enum.Parse<AdmiralButtonAppearance>(appearance);
     private AdmiralTextButtonAppearance TextAppearance => appearance == "Secondary" ? AdmiralTextButtonAppearance.Secondary : AdmiralTextButtonAppearance.Primary;
     private ButtonSize NativeSize => dimension switch { "S" => ButtonSize.ExtraSmall, "L" => ButtonSize.Medium, "Xl" => ButtonSize.Large, _ => ButtonSize.Small };
-    private Variant NativeVariant => Kind != "Multi" || appearance == "Ghost" ? Variant.Text : appearance is "Secondary" or "White" ? Variant.Outlined : Variant.Filled;
+    private Variant NativeVariant => Kind is not ("Multi" or "Button") || appearance == "Ghost" ? Variant.Text : appearance is "Secondary" or "White" ? Variant.Outlined : Variant.Filled;
     private ButtonStyle NativeStyle => appearance switch { "Danger" => ButtonStyle.Danger, "Success" => ButtonStyle.Success, "Tertiary" => ButtonStyle.Base, "White" => ButtonStyle.Light, _ => ButtonStyle.Primary };
     private BadgeStyle NativeBadge => tagKind switch { AdmiralTagKind.Success => BadgeStyle.Success, AdmiralTagKind.Danger => BadgeStyle.Danger, AdmiralTagKind.Warning => BadgeStyle.Warning, AdmiralTagKind.Neutral => BadgeStyle.Secondary, _ => BadgeStyle.Primary };
     private void MainAction(MouseEventArgs _) => mainCount++;
@@ -83,13 +103,18 @@
         <AdmiralMenuItem Text="Print" Click="@(() => SelectAction("print"))" />
         <AdmiralMenuItem Text="Pin" Checkable="true" @bind-Checked="pinned" KeepOpen="true" />
         <AdmiralMenuItem Text="Disable trigger" KeepOpen="true" Click="@(() => disabled = true)" />
+        @if (Kind == "Button")
+        {
+            <AdmiralMenuItem Text="Load trigger" KeepOpen="true" Click="@(() => loading = true)" />
+            <AdmiralMenuItem Text="Skeleton trigger" KeepOpen="true" Click="@(() => skeleton = true)" />
+        }
     </text>;
     private static string T(string ru, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? ru : en;
-    private string AdmiralCode => $$"""
-        <Admiral{{(Kind == "Multi" ? "MultiButton" : Kind == "Text" ? "TextButtonMenu" : "TagMenu")}} Text="{{Label}}" Disabled="@disabled"{{(Kind == "Multi" ? " Click=\"MainAction\"" : "")}}>
+    private string AdmiralCode => Kind == "Overflow" ? OverflowCode : $$"""
+        <Admiral{{ComponentName}} Text="{{Label}}" Disabled="@disabled"{{(Kind == "Multi" ? " Click=\"MainAction\"" : "")}}>
             <AdmiralMenuItem Text="Print" Click="@(() => result = "print")" />
             <AdmiralMenuItem Text="Unavailable" Disabled="true" />
-        </Admiral{{(Kind == "Multi" ? "MultiButton" : Kind == "Text" ? "TextButtonMenu" : "TagMenu")}}>
+        </Admiral{{ComponentName}}>
         <output aria-live="polite">@result</output>
         @code {
             private bool disabled;
@@ -98,8 +123,8 @@
         }
         """;
     private string DirectCode => $$"""
-        <RadzenSplitButton Text="{{Label}}" OpenAriaLabel="More actions" AlwaysOpenPopup="{{(Kind != "Multi").ToString().ToLowerInvariant()}}"
-            Variant="Variant.{{(Kind == "Multi" ? "Filled" : "Text")}}" Size="ButtonSize.Small" Click="OnAction" Disabled="@disabled">
+        <RadzenSplitButton Text="{{Label}}" OpenAriaLabel="More actions" AlwaysOpenPopup="{{(Kind != "Multi").ToString().ToLowerInvariant()}}" {{(Kind == "Overflow" ? $"Icon=\"{OverflowIcon}\"" : "")}}
+            Variant="Variant.{{(Kind is "Multi" or "Button" ? "Filled" : "Text")}}" Size="ButtonSize.Small" Click="OnAction" Disabled="@disabled">
             {{(Kind == "Tag" ? "<ButtonContent><RadzenBadge Text=\"Status\" BadgeStyle=\"BadgeStyle.Primary\" /></ButtonContent>" : "")}}
             <ChildContent>
                 <RadzenSplitButtonItem Text="Print" Value="print" />
@@ -111,6 +136,19 @@
             private bool disabled;
             private string result = "—";
             private void OnAction(RadzenSplitButtonItem? item) => result = item?.Value?.ToString() ?? "main";
+        }
+        """;
+    private string ComponentName => Kind switch { "Button" => "MenuButton", "Multi" => "MultiButton", "Text" => "TextButtonMenu", _ => "TagMenu" };
+    private const string OverflowCode = """
+        <AdmiralOverflowMenu AriaLabel="More actions" Dimension="AdmiralButtonDimension.M"
+            Icon="admiral:system/more-horizontal-outline" Disabled="@disabled">
+            <AdmiralMenuItem Text="Print" Click="@(() => result = "print")" />
+            <AdmiralMenuItem Text="Unavailable" Disabled="true" />
+        </AdmiralOverflowMenu>
+        <output aria-live="polite">@result</output>
+        @code {
+            private bool disabled;
+            private string result = "—";
         }
         """;
 }

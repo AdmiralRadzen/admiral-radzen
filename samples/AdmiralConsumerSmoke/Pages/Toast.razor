@@ -25,11 +25,17 @@
     {
         <section class="admiral-component-page__section">
             <h2>RadzenNotification + Admiral theme</h2>
-            <p>@SmokeL["Прямой Radzen API остаётся доступным через"] <code>NotificationService</code> @SmokeL["и уже подключённый"] <code>RadzenComponents</code>@SmokeL[". У него собственные настройки размещения и длительности; прогресс-индикатор Admiral здесь не появляется."]</p>
+            <p>@T("Этот пример использует NotificationService и RadzenComponents. Полосой прогресса управляет NotificationMessage.ShowProgress.", "This example uses NotificationService and RadzenComponents. NotificationMessage.ShowProgress controls the progress bar.")</p>
             <div class="admiral-component-playground">
                 <div class="admiral-component-playground__preview">
                     <RadzenButton Text="Radzen Info" Icon="admiral:service/info-outline" Click="@(() => ShowRadzen(NotificationSeverity.Info))" />
                     <RadzenButton Text="Radzen Warning" Icon="admiral:service/error-outline" ButtonStyle="ButtonStyle.Warning" Click="@(() => ShowRadzen(NotificationSeverity.Warning))" />
+                    <RadzenButton Text="Radzen Success" Click="@(() => ShowRadzen(NotificationSeverity.Success))" />
+                    <RadzenButton Text="Radzen Error" Click="@(() => ShowRadzen(NotificationSeverity.Error))" />
+                </div>
+                <div class="admiral-component-controls">
+                    <label class="admiral-component-controls__check"><input type="checkbox" @bind="longReference" /> @T("Длинный идентификатор", "Long reference")</label>
+                    <label class="admiral-component-controls__check"><input type="checkbox" @bind="radzenProgress" /> @T("Прогресс Radzen", "Radzen progress")</label>
                 </div>
             </div>
             <CopyableRazorExample Code="@ThemeCode" Title="@SmokeL["Razor · прямой Radzen API"]" />
@@ -53,7 +59,7 @@
                     <label><span>@SmokeL["Position"]</span><select @bind="position"><option value="TopRight">@SmokeL["Top right"]</option><option value="BottomRight">@SmokeL["Bottom right"]</option><option value="BottomLeft">@SmokeL["Bottom left"]</option></select></label>
                     <label><span>@SmokeL["Width"]</span><select @bind="width"><option value="384px">384 px</option><option value="320px">320 px</option><option value="480px">480 px</option></select></label>
                     <label class="admiral-component-controls__check"><input type="checkbox" @bind="autoDelete" /> AutoDeleteTime: 5 s</label>
-                    <label class="admiral-component-controls__check"><input type="checkbox" @bind="showProgress" /> Progress</label>
+                    <label class="admiral-component-controls__check"><input type="checkbox" @bind="showProgress" /> @T("Прогресс", "Progress")</label>
                     <label class="admiral-component-controls__check"><input type="checkbox" @bind="displayIcon" /> @SmokeL["Status icon"]</label>
                 </div>
             </div>
@@ -67,6 +73,7 @@
     private AdmiralToastPosition position { get => Toasts.Position; set => Toasts.Position = value; }
     private string width { get => Toasts.Width; set => Toasts.Width = value; }
     private bool autoDelete = true, showProgress = true, displayIcon = true;
+    private bool longReference, radzenProgress;
     private int sequence;
 
     protected override void OnInitialized() => Toasts.Changed += Refresh;
@@ -78,8 +85,8 @@
         sequence++;
         Toasts.Show(new AdmiralToastOptions
         {
-            Title = $"{status} · сообщение {sequence}",
-            Message = "Это пример уведомления с оформлением Admiral.",
+            Title = $"{status} · {T("сообщение", "message")} {sequence}",
+            Message = T("Это пример уведомления с оформлением Admiral.", "This is an example notification styled by Admiral."),
             Status = status,
             DisplayStatusIcon = displayIcon,
             ShowProgress = showProgress,
@@ -91,9 +98,15 @@
     {
         Severity = severity,
         Summary = severity.ToString(),
-        Detail = "Пример прямого Radzen API с темой Admiral.",
-        Duration = 5000
+        Detail = longReference
+            ? "PAYMENT20261120T1234567890ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789"
+            : T("Пример прямого Radzen API с темой Admiral.", "Direct Radzen API styled by Admiral."),
+        Duration = 5000,
+        ShowProgress = radzenProgress,
+        CloseAriaLabel = T("Закрыть уведомление Radzen", "Close Radzen notification")
     });
+
+    private static string T(string ru, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? ru : en;
 
     private const string AdmiralCode = """
         @inject AdmiralToastService Toasts
@@ -153,10 +166,10 @@
         new("Entries / Changed", "IReadOnlyList / event", "Текущее состояние стека и событие обновления."),
         new("Position / Width", "AdmiralToastPosition / string", "Положение и ширина host, если они не зафиксированы его параметрами.")
     ];
-    private static readonly IReadOnlyList<ApiReference.Entry> RadzenRows =
+    private static IReadOnlyList<ApiReference.Entry> RadzenRows =>
     [
         new("Severity", "NotificationSeverity", "Семантический тип уведомления."),
         new("Summary / Detail", "string", "Заголовок и текст."),
-        new("Duration", "double", "Время показа в миллисекундах.")
+        new("Duration / ShowProgress", "double? / bool", T("Время показа в миллисекундах и полоска прогресса Radzen.", "Display time in milliseconds and the Radzen progress bar."))
     ];
 }

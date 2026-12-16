@@ -14,21 +14,27 @@
         <section class="admiral-component-page__section">
             <h2>@SmokeL["Behavior"]</h2>
             <p>@SmokeL["Без Click метка отображается как текст; с Click — как кнопка с клавиатурным фокусом. Иконка появляется только при StatusViaBackground. Если текст ограничен параметром Width, Tooltip можно использовать для полной подписи."]</p>
-            <p>@SmokeL["CustomBackground задаёт цвет точки или фона в зависимости от StatusViaBackground. CustomBorder и CustomHoverBackground нужны для фонового интерактивного варианта. Для произвольной стилизации доступен Style."]</p>
+            <p>@SmokeL["CustomBackground задаёт цвет точки или фона. CustomBorder меняет границу фонового варианта, а CustomHoverBackground задаёт цвет при наведении на интерактивную метку."]</p>
         </section>
     }
     else if (tab == ComponentDocTabs.Theme)
     {
         <section class="admiral-component-page__section">
             <h2>RadzenBadge + Admiral theme</h2>
-            <p>@SmokeL["Прямой RadzenBadge получает цвета темы и подходит для простой семантической метки. Он не поддерживает модель Tag: цветную точку, два размера M/S, настраиваемую обводку или Click на самой метке."]</p>
-            <div class="admiral-component-playground">
+            <p>@SmokeL["RadzenBadge использует семантические цвета темы. Для метки с действием можно использовать обычную кнопку с CSS-классами Tag."]</p>
+            <div class="admiral-component-playground" data-testid="tag-radzen-demo">
                 <div class="admiral-component-playground__preview">
-                    <RadzenBadge Text="@SmokeL["Успешно"]" BadgeStyle="@radzenStyle" />
+                    <RadzenBadge Text="@SmokeL["Длинный статус для проверки обрезки"]" BadgeStyle="@radzenStyle" Variant="@radzenVariant" />
                     <RadzenBadge Text="@SmokeL["Нейтрально"]" BadgeStyle="BadgeStyle.Light" />
+                    <button type="button" class="admiral-tag admiral-tag--clickable admiral-tag--background admiral-tag--success"
+                            @onclick="() => themeClickCount++">
+                        <span class="admiral-tag__text">@SmokeL["Успешно"]</span>
+                    </button>
+                    <output class="admiral-component-page__result">@SmokeL["Нажатий:"] @themeClickCount</output>
                 </div>
                 <div class="admiral-component-controls">
                     <label><span>BadgeStyle</span><select @bind="radzenStyle"><option value="Success">@SmokeL["Success"]</option><option value="Primary">Primary</option><option value="Danger">Danger</option><option value="Warning">@SmokeL["Warning"]</option><option value="Info">Info</option></select></label>
+                    <label><span>Variant</span><select @bind="radzenVariant"><option value="Filled">Filled</option><option value="Flat">Flat</option><option value="Outlined">Outlined</option></select></label>
                 </div>
             </div>
             <CopyableRazorExample Code="@ThemeCode" Title="@SmokeL["Razor · прямой Radzen API"]" />
@@ -39,14 +45,14 @@
     {
         <section class="admiral-component-page__section">
             <h2>@SmokeL["Playground"]</h2>
-            <div class="admiral-component-playground">
+            <div class="admiral-component-playground" data-testid="tag-admiral-demo">
                 <div class="admiral-component-playground__preview">
                     <AdmiralTag Text="@SmokeL["Длинный статус для проверки обрезки"]" Kind="@kind" Size="@size"
                         StatusViaBackground="@statusViaBackground" IsBorderHidden="@borderless" Icon="@(showIcon ? "admiral:service/check-outline" : null)"
-                        Width="@width" Tooltip="Длинный статус для проверки обрезки"
-                        CustomBackground="@(customColors ? "color-mix(in srgb, var(--rz-base-background-color) 92%, var(--rz-success))" : null)" CustomBorder="@(customColors ? "var(--rz-success)" : null)"
+                        Width="@width" Tooltip="@SmokeL["Длинный статус для проверки обрезки"]"
+                        CustomBackground="@BackgroundColor" CustomBorder="@(customColors ? "var(--rz-success)" : null)"
                         CustomHoverBackground="@(customColors ? "color-mix(in srgb, var(--rz-base-background-color) 80%, var(--rz-success))" : null)" Disabled="@disabled" Click="@(interactive ? EventCallback.Factory.Create<Microsoft.AspNetCore.Components.Web.MouseEventArgs>(this, OnTagClick) : default)" />
-                    <span class="admiral-component-page__result" aria-live="polite">@SmokeL["Нажатий:"] @clickCount</span>
+                    <output class="admiral-component-page__result">@SmokeL["Нажатий:"] @clickCount</output>
                 </div>
                 <div class="admiral-component-controls">
                     <label><span>Kind</span><select @bind="kind">@foreach (var item in Enum.GetValues<AdmiralTagKind>()) { <option value="@item">@item</option> }</select></label>
@@ -80,9 +86,15 @@
     private AdmiralTagKind kind = AdmiralTagKind.Success;
     private AdmiralTagSize size = AdmiralTagSize.Medium;
     private BadgeStyle radzenStyle = BadgeStyle.Success;
+    private Variant radzenVariant = Variant.Filled;
     private string? width = "220px";
     private bool statusViaBackground, borderless, showIcon, customColors, interactive = true, disabled;
     private int clickCount;
+    private int themeClickCount;
+    private string? BackgroundColor => !customColors ? null : statusViaBackground
+        ? "color-mix(in srgb, var(--rz-base-background-color) 92%, var(--rz-success))"
+        : "var(--rz-success)";
+
     private void OnTagClick() => clickCount++;
 
     private const string AdmiralCode = """
@@ -98,11 +110,21 @@
         }
         """;
     private const string ThemeCode = """
-        <RadzenBadge Text="Выполнено" BadgeStyle="BadgeStyle.Success" />
+        <RadzenBadge Text="Выполнено" BadgeStyle="BadgeStyle.Success" Variant="Variant.Outlined" />
+        <button type="button" class="admiral-tag admiral-tag--clickable admiral-tag--background admiral-tag--success"
+                @onclick="() => clicks++">
+            <span class="admiral-tag__text">Выполнено</span>
+        </button>
+        <output>Нажатий: @clicks</output>
+
+        @code {
+            private int clicks;
+        }
         """;
     private static readonly IReadOnlyList<ApiReference.Entry> RadzenRows =
     [
         new("Text", "string", "Текст метки."),
+        new("Variant", "Variant", "Варианты Filled, Flat и Outlined."),
         new("BadgeStyle", "BadgeStyle", "Семантический цвет из Admiral theme."),
         new("Shade", "Shade", "Оттенок Radzen; не эквивалентен StatusViaBackground.")
     ];

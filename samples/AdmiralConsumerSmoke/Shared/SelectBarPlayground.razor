@@ -1,0 +1,75 @@
+<div class="admiral-component-playground" data-testid="select-bar-playground">
+    <div class="admiral-component-playground__preview">
+        @if (multiple)
+        {
+            <RadzenSelectBar TValue="IEnumerable<string>" @bind-Value="values" Multiple="true" Class="@ControlClass"
+                Disabled="@disabled" Size="@NativeSize" Orientation="@NativeOrientation" AriaLabel="Options" Change="Changed">
+                <Items>@Items</Items>
+            </RadzenSelectBar>
+        }
+        else
+        {
+            <RadzenSelectBar TValue="string" @bind-Value="value" Class="@ControlClass"
+                Disabled="@disabled" Size="@NativeSize" Orientation="@NativeOrientation" AriaLabel="Options" Change="Changed">
+                <Items>@Items</Items>
+            </RadzenSelectBar>
+        }
+        <output aria-live="polite">Value: @(multiple ? string.Join(",", values) : value) · Changes: @changes</output>
+    </div>
+    <div class="admiral-component-controls">
+        <label><span>Dimension</span><select aria-label="Dimension" @bind="dimension"><option>S</option><option>M</option><option>L</option>@if (!ContentSwitcher || ThemeOnly) { <option>XL</option> }</select></label>
+        @if (!ThemeOnly)
+        {
+            <label><span>Appearance</span><select aria-label="Appearance" @bind="appearance"><option>Default</option>@if (ContentSwitcher) { <option>Primary</option> } else { <option>Outlined</option><option>Filled</option> }</select></label>
+            @if (ContentSwitcher) { <label class="admiral-component-controls__check"><input type="checkbox" @bind="fill" /> Fill</label> }
+        }
+        else
+        {
+            <label class="admiral-component-controls__check"><input type="checkbox" @bind="vertical" /> Vertical</label>
+        }
+        @if (!ContentSwitcher || ThemeOnly) { <label class="admiral-component-controls__check"><input type="checkbox" @bind="multiple" /> Multiple</label> }
+        <label class="admiral-component-controls__check"><input type="checkbox" @bind="icons" /> Icons</label>
+        <label class="admiral-component-controls__check"><input type="checkbox" @bind="iconOnly" /> Icon only</label>
+        <label class="admiral-component-controls__check"><input type="checkbox" @bind="disabled" /> Disabled</label>
+        <label class="admiral-component-controls__check"><input type="checkbox" @bind="firstDisabled" /> First item disabled</label>
+    </div>
+</div>
+<p>@T("Отдельной Admiral-обёртки нет: используются RadzenSelectBar и классы темы. Tab переводит фокус в группу; стрелки, Home/End выбирают доступный пункт; в Multiple — Space/Enter переключают текущий пункт.",
+    "There is no separate Admiral wrapper: use RadzenSelectBar with theme classes. Tab focuses the group; arrows and Home/End select enabled items; in Multiple mode Space/Enter toggle the current item.")</p>
+<CopyableRazorExample Code="@Example" Title="Razor" />
+
+@code {
+    [Parameter] public bool ContentSwitcher { get; set; }
+    [Parameter] public bool ThemeOnly { get; set; }
+    private string dimension = "M";
+    private string appearance = "Default";
+    private string value = "list";
+    private IEnumerable<string> values = ["list", "cards"];
+    private bool multiple, disabled, firstDisabled, vertical, fill, icons = true, iconOnly;
+    private int changes;
+    private static string T(string ru, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? ru : en;
+    private ButtonSize NativeSize => dimension switch { "S" => ButtonSize.ExtraSmall, "L" => ButtonSize.Medium, "XL" => ButtonSize.Large, _ => ButtonSize.Small };
+    private Orientation NativeOrientation => ThemeOnly && vertical ? Orientation.Vertical : Orientation.Horizontal;
+    private string? ControlClass => ThemeOnly ? null : ContentSwitcher
+        ? $"admiral-content-switcher admiral-content-switcher--{dimension.ToLowerInvariant()}{(appearance == "Primary" ? " admiral-content-switcher--primary" : "")}{(fill ? " admiral-content-switcher--fill" : "")}"
+        : $"admiral-segmented-control admiral-segmented-control--{dimension.ToLowerInvariant()}{(appearance == "Default" ? "" : $" admiral-segmented-control--{appearance.ToLowerInvariant()}")}";
+    private void Changed(object _) => changes++;
+    private RenderFragment Items => @<text>
+        <RadzenSelectBarItem Text="@(iconOnly ? null : "List")" AriaLabel="List" Value="@("list")" Icon="@(icons || iconOnly ? "admiral:redact/list-bulleted-outline" : null)" Disabled="@firstDisabled" />
+        <RadzenSelectBarItem Text="@(iconOnly ? null : "Cards")" AriaLabel="Cards" Value="@("cards")" Icon="@(icons || iconOnly ? "admiral:category/grid-outline" : null)" />
+        <RadzenSelectBarItem Text="@(iconOnly ? null : "Unavailable")" AriaLabel="Unavailable" Value="@("blocked")" Icon="@(icons || iconOnly ? "admiral:documents/copy-outline" : null)" Disabled="true" />
+    </text>;
+    private string Example => $$"""
+        <RadzenSelectBar TValue="string" @bind-Value="selected" AriaLabel="View"{{(ThemeOnly ? "" : $" Class=\"{ControlClass}\"")}}>
+            <Items>
+                <RadzenSelectBarItem Text="List" Value="@("list")" />
+                <RadzenSelectBarItem Text="Cards" Value="@("cards")" />
+                <RadzenSelectBarItem Text="Unavailable" Value="@("blocked")" Disabled="true" />
+            </Items>
+        </RadzenSelectBar>
+        <output>Value: @selected</output>
+        @code {
+            private string selected = "list";
+        }
+        """;
+}

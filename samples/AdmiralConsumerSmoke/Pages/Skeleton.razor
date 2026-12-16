@@ -1,33 +1,76 @@
 @page "/components/skeleton"
 
-<PageTitle>Admiral Skeleton Primitives</PageTitle>
+<PageTitle>Admiral Skeleton / Pulse</PageTitle>
 
 <div class="admiral-component-page">
-    <AdmiralGalleryPageHeader Title="PseudoText / PseudoIcon"
-        Description="The exported Admiral skeleton primitives used inside loading buttons and other controls."
-        SourceUrl="https://github.com/AdmiralDS/react-ui/tree/main/src/components/skeleton"
-        SourceLabel="Open the official Admiral source" />
+    <AdmiralGalleryPageHeader Title="Skeleton / Pulse"
+        Description="@T("Заглушки PseudoText и PseudoIcon для загрузки и цветной индикатор статуса Pulse.", "PseudoText and PseudoIcon loading placeholders and the colored Pulse status indicator.")"
+        SourceUrl="https://github.com/AdmiralDS/react-ui/tree/4721c1b326ac17fb7b08e915adfce5b8dced0664/src/components/skeleton"
+        SourceLabel="@T("Исходники Admiral Skeleton", "Admiral Skeleton source")" />
     <ComponentDocTabs @bind-Value="tab" />
     @if (tab == ComponentDocTabs.Api)
     {
-        <section class="admiral-component-page__section"><h2>@T("Использование и ограничения", "Usage and limitations")</h2>
-            <p>@T("PseudoText и PseudoIcon — декоративные заглушки для состояния загрузки; они не сообщают о завершении и не вызывают событий. Сопоставляйте Dimension и Appearance с будущим контролом. Сообщайте состояние загрузки доступным текстом в родительском регионе.", "PseudoText and PseudoIcon are decorative loading placeholders; they neither report completion nor emit events. Match Dimension and Appearance to the future control. Expose loading state with accessible text in the parent region.")</p>
+        <section class="admiral-component-page__section"><h2>@SmokeL["Usage"]</h2>
+            <p>@T("Сопоставляйте Dimension и Appearance заглушек с будущим контролом. Добавляйте текст к Pulse, чтобы статус был понятен без цвета. При уменьшении движения у Pulse остаётся цветная точка.", "Match the placeholders’ Dimension and Appearance to the future control. Pair Pulse with text to convey the status without color. With reduced motion, Pulse shows a static colored dot.")</p>
             <CopyableRazorExample Code="@AdmiralCode" Title="Razor · Admiral API" /><ApiReference Title="AdmiralPseudoText / AdmiralPseudoIcon" Rows="@ApiRows" />
+            <CopyableRazorExample Code="@PulseCode" Title="Razor · AdmiralPulse" /><ApiReference Title="AdmiralPulse" Rows="@PulseRows" />
         </section>
     }
     else if (tab == ComponentDocTabs.Theme)
     {
         <section class="admiral-component-page__section"><h2>RadzenSkeleton + Admiral theme</h2>
-            <p>@T("Прямой RadzenSkeleton управляет Width и Height, тема задаёт цвета и анимацию. Он не принимает Admiral Dimension и Appearance; сопоставьте геометрию вручную.", "Direct RadzenSkeleton controls Width and Height, and the theme supplies color and animation. It has no Admiral Dimension or Appearance; match geometry manually.")</p>
-            <div class="admiral-component-playground"><div class="admiral-component-playground__preview"><RadzenSkeleton Width="12rem" Height="1.5rem" /><RadzenSkeleton Width="2rem" Height="2rem" /></div></div>
+            <div class="admiral-component-playground" data-testid="skeleton-radzen-demo">
+                <div class="admiral-component-playground__preview">
+                    <RadzenSkeleton Variant="@variant" Animation="@animation" Style="@SkeletonStyle" Visible="@skeletonVisible" aria-hidden="true" />
+                </div>
+                <div class="admiral-component-controls">
+                    <label><span>@T("Форма", "Shape")</span><select @bind="variant">
+                        @foreach (var value in Enum.GetValues<SkeletonVariant>()) { <option value="@value">@value</option> }
+                    </select></label>
+                    <label><span>@T("Анимация", "Animation")</span><select @bind="animation">
+                        @foreach (var value in Enum.GetValues<SkeletonAnimation>()) { <option value="@value">@value</option> }
+                    </select></label>
+                    <label class="admiral-component-controls__check"><input type="checkbox" @bind="skeletonVisible" /> @T("Показать заглушку", "Show placeholder")</label>
+                </div>
+            </div>
             <CopyableRazorExample Code="@DirectCode" Title="Razor · direct Radzen" />
+        </section>
+        <section class="admiral-component-page__section">
+            <h2>Pulse</h2>
+            <div class="admiral-component-row" data-testid="pulse-theme-demo">
+                <span class="admiral-pulse admiral-pulse--warning" aria-hidden="true"></span>
+                <span>@T("Ожидает проверки", "Awaiting review")</span>
+            </div>
+            <CopyableRazorExample Code="@ThemePulseCode" Title="HTML · Pulse" />
         </section>
     }
     else
     {
     <section class="admiral-component-page__section"><h2>@T("Интерактивный пример", "Interactive playground")</h2>
-        <div class="admiral-component-playground"><div class="admiral-component-playground__preview"><AdmiralPseudoIcon Dimension="@dimension" Appearance="@appearance" /><AdmiralPseudoText Dimension="@dimension" Appearance="@appearance" /></div><div class="admiral-component-controls"><label><span>@SmokeL["Dimension"]</span><select @bind="dimension">@foreach (var value in Enum.GetValues<AdmiralButtonDimension>()) { <option value="@value">@value</option> }</select></label><label><span>@SmokeL["Appearance"]</span><select @bind="appearance">@foreach (var value in Enum.GetValues<AdmiralButtonAppearance>()) { <option value="@value">@value</option> }</select></label></div></div>
+        <div class="admiral-component-playground" data-testid="skeleton-admiral-demo"><div class="admiral-component-playground__preview"><AdmiralPseudoIcon Dimension="@dimension" Appearance="@appearance" /><AdmiralPseudoText Dimension="@dimension" Appearance="@appearance" /></div><div class="admiral-component-controls"><label><span>@SmokeL["Dimension"]</span><select @bind="dimension">@foreach (var value in Enum.GetValues<AdmiralButtonDimension>()) { <option value="@value">@value</option> }</select></label><label><span>@SmokeL["Appearance"]</span><select @bind="appearance">@foreach (var value in Enum.GetValues<AdmiralButtonAppearance>()) { <option value="@value">@value</option> }</select></label></div></div>
         <CopyableRazorExample Code="@AdmiralCode" Title="Razor · Admiral API" />
+    </section>
+
+    <section class="admiral-component-page__section">
+        <h2>Pulse</h2>
+        <p><a href="https://github.com/AdmiralDS/react-ui/blob/4721c1b326ac17fb7b08e915adfce5b8dced0664/src/components/Pulse/index.tsx" target="_blank" rel="noopener noreferrer">@T("Исходник Admiral Pulse", "Admiral Pulse source")</a></p>
+        <div class="admiral-component-playground" data-testid="pulse-admiral-demo">
+            <div class="admiral-component-playground__preview">
+                <div class="admiral-component-row">
+                    <AdmiralPulse Size="@pulseSize" Status="@pulseStatus" />
+                    <span>@PulseLabel</span>
+                </div>
+            </div>
+            <div class="admiral-component-controls">
+                <label><span>@SmokeL["Size"]</span><select @bind="pulseSize">
+                    @foreach (var value in Enum.GetValues<AdmiralPulseSize>()) { <option value="@value">@value</option> }
+                </select></label>
+                <label><span>@T("Статус", "Status")</span><select @bind="pulseStatus">
+                    @foreach (var value in Enum.GetValues<AdmiralPulseStatus>()) { <option value="@value">@value</option> }
+                </select></label>
+            </div>
+        </div>
+        <CopyableRazorExample Code="@PulseCode" Title="Razor · AdmiralPulse" />
     </section>
 
     <section class="admiral-component-page__section">
@@ -62,6 +105,24 @@
     private static string T(string ru, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? ru : en;
     private AdmiralButtonDimension dimension = AdmiralButtonDimension.M;
     private AdmiralButtonAppearance appearance;
+    private AdmiralPulseSize pulseSize = AdmiralPulseSize.Medium;
+    private AdmiralPulseStatus pulseStatus;
+    private SkeletonVariant variant;
+    private SkeletonAnimation animation;
+    private bool skeletonVisible = true;
+    private string SkeletonStyle => variant switch
+    {
+        SkeletonVariant.Circular => "width:2.5rem;height:2.5rem",
+        SkeletonVariant.Rectangular => "width:12rem;max-width:100%;height:4rem",
+        _ => "width:12rem;max-width:100%;height:1.5rem"
+    };
+    private string PulseLabel => pulseStatus switch
+    {
+        AdmiralPulseStatus.Success => T("Готово", "Ready"),
+        AdmiralPulseStatus.Warning => T("Ожидает проверки", "Awaiting review"),
+        AdmiralPulseStatus.Danger => T("Отклонено", "Rejected"),
+        _ => T("В обработке", "In progress")
+    };
     private static readonly IReadOnlyList<ApiReference.Entry> ApiRows = [
         new("Dimension", "AdmiralButtonDimension / M", "S, M, L or Xl geometry."),
         new("Appearance", "AdmiralButtonAppearance / Primary", "Match the future control appearance."),
@@ -74,8 +135,22 @@
         """;
     private const string DirectCode = """
         <div role="status" aria-label="Loading actions">
-            <RadzenSkeleton Width="2rem" Height="2rem" />
-            <RadzenSkeleton Width="12rem" Height="1.5rem" />
+            <RadzenSkeleton Variant="SkeletonVariant.Circular" Style="width:2.5rem;height:2.5rem" aria-hidden="true" />
+            <RadzenSkeleton Animation="SkeletonAnimation.Pulse" Style="width:12rem;height:1.5rem" aria-hidden="true" />
         </div>
+        """;
+    private static IReadOnlyList<ApiReference.Entry> PulseRows =>
+    [
+        new("Size", "AdmiralPulseSize", "Small 8 px, Medium 12 px, Large 16 px."),
+        new("Status", "AdmiralPulseStatus", T("Info, Success, Warning или Danger.", "Info, Success, Warning or Danger.")),
+        new("--admiral-pulse-color", "CSS", T("Переопределяет цвет точки и кольца.", "Overrides the dot and ring color."))
+    ];
+    private const string PulseCode = """
+        <AdmiralPulse Status="AdmiralPulseStatus.Warning" />
+        <span>Awaiting review</span>
+        """;
+    private const string ThemePulseCode = """
+        <span class="admiral-pulse admiral-pulse--warning" aria-hidden="true"></span>
+        <span>Awaiting review</span>
         """;
 }

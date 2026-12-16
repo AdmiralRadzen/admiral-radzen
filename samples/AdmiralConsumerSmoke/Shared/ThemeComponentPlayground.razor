@@ -16,17 +16,26 @@
                 case "NumberInput": <RadzenNumeric TValue="decimal?" @bind-Value="number" Min="0" Max="1000" Step="1" ShowUpDown="true" Disabled="@disabled" class="@InputClass" /> break;
                 case "PhoneNumberInput": <RadzenStack Orientation="Orientation.Horizontal" Gap=".5rem"><RadzenDropDown TValue="string" Data="@Countries" @bind-Value="country" class="@InputClass" /><RadzenTextBox @bind-Value="value" Placeholder="+7 999 999-99-99" Disabled="@disabled" class="@InputClass" /></RadzenStack> break;
                 case "ScrollContainer": <div class="admiral-scroll-container" style="height:10rem;overflow:auto"><div style="width:@(horizontal ? "60rem" : "auto")">@foreach (var i in Enumerable.Range(1, 12)) { <p>@T("Строка", "Row") @i</p> }</div></div> break;
-                case "Select": <RadzenDropDown TValue="string" Data="@Cities" @bind-Value="value" AllowFiltering="@filtering" AllowClear="true" Multiple="@multiple" Disabled="@disabled" class="@InputClass" /> break;
+                case "Select":
+                    @if (multiple)
+                    {
+                        <RadzenDropDown TValue="IEnumerable<string>" Data="@Cities" @bind-Value="selectedCities" AllowFiltering="@filtering" AllowClear="true" Multiple="true" Disabled="@disabled" class="@InputClass" aria-label="@T("Города", "Cities")" />
+                    }
+                    else
+                    {
+                        <RadzenDropDown TValue="string" Data="@Cities" @bind-Value="value" AllowFiltering="@filtering" AllowClear="true" Disabled="@disabled" class="@InputClass" aria-label="@T("Город", "City")" />
+                    }
+                    break;
                 case "Skeleton": <RadzenSkeleton Width="12rem" Height="1.5rem" /> break;
                 case "Stepper": <RadzenSteps @bind-SelectedIndex="step"><Steps><RadzenStepsItem Text="@SmokeL["Данные"]" /><RadzenStepsItem Text="@SmokeL["Проверка"]" /><RadzenStepsItem Text="@SmokeL["Готово"]" /></Steps></RadzenSteps> break;
-                case "TextInput": <RadzenFormField Text="@SmokeL["Подпись"]" class="@InputClass"><ChildContent><RadzenTextBox @bind-Value="value" Placeholder="@SmokeL["Введите значение"]" Disabled="@disabled" /></ChildContent></RadzenFormField> break;
+                case "TextInput": <RadzenFormField Text="@SmokeL["Подпись"]" class="@InputClass"><ChildContent><RadzenTextBox @bind-Value="text" Placeholder="@SmokeL["Введите значение"]" Disabled="@disabled" /></ChildContent></RadzenFormField> break;
                 case "Tooltip": <RadzenButton Text="@text" title="@T("Подсказка Radzen / браузера", "Radzen / browser tooltip")" /> break;
                 case "Typography": <RadzenText TextStyle="@textStyle" TagName="TagName.P">@text</RadzenText> break;
             }
             @if (!string.IsNullOrEmpty(result)) { <span role="status">@result</span> }
         </div>
         <div class="admiral-component-controls">
-            @if (Component is not "Skeleton" and not "Stepper" and not "ScrollContainer" and not "NumberInput") { <label><span>@SmokeL["Text / Value"]</span><input @bind="text" /></label> }
+            @if (Component is not "Skeleton" and not "Stepper" and not "ScrollContainer" and not "NumberInput" and not "Select") { <label><span>@SmokeL["Text / Value"]</span><input @bind="text" /></label> }
             @if (Component is "ButtonGroups" or "Chips" or "IconButton" or "TextButton") { <label><span>@SmokeL["Size"]</span><select @bind="buttonSize">@EnumOptions(typeof(ButtonSize))</select></label> }
             @if (Component == "IconButton") { <label><span>Variant</span><select @bind="variant">@EnumOptions(typeof(Variant))</select></label> }
             @if (Component is "IconButton" or "TextButton") { <label><span>ButtonStyle</span><select @bind="buttonStyle">@EnumOptions(typeof(ButtonStyle))</select></label><label class="admiral-component-controls__check"><input type="checkbox" @bind="loading" /> IsBusy</label> }
@@ -51,7 +60,8 @@
     private string text = T("Пример", "Example"), value = T("Москва", "Moscow"), country = "RUS", inputSize = "m", result = string.Empty;
     private bool disabled, loading, filtering = true, multiple, horizontal; private decimal? number = 100; private int step;
     private ButtonSize buttonSize = ButtonSize.Small; private Variant variant = Variant.Filled; private ButtonStyle buttonStyle = ButtonStyle.Primary; private BadgeStyle badgeStyle = BadgeStyle.Info; private TextStyle textStyle = TextStyle.Body1;
-    private string[] Cities => [T("Москва", "Moscow"), T("Санкт-Петербург", "Saint Petersburg"), T("Казань", "Kazan")]; private static readonly string[] Countries = ["RUS", "GBR", "USA"];
+    private IEnumerable<string> selectedCities = [];
+    private readonly string[] Cities = [T("Москва", "Moscow"), T("Санкт-Петербург", "Saint Petersburg"), T("Казань", "Kazan")]; private static readonly string[] Countries = ["RUS", "GBR", "USA"];
     private string InputClass => $"admiral-input--{inputSize}";
     private string ThemeNotes => Component switch {
         "Lists" or "ScrollContainer" => T("У Radzen нет отдельной обёртки этого типа: используются семантическая HTML-разметка и токены/классы Admiral theme.", "Radzen has no standalone wrapper of this type; use semantic HTML and Admiral theme tokens/classes."),
@@ -69,7 +79,7 @@
         "Menu" => [new("Text / Icon", "string", "Кнопка открытия меню."), new("RadzenSplitButtonItem", "child content", "Пункты с Text, Value, Icon и Disabled."), new("Click", "EventCallback<RadzenSplitButtonItem>", "Основное действие или выбранный пункт.")],
         "Stepper" => [new("SelectedIndex / SelectedIndexChanged", "int / callback", "Активный шаг и двустороннее связывание."), new("RadzenStepsItem", "child content", "Шаги с Text, Icon и Disabled.")],
         "Typography" => [new("TextStyle", "TextStyle", "Типографический токен Radzen, сопоставленный с Admiral theme."), new("TagName", "TagName", "Семантический HTML-тег."), new("ChildContent", "RenderFragment", "Текст или разметка.")],
-        "Skeleton" => [new("Width / Height", "string", "Геометрия RadzenSkeleton."), new("Shape", "SkeletonShape", "Форма skeleton."), new("Animation", "SkeletonAnimation", "Тип анимации.")],
+        "Skeleton" => [new("Style", "string", "Ширина и высота RadzenSkeleton."), new("Variant", "SkeletonVariant", "Форма заглушки."), new("Animation", "SkeletonAnimation", "Тип анимации.")],
         "Link" => [new("Path / Target", "string", "Адрес и окно перехода."), new("Text / Icon", "string", "Подпись и иконка."), new("Disabled", "bool", "Недоступное состояние.")],
         "Tooltip" => [new("TooltipService.Open", "method", "Открывает подсказку для ElementReference."), new("TooltipOptions", "options", "Position, Delay, Duration и CssClass popup."), new("TooltipService.Close", "method", "Закрывает текущую подсказку.")],
         "Lists" or "ScrollContainer" => [new("class", "theme class", "Подключает типографику или оформление scrollbar."), new("style / CSS variables", "CSS", "Размер области прокрутки и направление задаются обычным CSS."), new("семантическая разметка", "HTML", "ol/ul/li или контейнер остаются нативными элементами.")],

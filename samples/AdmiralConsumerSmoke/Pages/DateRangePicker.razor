@@ -16,7 +16,7 @@
             <p>@T("Подключите CSS темы admiral-base.css или admiral-dark-base.css. RadzenDatePicker использует классы rz-datepicker, а обёртка периода — admiral-date-range-picker.", "Load the packaged admiral-base.css or admiral-dark-base.css theme; RadzenDatePicker uses its native rz-datepicker classes. The Admiral range wrapper has its own admiral-date-range-picker class.")</p>
             <div class="admiral-component-playground" data-testid="date-range-radzen-demo">
                 <div class="admiral-component-playground__preview">
-                    <RadzenDatePicker TValue="IEnumerable<DateTime>" Multiple="true" @bind-Value="directDates" DateFormat="dd.MM.yyyy" />
+                    <RadzenDatePicker TValue="IEnumerable<DateTime>" Multiple="true" @bind-Value="directDates" InputAttributes="@dateAttributes" DateFormat="dd.MM.yyyy" />
                     <span class="admiral-component-page__result" role="status">@T("Выбрано дат", "Selected dates"): @directDates.Count()</span>
                 </div>
             </div>
@@ -64,6 +64,7 @@
     private string Description => IsRussian ? "Выбор начала и конца периода через календарь или ввод дат." : "Choose the start and end of a period with a calendar or typed dates.";
     private string SourceLabel => IsRussian ? "Admiral DateInput · близкий пример" : "Admiral DateInput · related reference";
     private DateTime? start = new(2026, 10, 1), end = new(2026, 10, 7);
+    private IReadOnlyDictionary<string, object> dateAttributes => new Dictionary<string, object> { ["aria-label"] = T("Даты", "Dates") };
     private IEnumerable<DateTime> directDates = [];
     private bool allowInput = true, showButtonBar = true, disabled;
     private int changes;

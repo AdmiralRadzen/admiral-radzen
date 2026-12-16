@@ -137,6 +137,9 @@ public sealed class DocsUxTests : GalleryTest
 
         // Assert
         await checkbox.WaitForAsync();
+        await search.FillAsync(language == "ru" ? "уведомление" : "notification item");
+        await Assertions.Expect(sidebar.Locator("a[href='/components/notification-item']")).ToBeVisibleAsync();
+        await Assertions.Expect(checkbox).ToHaveCountAsync(0);
 
         // Act
         await Page.GetByTestId("component-search-clear").FocusAsync();
@@ -350,11 +353,17 @@ public sealed class DocsUxTests : GalleryTest
             ("/components/drop-down", "drop-down-admiral-demo", "drop-down-radzen-demo"),
             ("/components/date-range-picker", "date-range-admiral-demo", "date-range-radzen-demo"),
             ("/components/avatar", "avatar-admiral-demo", null),
+            ("/components/badge", "badge-admiral-demo", "badge-radzen-demo"),
+            ("/components/chips", "chip-admiral-demo", "chip-radzen-demo"),
+            ("/components/pills", "pills-admiral-demo", "pills-radzen-demo"),
+            ("/components/lists", "lists-admiral-demo", "lists-theme-demo"),
+            ("/components/tag", "tag-admiral-demo", "tag-radzen-demo"),
             ("/components/global-search", "global-search-admiral-demo", null),
             ("/components/grid", "grid-admiral-demo", "grid-radzen-demo"),
             ("/components/pagination", "pagination-admiral-demo", "pagination-radzen-demo"),
-            ("/components/progress", "progress-admiral-demo", null),
-            ("/components/spinner", "spinner-admiral-demo", null),
+            ("/components/progress", "progress-admiral-demo", "progress-radzen-demo"),
+            ("/components/spinner", "spinner-admiral-demo", "spinner-radzen-demo"),
+            ("/components/skeleton", "skeleton-admiral-demo", "skeleton-radzen-demo"),
             ("/components/status-indicator", "status-indicator-admiral-demo", null)
         };
 
@@ -382,7 +391,7 @@ public sealed class DocsUxTests : GalleryTest
                 await Page.GetByTestId(radzenDemo).WaitForAsync();
 
                 Assert.That(
-                    await Page.GetByTestId(radzenDemo).Locator("[class^=\"rz-\"], [class*=\" rz-\"]").CountAsync() > 0,
+                    await Page.GetByTestId(radzenDemo).Locator("[class^=\"rz-\"], [class*=\" rz-\"], .rzi").CountAsync() > 0,
                     Is.EqualTo(true),
                     $"{route} renders a direct Radzen control");
             }

@@ -359,7 +359,7 @@ $button-sizes: (
 ) !default;
 
 // Badge
-$badge-border-radius: 0.625rem !default;
+$badge-border-radius: var(--rz-border-radius-1) !default;
 $badge-pill-border-radius: 0.625rem !default;
 $badge-padding: 0 0.375rem !default;
 $badge-pill-padding: 0 0.375rem !default;
@@ -699,7 +699,7 @@ $accordion-item-line-height: 1.5rem !default;
 $accordion-item-font-size: 1rem !default;
 $accordion-item-font-weight: 550 !default;
 $accordion-icon-margin-inline: 0 0.75rem !default;
-$accordion-toggle-icon-margin-inline: 0 0 0.5rem !default;
+$accordion-toggle-icon-margin-inline: 0.5rem 0 !default;
 $accordion-toggle-icon-order: 1 !default;
 $accordion-selected-color: var(--rz-text-title-color) !default;
 $accordion-hover-color: var(--rz-text-title-color) !default;
@@ -834,7 +834,7 @@ $dialog-title-font-weight: 550 !default;
 $dialog-title-letter-spacing: 0 !default;
 $dialog-title-color: var(--rz-text-title-color) !default;
 $dialog-close-font-size: 1.5rem !default;
-$dialog-close-color: var(--rz-base-700) !default;
+$dialog-close-color: var(--rz-text-secondary-color) !default;
 $dialog-close-hover-color: var(--rz-text-title-color) !default;
 $dialog-close-vertical-align: middle !default;
 $dialog-content-padding: 0.5rem 1.5rem 1.5rem !default;
@@ -851,7 +851,7 @@ $tooltip-font-size: 0.875rem !default;
 $notification-padding: 0.75rem 1rem !default;
 $notification-gap: 0.75rem !default;
 $notification-icon-margin: 0 !default;
-$notification-container-background-color: transparent !default;
+$notification-container-background-color: var(--rz-base-background-color) !default;
 $notification-shadow: none !default;
 $notification-border-radius: var(--rz-border-radius-2) !default;
 $notification-success-color: var(--rz-text-title-color) !default;
@@ -1729,58 +1729,7 @@ a.rz-button {
 
 // Layout and Containers
 
-.rz-accordion {
-  width: 100%;
-
-  .rz-accordion-header {
-    > a,
-    > button {
-      width: 100%;
-      justify-content: flex-start;
-      text-align: start;
-
-      &:hover {
-        background-color: rgba($rz-black, 0.05);
-      }
-
-      &:active {
-        background-color: rgba($rz-black, 0.08);
-      }
-    }
-
-    > a > span:not(.rz-accordion-toggle-icon),
-    > button > span:not(.rz-accordion-toggle-icon) {
-      flex: 1 1 auto;
-      text-align: start;
-    }
-
-    &.admiral-accordion-item-disabled {
-      color: #515357;
-
-      > a,
-      > button {
-        color: #515357;
-        cursor: not-allowed;
-
-        &:hover,
-        &:active {
-          background-color: transparent;
-        }
-      }
-
-      .rz-accordion-toggle-icon {
-        color: #515357;
-      }
-    }
-  }
-
-  .rz-accordion-toggle-icon {
-    width: 1.5rem;
-    height: 1.5rem;
-    font-size: 1.5rem;
-    color: var(--rz-base-700);
-  }
-}
+@import 'admiral-accordion';
 
 // Inputs and Forms
 
@@ -1984,12 +1933,26 @@ a.rz-button {
   }
 }
 
+// SelectBar buttons do not carry a ButtonStyle class, so the generic button
+// disabled palette does not apply to them.
+.rz-selectbar:not(.admiral-segmented-control):not(.admiral-content-switcher) > .rz-button:disabled {
+  background-color: rgba($rz-white, 0.08);
+  color: #515357;
+  outline-color: #3B3C3E;
+  cursor: not-allowed;
+  opacity: 1;
+}
+
 .rz-selectbar.admiral-segmented-control,
 .rz-selectbar.admiral-content-switcher {
   outline: none;
 
   &:focus,
   &:focus-visible { outline: none; }
+
+  > .rz-button {
+    outline: none;
+  }
 
   > .rz-button:focus-visible,
   &:focus-visible > .rz-button.rz-state-focused:not(.rz-state-disabled) {
@@ -2038,7 +2001,7 @@ a.rz-button {
     }
   }
 
-  &.admiral-segmented-control--outlined > .rz-button {
+  &:not(.admiral-segmented-control--filled) > .rz-button {
     border: var(--rz-border-width) solid var(--rz-primary);
     background: transparent;
     color: var(--rz-primary);
@@ -2058,7 +2021,7 @@ a.rz-button {
       color: #FFFFFF;
     }
 
-    &:disabled:not(.rz-state-active) {
+    &:disabled {
       border-color: var(--rz-primary);
       background: transparent;
       color: #515357;
@@ -2074,7 +2037,8 @@ a.rz-button {
       background-color: rgba($rz-white, 0.08);
       color: #E3E5E7;
 
-      &:not(:first-child) { border-inline-start: var(--rz-border-width) solid transparent; }
+      &:not(:first-child) {
+        margin-inline-start: 0; border-inline-start: var(--rz-border-width) solid transparent; }
       &:hover:not(:disabled, .rz-state-active) { background-color: rgba($rz-white, 0.12); }
       &:active:not(:disabled, .rz-state-active) { background-color: rgba($rz-white, 0.16); }
 
@@ -2084,11 +2048,34 @@ a.rz-button {
         color: #FFFFFF;
       }
 
-      &:disabled:not(.rz-state-active) {
+      &:disabled {
+        background-color: rgba($rz-white, 0.08);
+        border-color: transparent;
         color: #515357;
         opacity: 1;
       }
     }
+  }
+
+  > .rz-button {
+    &.rz-button-icon-only {
+      width: var(--admiral-segment-height);
+      padding: 0;
+    }
+
+    &.rz-state-active:not(:disabled):hover {
+      border-color: #5290FF;
+      background-color: #5290FF;
+    }
+
+    &.rz-state-active:not(:disabled):active {
+      border-color: #689FFF;
+      background-color: #689FFF;
+    }
+  }
+
+  &:not(.admiral-segmented-control--filled) > .rz-button.rz-state-active + .rz-button.rz-state-active {
+    box-shadow: -1px 0 #1B1C1D;
   }
 
   &.admiral-segmented-control--l {
@@ -2128,6 +2115,10 @@ a.rz-button {
   background-color: rgba($rz-white, 0.08);
 
   > .rz-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
     flex: 0 1 auto;
     height: 100%;
     min-height: 0;
@@ -2141,11 +2132,15 @@ a.rz-button {
     font-weight: 550;
     line-height: 1.25rem;
 
-    &:not(:first-child) { border: 0; }
+    &:not(:first-child) { margin-inline-start: 0; border: 0; }
+
+    &:hover:not(:disabled, .rz-state-active),
+    &:active:not(:disabled, .rz-state-active) {
+      color: #82868B;
+    }
 
     &:hover:not(:disabled, .rz-state-active) {
       background-color: rgba($rz-white, 0.06);
-      color: #82868B;
     }
 
     &:active:not(:disabled, .rz-state-active) { background-color: rgba($rz-white, 0.12); }
@@ -2157,9 +2152,23 @@ a.rz-button {
     }
 
     &:disabled {
+      background: transparent;
       color: #515357;
       opacity: 1;
     }
+  }
+
+  // Keep the complete keyboard ring inside the two-pixel inner padding.
+  > .rz-button:focus-visible,
+  &:focus-visible > .rz-button.rz-state-focused:not(.rz-state-disabled) {
+    outline-offset: 0;
+  }
+
+  > .rz-button .rzi {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0 !important;
+    font-size: 1.25rem;
   }
 
   &.admiral-content-switcher--primary {
@@ -2169,12 +2178,17 @@ a.rz-button {
     > .rz-button {
       color: var(--rz-primary);
 
+      &:hover:not(:disabled, .rz-state-active),
+      &:active:not(:disabled, .rz-state-active) {
+        color: var(--rz-primary);
+      }
+
       &.rz-state-active {
         background-color: var(--rz-primary);
         color: #FFFFFF;
       }
 
-      &:disabled:not(.rz-state-active) { color: #515357; }
+      &:disabled { background: transparent; color: #515357; }
     }
   }
 
@@ -2943,7 +2957,7 @@ a.rz-button {
 }
 
 .admiral-global-search__option-meta {
-  color: var(--rz-base-500);
+  color: var(--rz-text-secondary-color);
   font-size: 0.875rem;
   line-height: 1.25rem;
   white-space: nowrap;
@@ -2952,7 +2966,7 @@ a.rz-button {
 .admiral-global-search__empty {
   min-height: 2.5rem;
   padding: 0.5rem 0.75rem;
-  color: var(--rz-base-500);
+  color: var(--rz-text-secondary-color);
   font-size: 1rem;
   line-height: 1.5rem;
 }
@@ -3363,8 +3377,15 @@ a.rz-button {
   width: 100%;
   height: 0.25rem;
   overflow: hidden;
-  background: var(--rz-base-700);
   border-radius: 0.125rem;
+}
+
+.admiral-progress-stepper__track {
+  background: var(--rz-base-700);
+}
+
+.admiral-progress-page__track {
+  background: var(--admiral-color-Neutral_Neutral20, var(--rz-base-700));
 }
 
 .admiral-progress-stepper__value,
@@ -3402,8 +3423,9 @@ a.rz-button {
   justify-content: space-between;
   gap: 0.5rem;
   width: 100%;
+  overflow-wrap: anywhere;
   padding-block-end: 0.5rem;
-  color: var(--rz-base-100);
+  color: var(--admiral-color-Neutral_Neutral90, var(--rz-text-title-color));
   font-size: 0.75rem;
   line-height: 1rem;
 }
@@ -3413,7 +3435,7 @@ a.rz-button {
 }
 
 .admiral-progress-page--error .admiral-progress-page__track > span {
-  background: var(--rz-danger);
+  background: var(--admiral-color-Error_Error60Main, #EA3C3C);
 }
 
 .admiral-progress-header {
@@ -3422,10 +3444,9 @@ a.rz-button {
   inset-block-start: 0;
   inset-inline: 0;
   display: flex;
-  min-width: 8.75rem;
   height: 0.25rem;
   overflow: hidden;
-  background: var(--rz-base-700);
+  background: var(--admiral-color-Neutral_Neutral20, var(--rz-base-700));
   pointer-events: none;
 }
 
@@ -3443,7 +3464,7 @@ a.rz-button {
 }
 
 .admiral-progress-header--error .admiral-progress-header__value {
-  background: var(--rz-danger);
+  background: var(--admiral-color-Error_Error60Main, #EA3C3C);
 }
 
 .rz-form-field {
@@ -3585,7 +3606,7 @@ a.rz-button {
     top: 50%;
     bottom: auto;
     transform: translateY(-50%);
-    color: var(--rz-base-700);
+    color: var(--rz-text-secondary-color);
     box-shadow: none;
 
     &:hover {
@@ -3678,8 +3699,15 @@ a.rz-button {
   color: var(--rz-text-title-color);
 }
 
+.rz-dialog-title,
+.rz-dialog-side-title {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
 .rz-dialog-titlebar-close,
 .rz-dialog-side-titlebar-close {
+  flex-shrink: 0;
   width: 2rem;
   height: 2rem;
   margin-inline-start: 1rem;
@@ -3695,6 +3723,11 @@ a.rz-button {
     outline: 0.125rem solid var(--rz-primary);
     outline-offset: 0.125rem;
   }
+}
+
+.rz-dialog.admiral-dialog {
+  max-height: 90vh;
+  max-height: 90dvh;
 }
 
 body .rz-dialog.admiral-dialog.admiral-dialog--s {
@@ -3853,6 +3886,7 @@ body .rz-dialog.admiral-dialog.admiral-dialog--xl {
   .rz-dialog.admiral-dialog:not(.rz-dialog-confirm):not(.rz-dialog-alert) {
     width: calc(100% - 2rem) !important;
     max-height: 84vh;
+    max-height: 84dvh;
   }
 
   .admiral-dialog .rz-dialog-titlebar {
@@ -4081,7 +4115,7 @@ body .rz-dialog.admiral-dialog.admiral-dialog--xl {
   box-shadow: none;
 }
 
-.admiral-notification-item .admiral-notification-item__close {
+.admiral-notification-item .admiral-notification-item__close.rz-button.rz-variant-text.rz-base {
   position: absolute;
   inset-block-start: 0.625rem;
   inset-inline-end: 0.75rem;
@@ -4091,108 +4125,26 @@ body .rz-dialog.admiral-dialog.admiral-dialog--xl {
   min-height: 2rem;
   padding: 0;
   border-radius: 50%;
-  color: var(--admiral-notification-status-color);
+  color: var(--admiral-color-Neutral_Neutral50, var(--rz-base-400));
   box-shadow: none;
 }
 
-.admiral-notification-item .admiral-notification-item__close:hover {
+.admiral-notification-item .admiral-notification-item__close.rz-button.rz-variant-text.rz-base:hover {
   background: rgba($rz-white, 0.06);
 }
 
-.admiral-notification-item .admiral-notification-item__close:active {
+.admiral-notification-item .admiral-notification-item__close.rz-button.rz-variant-text.rz-base:active {
   background: rgba($rz-white, 0.12);
 }
 
-.admiral-notification-item .admiral-notification-item__close:focus-visible {
+.admiral-notification-item .admiral-notification-item__close.rz-button.rz-variant-text.rz-base:focus-visible {
   border-radius: var(--admiral-radius-small);
   background: transparent;
   outline: 0.125rem solid var(--rz-primary);
   outline-offset: 0.125rem;
 }
 
-.rz-progressbar:has(.rz-progressbar-label) {
-  height: 1.75rem;
-  align-items: flex-end;
-  background-color: transparent;
-
-  &:before {
-    content: '';
-    position: absolute;
-    inset-block-end: 0;
-    inset-inline: 0;
-    height: var(--rz-progressbar-height);
-    border-radius: var(--rz-progressbar-border-radius);
-    background-color: var(--rz-progressbar-background-color);
-  }
-
-  .rz-progressbar-value {
-    inset-block-end: 0;
-    height: var(--rz-progressbar-height);
-  }
-
-  .rz-progressbar-label {
-    inset-block-start: 0;
-    margin-top: 0;
-    color: var(--rz-text-title-color);
-    font-size: var(--rz-progressbar-font-size);
-    line-height: 1rem;
-    text-align: start;
-  }
-
-  .rz-progressbar-label-value {
-    display: none;
-  }
-}
-
-@keyframes rz-admiral-skeleton-pulse {
-  0%, 100% {
-    background-color: var(--rz-skeleton-background-color);
-    border-color: var(--rz-skeleton-background-color);
-  }
-  50% {
-    background-color: var(--rz-skeleton-animation-color);
-    border-color: var(--rz-skeleton-animation-color);
-  }
-}
-
-.rz-skeleton:not(.rz-skeleton-wave) {
-  animation: rz-admiral-skeleton-pulse var(--rz-skeleton-animation-duration) ease infinite;
-}
-
 // Navigation
-
-.rz-breadcrumb {
-  gap: 0;
-  color: #82868B;
-  font-size: 1rem;
-  line-height: 1.5rem;
-
-  .rz-link {
-    color: #82868B;
-    text-decoration: none;
-
-    &:hover {
-      color: #5290FF;
-      text-decoration: none;
-    }
-  }
-
-  .rz-breadcrumb-item:last-child .rz-link,
-  .rz-breadcrumb-item:last-child {
-    color: #E3E5E7;
-  }
-}
-
-.rz-breadcrumb-item + .rz-breadcrumb-item::before {
-  content: '';
-  width: 1.25rem;
-  height: 1.25rem;
-  margin-inline-start: 0.25rem;
-  padding: 0;
-  background-color: #82868B;
-  -webkit-mask: url('../../Radzen.Admiral.Icons/admiral-icons/system/chevron-right-outline.svg') center / contain no-repeat;
-  mask: url('../../Radzen.Admiral.Icons/admiral-icons/system/chevron-right-outline.svg') center / contain no-repeat;
-}
 
 .rz-context-menu .rz-menu:not(.rz-profile-menu),
 .rz-context-menu .rz-navigation-menu {
@@ -4264,7 +4216,7 @@ body .rz-dialog.admiral-dialog.admiral-dialog--xl {
   scrollbar-gutter: stable;
 }
 
-body:has(.rz-dialog.rz-open) .rz-body,
+body:has(.rz-dialog.rz-open) .rz-body:not(:where(.rz-dialog *)),
 body:has(.admiral-drawer-backdrop--modal) .rz-body {
   overflow: hidden;
 }
@@ -4273,11 +4225,11 @@ body:has(.admiral-drawer-backdrop--modal) .rz-body {
   transform: none;
 }
 
-// Radzen's mobile 100vw rule is intended for the root layout. Nested layouts
-// must stay constrained by their parent container.
+// Radzen's mobile 100vw rule is intended for the root layout. Layouts inside
+// another layout or modal must stay constrained by their parent container.
 
 @media (max-width: 768px) {
-  .rz-layout .rz-layout:not(:has(> .rz-sidebar:nth-of-type(2))) {
+  :is(.rz-layout, .rz-dialog) .rz-layout:not(:has(> .rz-sidebar:nth-of-type(2))) {
     > .rz-header,
     > .rz-footer,
     > .rz-body {
@@ -4871,19 +4823,19 @@ body:has(.admiral-drawer-backdrop--modal) .rz-body {
   --admiral-tab-line-height: 1.5rem;
   --admiral-tab-icon-size: 1.5rem;
 
-  > .rz-tabview-nav {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 0;
+  &:not(.rz-tabview-overflow-wrap, .rz-tabview-overflow-scroll, .rz-tabview-overflow-collapse) > .rz-tabview-nav {
     overflow-x: auto;
-    border: 0;
-    box-shadow: none;
     scrollbar-width: none;
 
     &::-webkit-scrollbar {
-      width: 0;
-      height: 0;
+      display: none;
     }
+  }
+
+  > .rz-tabview-nav {
+    gap: 0;
+    border: 0;
+    box-shadow: none;
 
     > li {
       flex: 0 0 auto;
@@ -4947,10 +4899,27 @@ body:has(.admiral-drawer-backdrop--modal) .rz-body {
 
       &.rz-state-disabled {
         color: #515357;
-        cursor: not-allowed;
+        opacity: 1;
+
+        > button {
+          cursor: not-allowed;
+        }
       }
 
       > button:focus-visible {
+        outline: 0.125rem solid var(--rz-primary);
+        outline-offset: -0.125rem;
+      }
+    }
+  }
+
+  &.rz-tabview-overflow-scroll > .rz-tabview-nav:focus-visible:has(> li.rz-state-focused:not(.rz-state-disabled)) {
+    outline: none;
+
+    > li.rz-state-focused:not(.rz-state-disabled) {
+      outline: none;
+
+      > button {
         outline: 0.125rem solid var(--rz-primary);
         outline-offset: -0.125rem;
       }
@@ -4967,7 +4936,7 @@ body:has(.admiral-drawer-backdrop--modal) .rz-body {
 
   &.admiral-tabs--fill > .rz-tabview-nav > li {
     flex: 1 1 0;
-    min-width: 0;
+    min-inline-size: max-content;
 
     > button {
       justify-content: center;
@@ -4984,239 +4953,11 @@ body:has(.admiral-drawer-backdrop--modal) .rz-body {
   }
 }
 
-.rz-badge.admiral-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 1.25rem;
-  min-height: 1.25rem;
-  padding: 0 0.375rem;
-  border: 0;
-  border-radius: 0.625rem;
-  background: rgba($rz-white, 0.08);
-  color: #E3E5E7;
-  font-size: 0.875rem;
-  font-weight: 400;
-  line-height: 1.25rem;
-  user-select: none;
+@import 'admiral-badges';
 
-  &.admiral-badge--s {
-    height: 1rem;
-    min-height: 1rem;
-    padding-inline: 0.3125rem;
-    border-radius: 0.5rem;
-    font-size: 0.75rem;
-    line-height: 1rem;
-  }
+@import 'admiral-chips';
 
-  &.rz-badge-primary,
-  &.rz-badge-info { background: #3984FF; color: #FFFFFF; }
-  &.rz-badge-warning { background: #EF5018; color: #FFFFFF; }
-  &.rz-badge-success { background: #16913F; color: #FFFFFF; }
-  &.rz-badge-danger { background: #EA3C3C; color: #FFFFFF; }
-  &.rz-badge-secondary,
-  &.admiral-badge--grey { background: #82868B; color: #FFFFFF; }
-  &.rz-badge-dark,
-  &.admiral-badge--dark { background: #C9CACD; color: #1B1C1D; }
-  &.admiral-badge--inactive { background: rgba($rz-white, 0.08); color: #82868B; }
-  &.admiral-badge--disabled { background: rgba($rz-white, 0.08); color: #515357; }
-  &.admiral-badge--white { background: #1B1C1D; color: #E3E5E7; }
-  &.admiral-badge--white-blue { background: #FFFFFF; color: #3984FF; }
-}
-
-.admiral-badge-dot {
-  display: inline-block;
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 50%;
-  background: #82868B;
-
-  &.admiral-badge-dot--l { width: 0.75rem; height: 0.75rem; }
-  &.admiral-badge-dot--s { width: 0.5rem; height: 0.5rem; }
-  &.admiral-badge-dot--xs { width: 0.375rem; height: 0.375rem; }
-  &.admiral-badge-dot--info { background: #3984FF; }
-  &.admiral-badge-dot--error { background: #EA3C3C; }
-  &.admiral-badge-dot--success { background: #16913F; }
-  &.admiral-badge-dot--warning { background: #EF5018; }
-  &.admiral-badge-dot--attention { background: #FFC400; }
-}
-
-.rz-chip.admiral-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  max-width: 11.875rem;
-  height: 2rem;
-  min-height: 2rem;
-  padding: 0.3125rem 0.6875rem;
-  border: var(--rz-border-width) solid #3984FF;
-  border-radius: 1rem;
-  background: transparent;
-  color: #3984FF;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  user-select: none;
-
-  .rz-chip-text {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .rz-chip-icon {
-    width: 1.25rem;
-    height: 1.25rem;
-    margin: 0;
-    font-size: 1.25rem;
-    line-height: 1.25rem;
-  }
-
-  > .rz-button {
-    width: 1.25rem;
-    min-width: 1.25rem;
-    height: 1.25rem;
-    min-height: 1.25rem;
-    margin-inline-start: 0;
-    padding: 0;
-    color: currentColor;
-  }
-
-  > .rz-button .rzi {
-    width: 1.25rem;
-    height: 1.25rem;
-    background-color: currentColor;
-    font-size: 0;
-    -webkit-mask: url('../../Radzen.Admiral.Icons/admiral-icons/service/close-outline.svg') center / 1.25rem 1.25rem no-repeat;
-    mask: url('../../Radzen.Admiral.Icons/admiral-icons/service/close-outline.svg') center / 1.25rem 1.25rem no-repeat;
-  }
-
-  &.rz-variant-filled {
-    padding: 0.375rem 0.75rem;
-    border: 0;
-    background: rgba($rz-white, 0.08);
-    color: #E3E5E7;
-
-    &:hover:not(.rz-state-disabled, .rz-chip-selected) { background: rgba($rz-white, 0.12); }
-    &:active:not(.rz-state-disabled, .rz-chip-selected) { background: rgba($rz-white, 0.16); }
-  }
-
-  &.rz-variant-outlined:hover:not(.rz-state-disabled, .rz-chip-selected) { background: rgba($rz-white, 0.06); }
-  &.rz-variant-outlined:active:not(.rz-state-disabled, .rz-chip-selected) { background: rgba($rz-white, 0.12); }
-
-  &.rz-chip-selected {
-    border-color: #3984FF;
-    background: #3984FF;
-    color: #FFFFFF;
-
-    &:hover { border-color: #5290FF; background: #5290FF; }
-    &:active { border-color: #689FFF; background: #689FFF; }
-  }
-
-  &.rz-state-disabled {
-    border-color: #515357;
-    color: #515357;
-    cursor: not-allowed;
-    opacity: 1;
-
-    &.rz-chip-selected {
-      border-color: #515357;
-      background: #515357;
-      color: #FFFFFF;
-    }
-  }
-
-  &:focus-visible { outline: 0.125rem solid var(--rz-primary); outline-offset: 0.1875rem; }
-
-  &.rz-chip-sm,
-  &.admiral-chip--s {
-    height: 1.5rem;
-    min-height: 1.5rem;
-    padding: 0.1875rem 0.4375rem;
-    font-size: 0.75rem;
-    line-height: 1rem;
-
-    &.rz-variant-filled { padding: 0.25rem 0.5rem; }
-
-    .rz-chip-icon,
-    > .rz-button,
-    > .rz-button .rzi {
-      width: 1rem;
-      min-width: 1rem;
-      height: 1rem;
-      min-height: 1rem;
-      font-size: 1rem;
-      line-height: 1rem;
-      -webkit-mask-size: 1rem 1rem;
-      mask-size: 1rem 1rem;
-    }
-
-    > .rz-button .rzi { font-size: 0; }
-  }
-}
-
-.admiral-tag {
-  --admiral-tag-status: #82868B;
-  --admiral-tag-background: rgba(255, 255, 255, 0.08);
-  --admiral-tag-border: transparent;
-  position: relative;
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  max-width: 100%;
-  height: 1.5rem;
-  padding: 0.1875rem 0.4375rem;
-  border: var(--rz-border-width) solid var(--admiral-tag-border);
-  border-radius: var(--rz-border-radius-1);
-  background: var(--admiral-tag-background);
-  color: #E3E5E7;
-  font: inherit;
-  font-size: 0.75rem;
-  line-height: 1rem;
-
-  &.admiral-tag--s { height: 1.25rem; padding: 0.0625rem 0.3125rem; }
-  &.admiral-tag--success { --admiral-tag-status: #16913F; }
-  &.admiral-tag--primary { --admiral-tag-status: #3984FF; }
-  &.admiral-tag--danger { --admiral-tag-status: #EA3C3C; }
-  &.admiral-tag--warning { --admiral-tag-status: #EF5018; }
-
-  &.admiral-tag--background.admiral-tag--success { --admiral-tag-background: #1F2024; --admiral-tag-border: #0C7431; }
-  &.admiral-tag--background.admiral-tag--primary { --admiral-tag-background: #1F2024; --admiral-tag-border: #0062FF; }
-  &.admiral-tag--background.admiral-tag--danger { --admiral-tag-background: #1F2024; --admiral-tag-border: #D92020; }
-  &.admiral-tag--background.admiral-tag--warning { --admiral-tag-background: #1F2024; --admiral-tag-border: #BC3B0D; }
-  &.admiral-tag--background.admiral-tag--neutral { --admiral-tag-border: #5F6166; }
-  &.admiral-tag--borderless { --admiral-tag-border: transparent; }
-}
-
-.admiral-tag__dot {
-  flex: 0 0 auto;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--admiral-tag-status);
-}
-
-.admiral-tag__icon {
-  flex: 0 0 auto;
-  width: 1rem;
-  height: 1rem;
-  color: #82868B;
-  font-size: 1rem;
-  line-height: 1rem;
-}
-
-.admiral-tag__text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-button.admiral-tag--clickable { cursor: pointer; }
-button.admiral-tag--clickable:hover:not(:disabled) { background: rgba($rz-white, 0.12); }
-button.admiral-tag--clickable:focus-visible { outline: 0.125rem solid var(--rz-primary); outline-offset: 0.125rem; }
-.admiral-tag--disabled { color: #515357; cursor: not-allowed; opacity: 1; }
+@import 'admiral-tags';
 
 .rz-steps {
   gap: 1rem;
@@ -5249,11 +4990,11 @@ button.admiral-tag--clickable:focus-visible { outline: 0.125rem solid var(--rz-p
       background-color: var(--rz-base-200);
     }
 
-    &:has(~ .rz-steps-current)::after {
+    &:not(.rz-state-disabled):has(~ .rz-steps-current)::after {
       background-color: var(--rz-primary);
     }
 
-    &:has(~ .rz-steps-current) {
+    &:not(.rz-state-disabled):has(~ .rz-steps-current) {
       .rz-steps-number {
         background: var(--rz-primary);
         color: var(--rz-white);
@@ -5276,6 +5017,10 @@ button.admiral-tag--clickable:focus-visible { outline: 0.125rem solid var(--rz-p
     color: var(--rz-text-title-color);
     line-height: 1.25rem;
     margin-inline: 0;
+  }
+
+  .rz-steps-item.rz-state-disabled .rz-steps-title {
+    color: var(--rz-text-disabled-color);
   }
 
   .rz-widget-content {
@@ -5790,10 +5535,12 @@ ul.rz-profile-menu {
   }
 }
 
-.rz-link-disabled {
+.rz-link.rz-link-disabled {
   color: var(--rz-text-disabled-color);
   cursor: default;
   text-decoration: none;
+
+  .rz-link-text { text-decoration: none; }
 }
 
 .rz-ripple {
@@ -5956,3 +5703,4 @@ ul.rz-profile-menu {
 @import 'admiral-image-viewer';
 @import 'admiral-surfaces';
 @import 'admiral-data-grid';
+@import 'admiral-group-actions-pane';

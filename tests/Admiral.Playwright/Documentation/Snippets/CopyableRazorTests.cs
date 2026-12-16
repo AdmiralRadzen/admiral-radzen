@@ -20,16 +20,13 @@ public sealed class CopyableRazorTests : BrowserTest
 
         // Arrange: prepare an isolated package consumer for compilation.
         var compiler = await SnippetCompiler.CreateAsync();
-        var results = new List<SnippetCompilation>();
         var limit = int.TryParse(Environment.GetEnvironmentVariable("SNIPPET_LIMIT"), out var value) ? value : 0;
         var snippets = limit > 0 ? inventory.Snippets.Take(limit) : inventory.Snippets;
 
         // Act: compile every selected snippet against the packaged components.
-        foreach (var snippet in snippets)
+        var results = await compiler.CompileBatchAsync(snippets);
+        foreach (var result in results)
         {
-            var result = await compiler.CompileAsync(snippet);
-
-            results.Add(result);
             TestContext.Progress.WriteLine($"{result.Id}: {result.Status}");
         }
 

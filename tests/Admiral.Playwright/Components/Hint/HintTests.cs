@@ -5,6 +5,20 @@ namespace Admiral.Playwright.Components.Hint;
 [Category("Hint")]
 public sealed class HintTests : GalleryTest
 {
+    [TestCase("admiral")]
+    [TestCase("admiral-dark")]
+    public async Task EnglishTriggersAndCloseButtonsAreNamedInBothExamplesAsync(string theme)
+    {
+        await StartPageAsync(theme, "en");
+        await new Admiral.Playwright.Pages.GalleryPage(Page).NavigateAsync("/components/hint");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Open Hint", Exact = true }).PressAsync("Enter");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Close Hint", Exact = true }).ClickAsync();
+        await Page.Locator("[data-doc-tab=theme]").ClickAsync();
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Open Radzen Hint" }).PressAsync("Enter");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Close Radzen Hint" }).ClickAsync();
+        await Assertions.Expect(Page.GetByRole(AriaRole.Dialog)).ToHaveCountAsync(0);
+    }
+
     [TestCase("admiral", TestName = "Hint: Click: Enter/Space, focus trap, Escape restoration and callbacks / admiral")]
     [TestCase("admiral-dark", TestName = "Hint: Click: Enter/Space, focus trap, Escape restoration and callbacks / admiral-dark")]
     public async Task ClickEnterSpaceFocusTrapEscapeRestorationAndCallbacksAsync(string theme)

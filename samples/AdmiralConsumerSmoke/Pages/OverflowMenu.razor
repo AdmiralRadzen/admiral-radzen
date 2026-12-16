@@ -1,0 +1,30 @@
+@page "/components/overflow-menu"
+<PageTitle>Admiral OverflowMenu</PageTitle>
+<div class="admiral-component-page">
+    <AdmiralGalleryPageHeader Title="OverflowMenu" Description="@T("Компактное меню дополнительных действий с круговой подсветкой.", "A compact additional-actions menu with a circular highlight.")"
+        SourceUrl="https://admiralds.github.io/react-ui/?path=/docs/admiral-2-1-overflowmenu--docs" />
+    <ComponentDocTabs @bind-Value="tab" />
+    @if (tab == ComponentDocTabs.Api)
+    {
+        <ApiReference Title="AdmiralOverflowMenu" Rows="@Rows" />
+    }
+    else
+    {
+        <MenuActionPlayground Kind="Overflow" ThemeOnly="@(tab == ComponentDocTabs.Theme)" @key="tab" />
+        <p>@T("Admiral использует компактный IconPlacement: S — иконка 16 px и место 24 px; M — 20/32 px; L — 24/36 px. Старое значение XL оставлено как L. Это другие размеры, чем у IconButton. Прямой RadzenSplitButton сохраняет две кнопки и собственную геометрию.",
+            "Admiral uses compact IconPlacement geometry: S has a 16 px icon in a 24 px slot; M 20/32 px; L 24/36 px. The existing XL value aliases L. These differ from IconButton sizes. Direct RadzenSplitButton keeps its two buttons and native geometry.")</p>
+    }
+    <a href="components/menu">Menu / MenuButton</a>
+</div>
+@code {
+    private string tab = ComponentDocTabs.Admiral;
+    private static string T(string ru, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? ru : en;
+    private static readonly IReadOnlyList<ApiReference.Entry> Rows = [
+        new("AriaLabel", "string; More actions", "Accessible name of the icon button and menu."),
+        new("Icon", "string; admiral:system/more-horizontal-outline", "Use more-vertical-outline for the vertical orientation."),
+        new("Dimension", "AdmiralButtonDimension; M", "Compact S/M/L IconPlacement geometry; XL aliases L."),
+        new("Appearance", "AdmiralIconButtonAppearance; Secondary", "Primary, Secondary or Danger icon color."),
+        new("Disabled", "bool; false", "Blocks activation and closes an open menu."),
+        new("MenuClass / ChildContent", "string? / RenderFragment?", "Menu class and AdmiralMenuItem children. Nested submenus are not supported.")
+    ];
+}

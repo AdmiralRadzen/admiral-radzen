@@ -6,14 +6,23 @@
                       Disabled="@Disabled"
                       DateFormat="@DateFormat"
                       Placeholder=" "
-                      ShowButtonBar="@ShowButtonBar"
                       Min="@Min"
                       Max="@Max"
                       Culture="@Culture"
                       DateRender="RenderDate"
                       ToggleAriaLabel="@ToggleAriaLabel"
                       PopupAriaLabel="@PopupAriaLabel"
-                      InputAttributes="@InputAttributes" />
+                      InputAttributes="@InputAttributes">
+        <FooterTemplate>
+            @if (ShowButtonBar)
+            {
+                <RadzenButton ButtonType="ButtonType.Button" Variant="Variant.Text"
+                              Text="@((Culture ?? System.Globalization.CultureInfo.CurrentUICulture).TwoLetterISOLanguageName == "ru" ? "Очистить" : "Clear")"
+                              Disabled="@(Disabled || (!Start.HasValue && !End.HasValue))"
+                              Click="@(() => SetRangeAsync(null, null))" />
+            }
+        </FooterTemplate>
+    </RadzenDatePicker>
     <input class="admiral-date-range-picker__input"
            value="@inputValue"
            placeholder="@Placeholder"

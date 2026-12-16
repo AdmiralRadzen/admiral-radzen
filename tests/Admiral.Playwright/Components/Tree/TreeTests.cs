@@ -5,6 +5,40 @@ namespace Admiral.Playwright.Components.Tree;
 [Category("Tree")]
 public sealed class TreeTests : GalleryTest
 {
+    [TestCase("admiral")]
+    [TestCase("admiral-dark")]
+    public async Task ExternalCollapseMovesFocusToTheClosestVisibleParentAsync(string theme)
+    {
+        await StartPageAsync(theme, "ru");
+        var tree = new TreePage(Page);
+        await tree.InitializeAsync();
+        await tree.GetRow("month").FocusAsync();
+        await tree.WaitForRowAttributeAsync("month", "tabindex", "0");
+        await Page.GetByTestId("collapse-reports").EvaluateAsync("button => button.click()");
+        await Assertions.Expect(tree.GetRow("month")).ToHaveCountAsync(0);
+        await tree.WaitForFocusAsync("reports");
+        await tree.WaitForRowAttributeAsync("reports", "tabindex", "0");
+        await Page.Keyboard.PressAsync("ArrowDown");
+        await tree.WaitForFocusAsync("notes");
+    }
+
+    [TestCase("admiral")]
+    [TestCase("admiral-dark")]
+    public async Task DisablingTreeRemovesItsTabStopAndReenablingRestoresOneTabStopAsync(string theme)
+    {
+        await StartPageAsync(theme, "ru");
+        var tree = new TreePage(Page);
+        await tree.InitializeAsync();
+        var tabbableRows = tree.Tree.Locator("[role=treeitem][tabindex='0']");
+        await Assertions.Expect(tabbableRows).ToHaveCountAsync(1);
+        await tree.SetToggleAsync("Disabled");
+        await Assertions.Expect(tree.Tree).ToHaveAttributeAsync("aria-disabled", "true");
+        await Assertions.Expect(tree.Tree).ToHaveAttributeAsync("tabindex", "-1");
+        await Assertions.Expect(tabbableRows).ToHaveCountAsync(0);
+        await tree.SetToggleAsync("Disabled", false);
+        await Assertions.Expect(tabbableRows).ToHaveCountAsync(1);
+    }
+
     [TestCase("admiral", TestName = "Tree: M/S geometry, hierarchy metadata, icons and wrapping / admiral")]
     [TestCase("admiral-dark", TestName = "Tree: M/S geometry, hierarchy metadata, icons and wrapping / admiral-dark")]
     public async Task MSGeometryHierarchyMetadataIconsAndWrappingAsync(string theme)

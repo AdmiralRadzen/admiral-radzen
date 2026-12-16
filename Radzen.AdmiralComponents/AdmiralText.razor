@@ -24,7 +24,7 @@
     private string CssClass => string.Join(' ', new[]
     {
         "admiral-text", $"admiral-text--{Typography.ToString().ToLowerInvariant()}",
-        Skeleton ? "rz-skeleton admiral-text--skeleton" : null, Class
+        Skeleton ? "rz-skeleton rz-skeleton-pulse admiral-text--skeleton" : null, Class
     }.Where(value => !string.IsNullOrWhiteSpace(value)));
 
     private string CssStyle => string.Join(' ', new[]

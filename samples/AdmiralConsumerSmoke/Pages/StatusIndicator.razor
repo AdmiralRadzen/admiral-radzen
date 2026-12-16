@@ -8,32 +8,39 @@
     @if (tab == ComponentDocTabs.Api)
     {
         <section class="admiral-component-page__section"><h2>@SmokeL["Usage"]</h2>
-            <p>@T("StatusIndicator только отображает состояние и не имеет callback изменения. Передавайте новые Text или Appearance из состояния приложения. Иконку загружает пакет Admiral Icons.", "StatusIndicator is presentational and exposes no change callback. Supply updated Text or Appearance from application state. Its icon uses the packaged Admiral icon adapter.")</p>
+            <p>@T("Обновляйте Text и Appearance из состояния приложения. Для иконок с префиксом admiral: подключите пакет Admiral Icons.", "Update Text and Appearance from application state. Add Admiral Icons to use icon names with the admiral: prefix.")</p>
             <CopyableRazorExample Code="@AdmiralCode" Title="Razor · Admiral API" />
             <ApiReference Title="AdmiralStatusIndicator" Rows="@Rows" />
         </section>
     }
     else if (tab == ComponentDocTabs.Theme)
     {
-        <section class="admiral-component-page__section"><h2>Radzen + Admiral theme</h2>
-            <p>@T("RadzenBadge может показать короткую метку с цветами темы, но не реализует контракт расположения иконки и вариантов StatusIndicator.", "RadzenBadge can display a short state label with theme colors, but it does not implement StatusIndicator's icon position or appearance contract.")</p>
-            <div class="admiral-component-playground"><div class="admiral-component-playground__preview"><RadzenBadge Text="@text" /><span role="status">@text</span></div>
-                <div class="admiral-component-controls"><label><span>@SmokeL["Text"]</span><input @bind="text" /></label></div></div>
-            <CopyableRazorExample Code="@DirectCode" Title="Razor · direct Radzen" />
+        <section class="admiral-component-page__section"><h2>RadzenIcon + Admiral</h2>
+            <div class="admiral-component-playground" data-testid="status-indicator-radzen-demo">
+                <div class="admiral-component-playground__preview">
+                    <div class="admiral-status-indicator admiral-status-indicator--s admiral-status-indicator--success" role="status">
+                        <span class="admiral-status-indicator__text">@text</span>
+                        <RadzenIcon Icon="check" class="admiral-status-indicator__icon" aria-hidden="true" />
+                    </div>
+                </div>
+                <div class="admiral-component-controls">
+                    <label><span>@SmokeL["Text"]</span><input @bind="text" /></label>
+                </div>
+            </div>
+            <CopyableRazorExample Code="@DirectCode" Title="Razor · RadzenIcon" />
         </section>
     }
     else
     {
         <section class="admiral-component-page__section"><h2>@SmokeL["Playground"]</h2>
             <div class="admiral-component-playground" data-testid="status-indicator-admiral-demo"><div class="admiral-component-playground__preview">
-                <AdmiralStatusIndicator Text="@text" Size="@size" Appearance="@appearance" Icon="@(withIcon ? "admiral:system/check-outline" : null)" IconAtEnd="@iconAtEnd" />
-                <span class="admiral-component-page__result" role="status">@text · @appearance</span>
+                <AdmiralStatusIndicator Text="@text" Size="@size" Appearance="@appearance" Icon="@(withIcon ? "admiral:service/check-outline" : null)" IconAtEnd="@iconAtEnd" />
             </div><div class="admiral-component-controls">
                 <label><span>@SmokeL["Text"]</span><input @bind="text" /></label>
                 <label><span>@SmokeL["Size"]</span><select @bind="size">@foreach (var option in Enum.GetValues<AdmiralStatusIndicatorSize>()) { <option value="@option">@option</option> }</select></label>
                 <label><span>@SmokeL["Appearance"]</span><select @bind="appearance">@foreach (var option in Enum.GetValues<AdmiralStatusIndicatorAppearance>()) { <option value="@option">@option</option> }</select></label>
-                <label class="admiral-component-controls__check"><input type="checkbox" @bind="withIcon" /> Icon</label>
-                <label class="admiral-component-controls__check"><input type="checkbox" @bind="iconAtEnd" /> IconAtEnd</label>
+                <label class="admiral-component-controls__check"><input type="checkbox" @bind="withIcon" /> @T("Показать иконку", "Show icon")</label>
+                <label class="admiral-component-controls__check"><input type="checkbox" @bind="iconAtEnd" disabled="@(!withIcon)" /> @T("Иконка в конце", "Icon at end")</label>
             </div></div>
             <CopyableRazorExample Code="@AdmiralCode" Title="Razor · Admiral API" />
         </section>
@@ -47,16 +54,19 @@
     private AdmiralStatusIndicatorAppearance appearance;
     private bool withIcon = true, iconAtEnd;
     private const string AdmiralCode = """
-        <AdmiralStatusIndicator Text="Ready" Icon="admiral:system/check-outline"
+        <AdmiralStatusIndicator Text="Ready" Icon="admiral:service/check-outline"
                                 Size="AdmiralStatusIndicatorSize.Medium" />
         """;
     private const string DirectCode = """
-        <RadzenBadge Text="Ready" />
+        <div class="admiral-status-indicator admiral-status-indicator--s admiral-status-indicator--success" role="status">
+            <span class="admiral-status-indicator__text">Ready</span>
+            <RadzenIcon Icon="check" class="admiral-status-indicator__icon" aria-hidden="true" />
+        </div>
         """;
-    private static readonly IReadOnlyList<ApiReference.Entry> Rows =
+    private static IReadOnlyList<ApiReference.Entry> Rows =>
     [
-        new("Text", "string; required", "Visible status label."),
-        new("Icon / IconAtEnd", "string? / bool; null / false", "Optional Radzen icon name and its position."),
-        new("Size / Appearance", "AdmiralStatusIndicatorSize / AdmiralStatusIndicatorAppearance", "Visual size and semantic color appearance.")
+        new("Text", "string", T("Текст статуса.", "Visible status label.")),
+        new("Icon / IconAtEnd", "string? / bool", T("Имя иконки и её размещение после текста.", "Optional icon name and placement after the label.")),
+        new("Size / Appearance", "AdmiralStatusIndicatorSize / AdmiralStatusIndicatorAppearance", T("Размер и вариант цвета.", "Size and semantic color appearance."))
     ];
 }

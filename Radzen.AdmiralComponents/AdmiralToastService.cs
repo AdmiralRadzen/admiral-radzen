@@ -26,18 +26,20 @@ public sealed class AdmiralToastService : IDisposable
     {
         ArgumentNullException.ThrowIfNull(options);
         var id = Guid.NewGuid();
-        CancellationTokenSource? cancellation = null;
+        var duration = options.AutoDeleteTime.GetValueOrDefault();
+        CancellationToken cancellation = default;
         lock (sync)
         {
             entries.Insert(0, new AdmiralToastEntry(id, options));
-            if (options.AutoDeleteTime is { } duration && duration > TimeSpan.Zero)
+            if (duration > TimeSpan.Zero)
             {
-                cancellation = new CancellationTokenSource();
-                timers[id] = cancellation;
+                var timer = new CancellationTokenSource();
+                timers[id] = timer;
+                cancellation = timer.Token;
             }
         }
         Changed?.Invoke();
-        if (cancellation is not null) _ = RemoveAfterAsync(id, options.AutoDeleteTime!.Value, cancellation.Token);
+        if (cancellation.CanBeCanceled) _ = RemoveAfterAsync(id, duration, cancellation);
         return id;
     }
 

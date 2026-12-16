@@ -69,6 +69,9 @@ public sealed class ConsumerTests : BrowserTest
         // Assert
         await page.GetByText("Query: package works", new PageGetByTextOptions { Exact = true }).WaitForAsync();
 
+        await page.GetByRole(AriaRole.Button, new() { Name = "Clear toast during notification" }).ClickAsync();
+        await Assertions.Expect(page.GetByTestId("toast-result")).ToHaveTextAsync("Active notifications: 0");
+
         // Act: switch back to the light theme.
         await page.Locator("[data-testid=\"theme-toggle\"]").ClickAsync();
 
@@ -130,39 +133,31 @@ public sealed class ConsumerTests : BrowserTest
 
             var size = page.Locator(".admiral-pagination-one__page-size .rz-dropdown");
 
-            // Act
-            await size.FocusAsync();
-            await page.Keyboard.PressAsync("Enter");
+            async Task SelectPageSizeTwentyAsync()
+            {
+                await size.PressAsync("Enter");
+                var popup = page.Locator(".rz-dropdown-panel:visible");
+                await Assertions.Expect(popup).ToBeVisibleAsync();
+                await page.Keyboard.PressAsync("ArrowDown");
+                await Assertions.Expect(popup.Locator(".rz-state-highlight")).ToHaveTextAsync("20");
+                await page.Keyboard.PressAsync("Space");
+                await Assertions.Expect(model).ToHaveTextAsync("Page: 1 · PageSize: 20 · PageChanged: 1 · PageSizeChanged: 1");
+                await Assertions.Expect(popup).ToHaveCountAsync(0);
+            }
 
-            // Assert
-            await page.Locator(".rz-dropdown-panel:visible").WaitForAsync();
+            await SelectPageSizeTwentyAsync();
 
-            // Act
-            await page.Keyboard.PressAsync("ArrowDown");
+            var largePager = page.GetByRole(AriaRole.Navigation, new() { Name = "Large result set" });
+            await Assertions.Expect(largePager.Locator(".admiral-pagination-one__range"))
+                .ToHaveTextAsync("1500000001–2147483647 of 2147483647");
 
-            // Assert
-            await page.WaitForFunctionAsync(
-                """
-                () =>
-                  [...document.querySelectorAll('.rz-dropdown-panel')]
-                    .filter((panel) => panel.getBoundingClientRect().width > 0)
-                    .some((panel) => panel.querySelector('.rz-state-highlight')?.textContent?.trim() === '20')
-                """);
-
-            // Act
-            await page.Keyboard.PressAsync("Space");
-
-            // Assert
-            await page.WaitForFunctionAsync(
-                """
-                () =>
-                  document.querySelector('[data-testid="pagination-model"]')?.textContent?.includes('PageSize: 20')
-                """);
-
-            Assert.That(
-                (await model.InnerTextAsync()).Trim(),
-                Is.EqualTo("Page: 1 · PageSize: 20 · PageChanged: 1 · PageSizeChanged: 1"),
-                $"{theme}: changing size from 10 to 20 resets page with one callback");
+            await page.GetByRole(AriaRole.Button, new() { Name = "Clear results" }).ClickAsync();
+            var pager = page.GetByRole(AriaRole.Navigation, new() { Name = "Pagination reset regression" });
+            await Assertions.Expect(pager.Locator(".admiral-pagination-one__range")).ToHaveTextAsync("0–0 of 0");
+            await Assertions.Expect(pager.GetByRole(AriaRole.Button)).ToHaveCountAsync(2);
+            await Assertions.Expect(pager.GetByRole(AriaRole.Button, new() { Name = "Next page" })).ToBeDisabledAsync();
+            await Assertions.Expect(pager.GetByRole(AriaRole.Button, new() { Name = "Previous page" })).ToBeDisabledAsync();
+            await SelectPageSizeTwentyAsync();
         }
 
         // Arrange: retain direct-control colors for the light/dark comparison.

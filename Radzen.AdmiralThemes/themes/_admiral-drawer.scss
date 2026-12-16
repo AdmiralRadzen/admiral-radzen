@@ -189,6 +189,7 @@ body:has(.admiral-drawer-backdrop--modal) {
 @media (prefers-reduced-motion: reduce) {
   .admiral-drawer {
     animation: none;
+    transition: none;
   }
 
   .admiral-drawer--closing {

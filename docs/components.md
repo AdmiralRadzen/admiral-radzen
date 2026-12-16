@@ -7,7 +7,7 @@
 ## Подключение
 
 ```xml
-<PackageReference Include="AdmiralRadzen.Components" Version="2.1.0" />
+<PackageReference Include="AdmiralRadzen.Components" Version="2.2.0" />
 ```
 
 Пакет уже зависит от `Radzen.Blazor`, `AdmiralRadzen.Icons` и
@@ -110,7 +110,7 @@ builder.Services.AddAdmiralComponents();
 | `AdmiralLayoutHeader` | Шапка layout со встроенным управлением мобильным и desktop-меню |
 | `AdmiralSideMenu` / `AdmiralSideMenuItem` | Рекурсивное меню с вложенностью, активной веткой и icons-only режимом |
 | `AdmiralMenu` / `AdmiralMenuItem` | Декларативное popup-меню с иконками, описанием, checkbox, shortcut и состояниями |
-| `AdmiralMenuButton` / `AdmiralOverflowMenu` | Меню с обычной кнопкой или компактной кнопкой-иконкой |
+| `AdmiralMenuButton` / `AdmiralOverflowMenu` | Меню с обычной кнопкой или компактной кнопкой-иконкой; MenuButton поддерживает Disabled, Loading и Skeleton |
 | `AdmiralMultiButton` / `AdmiralTextButtonMenu` / `AdmiralTagMenu` | Специализированные Admiral-триггеры поверх общего меню |
 | `AdmiralNotificationItem` | Статусное уведомление с заголовком, действиями и закрытием |
 | `AdmiralPaginationOne` | Полная или компактная пагинация с диапазоном, размером страницы и выбором страницы |
@@ -122,6 +122,17 @@ builder.Services.AddAdmiralComponents();
 | `AdmiralStatusIndicator` | Текстовый статус M/S с иконкой слева или справа |
 | `AdmiralTag` | Статическая или интерактивная статусная метка M/S |
 | `AdmiralUploadStatus` | Состояние загрузки отдельного файла |
+
+`AdmiralOverflowMenu` использует размеры IconPlacement: S — иконка 16 px с
+отступами 4 px (место 24 px), M — 20/6/32 px, L — 24/6/36 px.
+Значение XL сохранено как синоним L; размеры полноразмерного IconButton к нему
+не применяются. Для вертикального многоточия передайте
+`Icon="admiral:system/more-vertical-outline"`.
+
+`AdmiralGroupActionsPane.SettingsButtonsDisabled` блокирует кнопки колонок и
+настроек и закрывает открытый выбор колонок. Поиск и действия управляются
+независимо. В выборе колонок доступны подписи checkbox-ов, Tab/Space и закрытие
+по Escape с возвратом фокуса на кнопку.
 
 ## Базовые примеры
 

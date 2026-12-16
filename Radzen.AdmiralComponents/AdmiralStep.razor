@@ -1,18 +1,22 @@
-@if (IsClickable && !string.IsNullOrWhiteSpace(Link))
-{
-    <a class="@CssClass" href="@Link" role="listitem" aria-current="@AriaCurrent" @onclick="HandleClick" @attributes="AdditionalAttributes">@StepBody</a>
-}
-else if (IsClickable)
-{
-    <button type="button" class="@CssClass" role="listitem" aria-current="@AriaCurrent" @onclick="HandleClick" @attributes="AdditionalAttributes">@StepBody</button>
-}
-else
-{
-    <li class="@CssClass" aria-current="@AriaCurrent" @attributes="AdditionalAttributes">@StepBody</li>
-}
+<li @ref="element" class="@CssClass" tabindex="-1" aria-current="@AriaCurrent" @attributes="@(IsClickable ? null : AdditionalAttributes)">
+    @if (IsClickable && !string.IsNullOrWhiteSpace(Link))
+    {
+        <a class="admiral-step__action" href="@Link" @onclick="HandleClick" @attributes="AdditionalAttributes">@StepBody</a>
+    }
+    else if (IsClickable)
+    {
+        <button type="button" class="admiral-step__action" @onclick="HandleClick" @attributes="AdditionalAttributes">@StepBody</button>
+    }
+    else
+    {
+        @StepBody
+    }
+</li>
 
 @code {
     private int index;
+    private ElementReference element;
+    private bool restoreFocus;
 
     [CascadingParameter] private AdmiralStepper? Stepper { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
@@ -35,24 +39,27 @@ else
     private bool IsClickable => !IsDisabled && IsCompleted && (Click.HasDelegate || !string.IsNullOrWhiteSpace(Link));
     private string? AriaCurrent => IsActive ? "step" : null;
 
-    private RenderFragment StepBody => builder =>
-    {
-        builder.OpenElement(0, "span"); builder.AddAttribute(1, "class", "admiral-step__content");
-        builder.OpenElement(2, "span"); builder.AddAttribute(3, "class", "admiral-step__track");
-        builder.OpenElement(4, "span"); builder.AddAttribute(5, "class", "admiral-step__icon");
-        builder.AddContent(6, Error || Warning ? "!" : IsCompleted ? "✓" : string.Empty);
-        builder.CloseElement();
-        builder.OpenElement(7, "span"); builder.AddAttribute(8, "class", "admiral-step__rail"); builder.CloseElement();
-        builder.CloseElement();
-        builder.OpenElement(9, "span"); builder.AddAttribute(10, "class", "admiral-step__label"); builder.AddContent(11, ChildContent); builder.CloseElement();
-        builder.CloseElement();
-    };
+    private RenderFragment StepBody => @<span class="admiral-step__content">
+        <span class="admiral-step__track" aria-hidden="true">
+            <span class="admiral-step__icon">@(Error || Warning ? "!" : IsCompleted ? "✓" : string.Empty)</span>
+            <span class="admiral-step__rail"></span>
+        </span>
+        <span class="admiral-step__label">@ChildContent</span>
+    </span>;
 
     private async Task HandleClick()
     {
         if (!IsClickable) return;
-        await Stepper!.SelectAsync(index);
+        restoreFocus = string.IsNullOrWhiteSpace(Link);
+        if (Stepper is not null) await Stepper.SelectAsync(index);
         await Click.InvokeAsync(new(index, IsActive, IsCompleted, IsDisabled));
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!restoreFocus) return;
+        restoreFocus = false;
+        if (!IsClickable) await element.FocusAsync(preventScroll: true);
     }
 
     private string CssClass => string.Join(' ', new[]

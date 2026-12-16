@@ -17,6 +17,7 @@
             <h2>@SmokeL["Behavior and limitations"]</h2>
             <p>@SmokeL["Как в React Admiral, в строке остаётся начальная часть Items, а не поместившийся хвост переходит в меню. Приоритетов нет. OverflowItems всегда остаётся в меню после автоматически скрытых действий. Размер кнопки меню также учитывается при расчёте. Для доступной ширины меньше одной кнопки задайте родителю минимальную ширину 32/40/48/56px соответственно размеру."]</p>
             <p>@SmokeL["AutoOverflow=true растягивает панель по доступной ширине; ResizeObserver реагирует на окно, sidebar и изменение родителя. AutoOverflow=false сохраняет ручное разделение Items/OverflowItems и ширину по содержимому. JS только измеряет контейнер и восстанавливает фокус, распределение и callbacks остаются в C#."]</p>
+            <p>@T("Доступная ширина измеряется по content box: padding и border не занимают места кнопок. CSS transform масштабирует отображение, сохраняя распределение действий в логических размерах.", "Available width uses the content box: padding and borders are excluded from action space. CSS transforms scale the appearance while retaining the action distribution in layout units.")</p>
             <p>@SmokeL["DividerBefore сохранён для совместимости нашего API: разделитель перед действием, а не после, как withDivider в React. В начале строки и меню он не рисуется. Указывайте уникальные Id. Disabled блокирует действие и в строке, и в меню."]</p>
             <p>@SmokeL["Tab проходит по доступным кнопкам, Enter/Space выполняют действие. В меню ↑/↓, Home/End перемещают фокус, Escape закрывает меню и возвращает фокус. Если при сужении выбранная кнопка исчезла, фокус переходит на меню. При изменении состава видимой части открытое меню закрывается."]</p>
             <p>@SmokeL["Стили кнопок повторно используются из AdmiralIconButton: Secondary, hover/press, квадратный focus и disabled, включая сочетание hover + focus. Произвольные React render-функции заменены моделью AdmiralActionItem; собственные панели можно собрать из AdmiralIconButton и AdmiralMenu. GroupActionsPane не заменяет ActionBar: он содержит текстовые действия и инструменты таблицы, а не автоматическое меню переполнения."]</p>
@@ -29,26 +30,29 @@
             <p>@SmokeL["Тема оформляет RadzenButton; автоматический overflow — поведение AdmiralActionBar, CSS его не добавляет. В этом примере меню настроено вручную через RadzenSplitButton."]</p>
             <div class="admiral-component-playground">
                 <div class="admiral-component-playground__preview">
-                    <div class="admiral-action-bar admiral-action-bar--m" role="toolbar" aria-label="@T("Прямой Radzen", "Direct Radzen")">
+                    <div class="admiral-action-bar admiral-action-bar--@NativeDimension" role="toolbar" aria-label="@T("Прямой Radzen", "Direct Radzen")" data-testid="action-bar-native">
                         <RadzenButton Icon="admiral:system/search-outline" Variant="Variant.Text" ButtonStyle="ButtonStyle.Secondary"
-                            Size="ButtonSize.Small" class="admiral-icon-button admiral-icon-button--secondary admiral-action-bar__item"
-                            Disabled="@themeDisabled" aria-label="@T("Найти", "Search")" Click="@(_ => result = T("Radzen: найти", "Radzen: search"))" />
+                            Size="@NativeButtonSize" class="admiral-icon-button admiral-icon-button--secondary admiral-action-bar__item"
+                            Disabled="@themeDisabled" IsBusy="@themeBusy" aria-label="@T("Найти", "Search")" Click="@(_ => result = T("Radzen: найти", "Radzen: search"))" />
                         <span class="admiral-action-bar__divider" aria-hidden="true"></span>
-                        <RadzenSplitButton Text="@SmokeL["Ещё"]" Size="ButtonSize.Small" Disabled="@themeDisabled"
+                        <RadzenSplitButton Text="@SmokeL["Ещё"]" Size="@NativeButtonSize" Disabled="@themeDisabled" IsBusy="@themeBusy" OpenAriaLabel="@T("Другие действия Radzen", "More Radzen actions")"
                             Click="@((RadzenSplitButtonItem? item) => result = $"Radzen: {item?.Text ?? T("основное действие", "main action")}")">
                             <RadzenSplitButtonItem Text="@SmokeL["Редактировать"]" Value="edit" />
-                            <RadzenSplitButtonItem Text="@SmokeL["Удалить"]" Value="delete" />
+                            <RadzenSplitButtonItem Text="@SmokeL["Удалить"]" Value="delete" Disabled="true" />
                         </RadzenSplitButton>
                     </div>
                     <output>@result</output>
                 </div>
                 <div class="admiral-component-controls">
                     <label class="admiral-component-controls__check"><input type="checkbox" @bind="themeDisabled" /> Disabled</label>
+                    <label class="admiral-component-controls__check"><input type="checkbox" @bind="themeBusy" /> IsBusy</label>
+                    <label><span>@SmokeL["Size"]</span><select data-testid="native-action-size" @bind="size"><option value="Small">S · 32px</option><option value="Medium">M · 40px</option><option value="Large">L · 48px</option><option value="ExtraLarge">XL · 56px</option></select></label>
                 </div>
             </div>
             <CopyableRazorExample Code="@ThemeCode" Title="@SmokeL["Razor · прямой Radzen"]" />
             <ApiReference Title="@SmokeL["Классы и параметры темы"]" Rows="@ThemeRows" />
         </section>
+        <GroupActionsPaneThemePlayground />
     }
     else
     {
@@ -76,18 +80,26 @@
         </section>
         <section class="admiral-component-page__section">
             <h2>GroupActionsPane</h2>
+            <p>@T("SettingsButtonsDisabled блокирует колонки и настройки, сохраняя поиск и текстовые действия. В окне колонок: Tab, Space, Escape. Размеры строк S/M/L/XL — 32/40/48/48 px. В отличие от React Menu, здесь немодальный dialog с checkbox-ами, без меню с перемещением стрелками.", "SettingsButtonsDisabled blocks columns and settings while keeping search and text actions available. The column chooser supports Tab, Space and Escape; S/M/L/XL rows are 32/40/48/48 px. It uses a nonmodal checkbox dialog rather than React's menu with arrow navigation.")</p>
             <a href="https://admiralds.github.io/react-ui/?path=/docs/admiral-2-1-data-table-groupactionspane--docs" target="_blank" rel="noreferrer">@SmokeL["Оригинальные сценарии GroupActionsPane"]</a>
-            <div class="admiral-component-playground">
+            <div class="admiral-component-playground" data-testid="group-actions-playground">
                 <div class="admiral-component-playground__preview action-bar-demo-preview">
-                    <AdmiralGroupActionsPane Actions="@Actions.Take(2).ToArray()" Size="@paneSize"
-                        @bind-SearchValue="search" @bind-Columns="columns" ShowSettings="true"
-                        ActionClicked="HandleAction" SettingsClicked="@(() => result = T("Открыть настройки", "Open settings"))"
+                    <AdmiralGroupActionsPane Actions="@PaneActions" Size="@paneSize"
+                        @bind-SearchValue="search" Columns="@(showPaneColumns ? PaneColumns : Array.Empty<AdmiralPaneColumn>())" ColumnsChanged="HandlePaneColumns" ShowSettings="@showPaneSettings" SettingsButtonsDisabled="@paneSettingsDisabled"
+                        ActionClicked="HandlePaneAction" SettingsClicked="HandlePaneSettings"
                         OpenSearchAriaLabel="@SmokeL["Открыть поиск"]" CloseSearchAriaLabel="@SmokeL["Закрыть поиск"]" SearchAriaLabel="@SmokeL["Поиск"]"
                         SearchPlaceholder="@SmokeL["Поиск…"]" ConfigureColumnsAriaLabel="@SmokeL["Выбрать колонки"]" VisibleColumnsAriaLabel="@SmokeL["Колонки"]" SettingsAriaLabel="@SmokeL["Настройки"]" />
-                    <output aria-live="polite">@result · @T("Поиск", "Search"): @search · @T("Колонки", "Columns"): @string.Join(", ", columns.Where(item => item.Visible).Select(item => item.Text))</output>
+                    <output aria-live="polite">@result · @T("Поиск", "Search"): @search · @T("Колонки", "Columns"): @string.Join(", ", columns.Where(item => item.Visible).Select(item => item.Text)) · Column changes: @paneColumnChanges · Actions: @paneActionsCount · Settings: @paneSettingsCount</output>
                 </div>
                 <div class="admiral-component-controls">
-                    <label><span>@SmokeL["Pane size"]</span><select @bind="paneSize"><option value="Small">S</option><option value="Medium">M</option><option value="Large">L</option><option value="ExtraLarge">XL</option></select></label>
+                    <label><span>@SmokeL["Pane size"]</span><select data-testid="group-pane-size" @bind="paneSize"><option value="Small">S</option><option value="Medium">M</option><option value="Large">L</option><option value="ExtraLarge">XL</option></select></label>
+                    <label><input type="checkbox" @bind="paneActionsDisabled" /> Disabled actions</label>
+                    <label><input type="checkbox" @bind="paneSettingsDisabled" /> SettingsButtonsDisabled</label>
+                    <label><input type="checkbox" @bind="paneDateDisabled" /> Disabled date column</label>
+                    <label><input type="checkbox" @bind="showPaneColumns" /> Show columns</label>
+                    <label><input type="checkbox" @bind="showPaneSettings" /> Show settings</label>
+                    <label><input type="checkbox" @bind="removeColumnsOnChange" /> Remove columns on change</label>
+                    <label><input type="checkbox" @bind="disableSettingsOnChange" /> Disable settings on change</label>
                 </div>
             </div>
             <CopyableRazorExample Code="@PaneCode" Title="Razor · GroupActionsPane" />
@@ -103,7 +115,16 @@
     private AdmiralActionBarSize size = AdmiralActionBarSize.ExtraLarge;
     private AdmiralGroupActionsPaneSize paneSize = AdmiralGroupActionsPaneSize.ExtraLarge;
     private int width = 400;
-    private bool autoOverflow = true, manualOverflow, disabled, compactItems, themeDisabled;
+    private bool autoOverflow = true, manualOverflow, disabled, compactItems, themeDisabled, themeBusy;
+    private bool paneActionsDisabled, paneSettingsDisabled, paneDateDisabled, removeColumnsOnChange, disableSettingsOnChange, showPaneColumns = true, showPaneSettings = true;
+    private int paneColumnChanges, paneActionsCount, paneSettingsCount;
+    private void HandlePaneAction(AdmiralActionItem item) { HandleAction(item); paneActionsCount++; }
+    private void HandlePaneSettings() { result = T("Открыть настройки", "Open settings"); paneSettingsCount++; }
+    private IReadOnlyList<AdmiralActionItem> PaneActions => Actions.Take(2).Select(item => paneActionsDisabled ? item with { Disabled = true } : item).ToArray();
+    private IReadOnlyList<AdmiralPaneColumn> PaneColumns => columns.Select(item => item with { Disabled = paneDateDisabled && item.Id == "date" }).ToArray();
+    private void HandlePaneColumns(IReadOnlyList<AdmiralPaneColumn> value) { columns = removeColumnsOnChange ? [] : value; paneColumnChanges++; if (disableSettingsOnChange) paneSettingsDisabled = true; }
+    private string NativeDimension => size switch { AdmiralActionBarSize.Small => "s", AdmiralActionBarSize.Medium => "m", AdmiralActionBarSize.Large => "l", _ => "xl" };
+    private ButtonSize NativeButtonSize => size switch { AdmiralActionBarSize.Small => ButtonSize.ExtraSmall, AdmiralActionBarSize.Medium => ButtonSize.Small, AdmiralActionBarSize.Large => ButtonSize.Medium, _ => ButtonSize.Large };
     private IReadOnlyList<AdmiralPaneColumn> columns = [new("name", T("Название", "Name"), true), new("date", T("Дата", "Date"), true), new("comment", T("Комментарий", "Comment"), false)];
     private IReadOnlyList<AdmiralActionItem> Actions => (compactItems ? AllActions.Take(2) : AllActions)
         .Select(item => disabled ? item with { Disabled = true } : item).ToArray();
@@ -150,11 +171,12 @@
         """;
     private const string PaneCode = """
         <AdmiralGroupActionsPane Actions="@actions" Size="AdmiralGroupActionsPaneSize.Medium"
-            @bind-SearchValue="search" @bind-Columns="columns" ShowSettings="true"
+            @bind-SearchValue="search" @bind-Columns="columns" ShowSettings="true" SettingsButtonsDisabled="@settingsDisabled"
             ActionClicked="HandleAction" SettingsClicked="OpenSettings" />
         <span role="status">@result · @search</span>
         @code {
             private string search = "", result = "—";
+            private bool settingsDisabled;
             private IReadOnlyList<AdmiralActionItem> actions = [new("edit", "Редактировать", "admiral:system/edit-outline")];
             private IReadOnlyList<AdmiralPaneColumn> columns = [new("name", "Название", true)];
             private void HandleAction(AdmiralActionItem item) => result = item.Id;
@@ -167,6 +189,7 @@
         new("SearchValue / SearchValueChanged", "string; empty / EventCallback<string>", "Search text and two-way binding callback. The consumer filters its own data."),
         new("Columns / ColumnsChanged", "IReadOnlyList<AdmiralPaneColumn>; [] / EventCallback<IReadOnlyList<AdmiralPaneColumn>>", "Column visibility list and updated selection callback."),
         new("ShowSettings / SettingsClicked", "bool; true / EventCallback", "Settings action visibility and request callback. The consumer supplies its UI."),
+        new("SettingsButtonsDisabled", "bool; false", "Disables columns and settings and closes their chooser. Search and text actions remain independent."),
         new("Size", "AdmiralGroupActionsPaneSize; ExtraLarge", "Small, Medium, Large or ExtraLarge geometry."),
         new("SearchPlaceholder / SearchAriaLabel", "string; Search", "Placeholder and accessible name of the search field."),
         new("OpenSearchAriaLabel / CloseSearchAriaLabel", "string; Open search / Close search", "Accessible names for search controls."),

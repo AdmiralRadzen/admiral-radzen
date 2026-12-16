@@ -1,14 +1,14 @@
 @page "/components/chips"
 <PageTitle>Admiral Chips</PageTitle>
 <div class="admiral-component-page">
-    <AdmiralGalleryPageHeader Title="Chips" Description="Outlined and filled chips with selection, icons, badges, removal, disabled and read-only states."
+    <AdmiralGalleryPageHeader Title="Chips" Description="@T("Чипы с выбором, иконками, счётчиком и отдельным действием удаления.", "Chips with selection, icons, a count and a separate removal action.")"
         SourceUrl="https://admiralds.github.io/react-ui/?path=/docs/admiral-2-1-chips--docs" />
     <ComponentDocTabs @bind-Value="tab" />
     @if (tab == ComponentDocTabs.Api)
     {
         <section class="admiral-component-page__section">
             <h2>@T("Использование и ограничения", "Usage and limitations")</h2>
-            <p>@T("Selected имеет тип bool?: null обозначает неопределённое состояние, а @bind-Selected показывает изменение выбора. Close — отдельное действие удаления, его видимость управляется наличием обработчика. ReadOnly разрешает просмотр, но блокирует выбор и удаление; Disabled исключает оба действия.", "Selected is bool?: null represents an indeterminate state, and @bind-Selected reports selection changes. Close is a separate removal action whose handler enables the close control. ReadOnly allows viewing but blocks selection and removal; Disabled blocks both actions.")</p>
+            <p>@T("Selected=null — чип без переключаемого выбора. Для выбора используйте @bind-Selected. Close добавляет отдельную кнопку удаления. ReadOnly оставляет текст и оформление, а Disabled делает кнопки недоступными.", "Selected=null leaves the chip without a toggle state. Use @bind-Selected for selection. Close adds a separate remove button. ReadOnly keeps the content and styling, and Disabled makes the buttons unavailable.")</p>
             <CopyableRazorExample Code="@AdmiralCode" Title="Razor · Admiral API" />
             <ApiReference Title="AdmiralChip" Rows="@ApiRows" />
         </section>
@@ -17,11 +17,28 @@
     {
         <section class="admiral-component-page__section">
             <h2>RadzenChip + Admiral theme</h2>
-            <p>@T("Прямой RadzenChip предоставляет Selected, Click и Close со своими типами событий. Тема оформляет его, но не добавляет связку SelectedChanged, ReadOnly, Badge и содержимое AdmiralChip. Управляйте выбором и удалением в приложении.", "Direct RadzenChip offers Selected, Click and Close with its own event types. The theme styles it but does not add SelectedChanged binding, ReadOnly, Badge or AdmiralChip content. Manage selection and removal in application state.")</p>
-            <div class="admiral-component-playground"><div class="admiral-component-playground__preview">
-                <RadzenChip Text="Filter" Variant="Variant.Outlined" Size="ChipSize.Small" Disabled="@directDisabled" Selected="@directSelected" Click="@(_ => ToggleDirect())" />
+            <div class="admiral-component-playground" data-testid="chip-radzen-demo"><div class="admiral-component-playground__preview">
+                <RadzenChip Text="@label" Variant="@directVariant" Size="@directSize" Class="@(directStyled ? "admiral-chip" : null)"
+                            Disabled="@directDisabled" Selected="@directSelected" Click="@(_ => ToggleDirect())"
+                            title="@label" data-testid="chip-native-filter" />
+                @if (showDirectRemovable)
+                {
+                    <RadzenChip Text="@T("Удаляемый", "Removable")" Variant="@directVariant" Class="@(directStyled ? "admiral-chip" : null)"
+                                Size="@directSize" Disabled="@directDisabled" RemoveChipTitle="@T("Удалить чип", "Remove chip")"
+                                Close="@(_ => showDirectRemovable = false)" data-testid="chip-native-removable" />
+                }
+                else
+                {
+                    <RadzenButton Text="@T("Вернуть чип", "Restore chip")" Click="@(_ => showDirectRemovable = true)" />
+                }
                 <output aria-live="polite">@T("Нажатия Radzen", "Radzen clicks"): @directClicks</output>
-            </div><div class="admiral-component-controls"><label class="admiral-component-controls__check"><input type="checkbox" @bind="directDisabled" /> Disabled</label></div></div>
+            </div><div class="admiral-component-controls">
+                <label><span>@SmokeL["Text"]</span><input @bind="label" /></label>
+                <label><span>Variant</span><select @bind="directVariant"><option>Outlined</option><option>Filled</option></select></label>
+                <label><span>@SmokeL["Size"]</span><select @bind="directSize"><option>Small</option><option>Medium</option></select></label>
+                <label class="admiral-component-controls__check"><input type="checkbox" @bind="directStyled" /> @T("Геометрия Admiral", "Admiral geometry")</label>
+                <label class="admiral-component-controls__check"><input type="checkbox" @bind="directDisabled" /> @SmokeL["Disabled"]</label>
+            </div></div>
             <CopyableRazorExample Code="@DirectCode" Title="Razor · direct Radzen" />
         </section>
     }
@@ -29,16 +46,22 @@
     {
         <section class="admiral-component-page__section">
             <h2>@T("Интерактивный пример", "Interactive playground")</h2>
-            <div class="admiral-component-playground"><div class="admiral-component-playground__preview">
-                <AdmiralChip Text="Filter" Appearance="@appearance" Dimension="@dimension" Selected="@selected" SelectedChanged="@OnSelectedChanged" Disabled="@disabled" ReadOnly="@readOnly" />
-                @if (showRemovable) { <AdmiralChip Text="Removable" Close="@(_ => RemoveChip())" /> }
-                else { <AdmiralTextButton Text="Restore chip" Click="@(_ => showRemovable = true)" /> }
+            <div class="admiral-component-playground" data-testid="chip-admiral-demo"><div class="admiral-component-playground__preview">
+                @if (showRemovable)
+                {
+                    <AdmiralChip Text="@label" Appearance="@appearance" Dimension="@dimension"
+                                 Selected="@selected" SelectedChanged="@OnSelectedChanged"
+                                 IconStart="admiral:category/bank-outline" Badge="8" Disabled="@disabled" ReadOnly="@readOnly"
+                                 RemoveTitle="@T("Удалить фильтр", "Remove filter")" Close="@(_ => RemoveChip())" />
+                }
+                else { <AdmiralTextButton Text="@T("Вернуть чип", "Restore chip")" Click="@(_ => showRemovable = true)" /> }
                 <output aria-live="polite">@T("Выбран", "Selected"): @selected · @T("Последнее событие", "Last event"): @lastEvent</output>
             </div><div class="admiral-component-controls">
+                <label><span>@SmokeL["Text"]</span><input @bind="label" /></label>
                 <label><span>@SmokeL["Dimension"]</span><select @bind="dimension">@foreach (var value in Enum.GetValues<AdmiralChipDimension>()) { <option value="@value">@value</option> }</select></label>
                 <label><span>@SmokeL["Appearance"]</span><select @bind="appearance">@foreach (var value in Enum.GetValues<AdmiralChipAppearance>()) { <option value="@value">@value</option> }</select></label>
-                <label class="admiral-component-controls__check"><input type="checkbox" @bind="disabled" /> Disabled</label>
-                <label class="admiral-component-controls__check"><input type="checkbox" @bind="readOnly" /> ReadOnly</label>
+                <label class="admiral-component-controls__check"><input type="checkbox" @bind="disabled" /> @SmokeL["Disabled"]</label>
+                <label class="admiral-component-controls__check"><input type="checkbox" @bind="readOnly" /> @T("Только чтение", "Read only")</label>
             </div></div>
             <CopyableRazorExample Code="@AdmiralCode" Title="Razor · Admiral API" />
         </section>
@@ -56,7 +79,11 @@
     private AdmiralChipAppearance appearance;
     private AdmiralChipDimension dimension;
     private bool? selected = false;
-    private bool disabled, readOnly, directDisabled, directSelected, showRemovable = true;
+    private bool disabled, readOnly, directDisabled, directSelected, directStyled;
+    private bool showRemovable = true, showDirectRemovable = true;
+    private Variant directVariant = Variant.Outlined;
+    private ChipSize directSize = ChipSize.Small;
+    private string label = T("Фильтр", "Filter");
     private int directClicks;
     private string lastEvent = "—";
     private void OnSelectedChanged(bool? value) { selected = value; lastEvent = $"SelectedChanged: {value}"; }

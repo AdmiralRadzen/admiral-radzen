@@ -22,7 +22,87 @@ internal sealed class SnippetCompiler
         return compiler;
     }
 
-    public async Task<SnippetCompilation> CompileAsync(RenderedSnippet snippet)
+    public static async Task AssertSelfContainedAsync(IEnumerable<RenderedSnippet> snippets)
+    {
+        var compiler = await CreateAsync();
+        var results = await compiler.CompileBatchAsync(snippets);
+        Assert.That(results, Is.Not.Empty);
+        foreach (var result in results)
+        {
+            Assert.That(result.Status, Is.EqualTo("self-contained"), $"{result.Id}: {result.Output}");
+        }
+    }
+
+    public async Task<SnippetCompilation[]> CompileBatchAsync(IEnumerable<RenderedSnippet> snippets)
+    {
+        var items = snippets.ToArray();
+        var results = new SnippetCompilation[items.Length];
+        var pending = new Dictionary<int, string>();
+        var isolated = new List<int>();
+        try
+        {
+            for (var index = 0; index < items.Length; index++)
+            {
+                if (RequiresHostContext(items[index]))
+                {
+                    results[index] = await CompileAsync(items[index]);
+                    continue;
+                }
+
+                var path = Path.Combine(_consumer.Directory, $"Example{index}.razor");
+                pending.Add(index, path);
+                await File.WriteAllTextAsync(path, items[index].Code + "\n");
+            }
+
+            while (pending.Count > 0)
+            {
+                var built = await ProcessRunner.RunWithResultAsync(
+                    "dotnet",
+                    ["build", _consumer.Project, "--no-restore", "-nologo", "-v:q"],
+                    environment: _consumer.Environment);
+                var diagnostics = ExtractDiagnostics(built.Output, "error")
+                    .Concat(ExtractDiagnostics(built.Output, "warning")).ToArray();
+                if (built.Code == 0 && diagnostics.Length == 0)
+                {
+                    foreach (var index in pending.Keys)
+                    {
+                        var item = items[index];
+                        results[index] = new(item.Id, "self-contained", item.Occurrences, [], [], [], built.Output);
+                    }
+                    break;
+                }
+
+                // Recheck diagnostics in isolation. Generated-code errors may lack a Razor path.
+                var retry = pending.Where(file => diagnostics.Any(line => line.Contains(Path.GetFileName(file.Value) + "(")))
+                    .Select(file => file.Key).ToArray();
+                if (retry.Length == 0)
+                {
+                    retry = pending.Keys.ToArray();
+                }
+                foreach (var index in retry)
+                {
+                    File.Delete(pending[index]);
+                    pending.Remove(index);
+                    isolated.Add(index);
+                }
+            }
+        }
+        finally
+        {
+            foreach (var file in pending.Values)
+            {
+                File.Delete(file);
+            }
+        }
+
+        foreach (var index in isolated)
+        {
+            results[index] = await CompileAsync(items[index]);
+        }
+        return results;
+    }
+
+    private async Task<SnippetCompilation> CompileAsync(RenderedSnippet snippet)
     {
         if (RequiresHostContext(snippet))
         {

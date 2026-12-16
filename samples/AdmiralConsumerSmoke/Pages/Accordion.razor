@@ -1,0 +1,95 @@
+@page "/components/accordion"
+
+<PageTitle>Accordion</PageTitle>
+
+<div class="admiral-component-page">
+    <AdmiralGalleryPageHeader Title="Accordion"
+        Description="@T("Раскрываемые разделы для связанных сведений.", "Expandable sections for related information.")"
+        SourceUrl="https://admiralds.github.io/react-ui/?path=/docs/admiral-2-1-accordion--docs" />
+    <ComponentDocTabs @bind-Value="tab" />
+
+    @if (tab == ComponentDocTabs.Api)
+    {
+        <section class="admiral-component-page__section">
+            <h2>@SmokeL["Usage"]</h2>
+            <p>@T("Используйте RadzenAccordion и RadzenAccordionItem. Размер L применяется по умолчанию, размер M включается атрибутом data-admiral-accordion-size=\"m\".", "Use RadzenAccordion and RadzenAccordionItem. L is the default size. Set data-admiral-accordion-size=\"m\" for size M.")</p>
+            <ApiReference Title="RadzenAccordion" Rows="@Rows" />
+        </section>
+    }
+    else
+    {
+        <section class="admiral-component-page__section">
+            <h2>@(Styled ? "Admiral Accordion" : "RadzenAccordion + Admiral theme")</h2>
+            <div class="admiral-component-playground" data-testid="accordion-demo">
+                <div class="admiral-component-playground__preview">
+                    <RadzenAccordion @key="(tab, multiple, renderMode)" Multiple="@multiple" RenderMode="@renderMode"
+                                     Expand="OnExpand" Collapse="OnCollapse"
+                                     data-admiral-accordion-size="@(Styled ? size : null)">
+                        <Items>
+                            <RadzenAccordionItem Text="@Heading" Icon="@(Styled ? "admiral:documents/description-outline" : "description")">
+                                @T("График и реквизиты платежа.", "Payment schedule and reference.")
+                            </RadzenAccordionItem>
+                            <RadzenAccordionItem Text="@T("Недоступный раздел", "Unavailable section")" Disabled="true">
+                                @T("Содержимое недоступно.", "Content is unavailable.")
+                            </RadzenAccordionItem>
+                            <RadzenAccordionItem Text="@T("Реквизиты получателя", "Recipient details")">
+                                @T("Сведения о получателе и его банке.", "Recipient and bank information.")
+                            </RadzenAccordionItem>
+                        </Items>
+                    </RadzenAccordion>
+                    <output role="status">@lastAction</output>
+                </div>
+                <div class="admiral-component-controls">
+                    @if (Styled)
+                    {
+                        <label><span>@SmokeL["Size"]</span>
+                            <select @bind="size"><option value="l">L</option><option value="m">M</option></select>
+                        </label>
+                    }
+                    <label><span>@T("Режим рендера", "Render mode")</span>
+                        <select @bind="renderMode"><option value="Server">Server</option><option value="Client">Client</option></select>
+                    </label>
+                    <label class="admiral-component-controls__check"><input type="checkbox" @bind="multiple" /> @T("Несколько открытых разделов", "Multiple open sections")</label>
+                    <label class="admiral-component-controls__check"><input type="checkbox" @bind="longTitle" /> @T("Длинный заголовок", "Long title")</label>
+                </div>
+            </div>
+            <CopyableRazorExample Code="@ExampleCode" Title="Razor" />
+        </section>
+    }
+</div>
+
+@code {
+    private string tab = ComponentDocTabs.Admiral;
+    private string size = "l";
+    private string lastAction = "";
+    private bool multiple, longTitle;
+    private AccordionRenderMode renderMode = AccordionRenderMode.Server;
+
+    private bool Styled => tab == ComponentDocTabs.Admiral;
+    private string Heading => longTitle ? "InternationalTransactionArchiveExportConfiguration" : T("Детали платежа", "Payment details");
+
+    private void OnExpand(int index) => lastAction = T("Открыт раздел", "Opened section") + $" {index + 1}";
+    private void OnCollapse(int index) => lastAction = T("Закрыт раздел", "Closed section") + $" {index + 1}";
+
+    private string ExampleCode => $$"""
+        <RadzenAccordion Multiple="{{multiple.ToString().ToLowerInvariant()}}" RenderMode="AccordionRenderMode.{{renderMode}}"{{(Styled ? $" data-admiral-accordion-size=\"{size}\"" : "")}}>
+            <Items>
+                <RadzenAccordionItem Text="Payment details">Payment schedule and reference.</RadzenAccordionItem>
+                <RadzenAccordionItem Text="Unavailable section" Disabled="true">Content is unavailable.</RadzenAccordionItem>
+                <RadzenAccordionItem Text="Recipient details">Recipient and bank information.</RadzenAccordionItem>
+            </Items>
+        </RadzenAccordion>
+        """;
+
+    private static readonly IReadOnlyList<ApiReference.Entry> Rows =
+    [
+        new("Multiple", "bool; false", "Allow multiple sections to remain open."),
+        new("RenderMode", "AccordionRenderMode; Server", "Apply user changes on the server or client."),
+        new("SelectedIndex / SelectedIndexChanged", "int / EventCallback<int>", "Selected section and two-way binding."),
+        new("Expand / Collapse", "EventCallback<int>", "Callbacks with the index of the changed section."),
+        new("RadzenAccordionItem.Disabled", "bool; false", "Disables the section's header.")
+    ];
+
+    private static string T(string ru, string en) =>
+        System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? ru : en;
+}

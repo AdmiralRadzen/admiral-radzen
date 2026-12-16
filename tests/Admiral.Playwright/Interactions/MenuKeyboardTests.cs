@@ -5,6 +5,55 @@ namespace Admiral.Playwright.Interactions;
 [Category("Interactions")]
 public sealed class MenuKeyboardTests : GalleryTest
 {
+    [TestCase("admiral")]
+    [TestCase("admiral-dark")]
+    public async Task MenuWithOnlyDisabledItemsReceivesFocusAndClosesOnEscapeAsync(string theme)
+    {
+        await StartPageAsync(theme, "en", 600, 900);
+        var gallery = new GalleryPage(Page);
+        await gallery.NavigateAsync("/components/menu");
+        var trigger = Page.GetByRole(AriaRole.Button, new() { Name = "Show unavailable actions", Exact = true });
+        var menu = Page.GetByRole(AriaRole.Menu, new() { Name = "Unavailable actions", Exact = true });
+        await trigger.PressAsync("ArrowDown");
+        await Assertions.Expect(menu).ToBeVisibleAsync();
+        await Assertions.Expect(trigger).ToHaveAttributeAsync("aria-expanded", "true");
+        await Assertions.Expect(menu.GetByRole(AriaRole.Menuitem, new() { Name = "Archive" })).ToBeDisabledAsync();
+        await Assertions.Expect(menu).ToBeFocusedAsync();
+        await Page.Keyboard.PressAsync("Escape");
+        await Assertions.Expect(menu).ToHaveCountAsync(0);
+        await Assertions.Expect(trigger).ToBeFocusedAsync();
+        await Assertions.Expect(trigger).ToHaveAttributeAsync("aria-expanded", "false");
+    }
+
+    [TestCase("admiral")]
+    [TestCase("admiral-dark")]
+    public async Task PlainRadzenMenuSkipsDisabledItemsAndOpensSubmenuFromKeyboardAsync(string theme)
+    {
+        await StartPageAsync(theme, "en");
+        var gallery = new GalleryPage(Page);
+        await gallery.NavigateAsync("/components/menu");
+        await Page.Locator("[data-doc-tab=theme]").ClickAsync();
+        var demo = Page.GetByTestId("native-menubar");
+        var menu = demo.GetByRole(AriaRole.Menubar, new() { Name = "Document navigation", Exact = true });
+        var file = menu.GetByRole(AriaRole.Menuitem, new() { Name = "File", Exact = true });
+        var help = menu.GetByRole(AriaRole.Menuitem, new() { Name = "Help", Exact = true });
+        var publish = menu.GetByRole(AriaRole.Menuitem, new() { Name = "Publish", Exact = true });
+        var output = demo.Locator("output");
+        await Assertions.Expect(publish).ToHaveAttributeAsync("aria-disabled", "true");
+        await menu.PressAsync("Home");
+        await Assertions.Expect(menu).ToHaveAttributeAsync("aria-activedescendant", (await file.GetAttributeAsync("id"))!);
+        await menu.PressAsync("ArrowRight");
+        await Assertions.Expect(menu).ToHaveAttributeAsync("aria-activedescendant", (await help.GetAttributeAsync("id"))!);
+        await menu.PressAsync("Enter");
+        await Assertions.Expect(output).ToHaveTextAsync("help");
+        await menu.PressAsync("Home");
+        await menu.PressAsync("ArrowDown");
+        var export = menu.GetByRole(AriaRole.Menuitem, new() { Name = "Export", Exact = true });
+        await Assertions.Expect(export).ToBeVisibleAsync();
+        await menu.PressAsync("Enter");
+        await Assertions.Expect(output).ToHaveTextAsync("export");
+    }
+
     [TestCase("admiral", TestName = "Interactions: Menu: arrows, Home/End, checkbox, Escape, return focus, disabled skip / admiral")]
     [TestCase("admiral-dark", TestName = "Interactions: Menu: arrows, Home/End, checkbox, Escape, return focus, disabled skip / admiral-dark")]
     public async Task MenuArrowsHomeEndCheckboxEscapeReturnFocusDisabledSkipAsync(string theme)

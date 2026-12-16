@@ -155,7 +155,7 @@
         ("Button", "/components/button"), ("IconButton", "/components/icon-button"),
         ("TextButton", "/components/text-button"), ("ButtonGroup", "/components/button-groups"),
         ("IconButtonGroup", "/components/icon-button-group"),
-        ("MultiButton", "/components/multi-button"), ("TextButtonMenu", "/components/text-button-menu"), ("TagMenu", "/components/tag-menu"),
+        ("MenuButton", "/components/menu-button"), ("OverflowMenu", "/components/overflow-menu"), ("MultiButton", "/components/multi-button"), ("TextButtonMenu", "/components/text-button-menu"), ("TagMenu", "/components/tag-menu"),
         ("FloatingButton", "/components/floating-button"), ("FloatingButtonMenu", "/components/floating-button-menu"), ("Typography", "/components/typography"),
         ("Colors", "/basics/colors"), ("Getting started", "/guide/getting-started"), ("Integration", "/guide/integration"),
         ("Switch", "/components/switch"),
@@ -166,7 +166,8 @@
         ("Tooltip", "/components/tooltip"), ("Hint", "/components/hint"),
         ("Stepper", "/components/stepper"), ("Carousel", "/components/carousel"),
         ("ImageViewer", "/components/image-viewer"), ("ActionBar / GroupActionsPane", "/components/action-bar"),
-        ("Toast", "/components/toast"), ("FileInput", "/components/file-input"),
+        ("NotificationItem", "/components/notification-item"), ("Toast", "/components/toast"), ("FileInput", "/components/file-input"),
+        ("SegmentedControl", "/components/segmented-control"), ("ContentSwitcher", "/components/content-switcher"),
         ("Checkbox", "/components/checkbox"), ("Checkbox groups", "/components/checkbox-group"),
         ("Lists", "/components/lists"), ("ScrollContainer", "/components/scroll-container"),
         ("TextInput", "/components/text-input"), ("TextArea", "/components/text-area"),
@@ -176,7 +177,11 @@
         ("TreeSelect", "/components/tree-select"), ("Tree", "/components/tree"),
         ("Slider / Range", "/components/slider"), ("PhoneNumberInput", "/components/phone-number-input"),
         ("Menu", "/components/menu"), ("Table", "/tables"),
-        ("Pagination", "/components/pagination"), ("Avatar", "/components/avatar"),
+        ("Pagination", "/components/pagination"), ("Tabs", "/components/tabs"),
+        ("Breadcrumbs", "/components/breadcrumbs"), ("Avatar", "/components/avatar"),
+        ("SideMenu", "/components/side-menu"),
+        ("Modal", "/components/modal"),
+        ("Accordion", "/components/accordion"),
         ("GlobalSearch", "/components/global-search"), ("Progress", "/components/progress"),
         ("Spinner", "/components/spinner"), ("StatusIndicator", "/components/status-indicator"),
         ("Layout", "/components/layout"), ("Grid", "/components/grid")
@@ -189,21 +194,22 @@
         ("Actions", "Действия", "admiral:system/edit-outline", [
             "/components/button", "/components/icon-button", "/components/text-button", "/components/button-groups",
             "/components/icon-button-group",
-            "/components/multi-button", "/components/text-button-menu", "/components/tag-menu",
+            "/components/menu-button", "/components/overflow-menu", "/components/multi-button", "/components/text-button-menu", "/components/tag-menu",
             "/components/floating-button", "/components/floating-button-menu", "/components/action-bar"]),
         ("Inputs", "Поля ввода", "admiral:system/search-outline", [
-            "/components/switch", "/components/checkbox", "/components/checkbox-group", "/components/text-input", "/components/text-area",
+            "/components/segmented-control", "/components/content-switcher", "/components/switch", "/components/checkbox", "/components/checkbox-group", "/components/text-input", "/components/text-area",
             "/components/number-input", "/components/select", "/components/input-field", "/components/drop-down",
             "/components/date-range-picker", "/components/tree-select", "/components/slider",
             "/components/phone-number-input", "/components/file-input", "/components/global-search"]),
         ("Navigation", "Навигация", "admiral:system/arrow-right-outline", [
-            "/components/link", "/components/menu", "/components/drawer", "/components/stepper", "/components/tree", "/components/pagination"]),
+            "/components/link", "/components/menu", "/components/drawer", "/components/stepper", "/components/tree",
+            "/components/pagination", "/components/tabs", "/components/breadcrumbs", "/components/side-menu"]),
         ("Data Display", "Отображение данных", "admiral:category/grid-outline", [
-            "/components/divider", "/components/badge", "/components/chips",
+            "/components/accordion", "/components/divider", "/components/badge", "/components/chips",
             "/components/pills", "/components/tag", "/components/lists", "/components/scroll-container",
             "/components/carousel", "/components/image-viewer", "/tables", "/components/avatar", "/components/status-indicator", "/components/grid"]),
         ("Feedback", "Обратная связь", "admiral:service/info-outline", [
-            "/components/skeleton", "/components/tooltip", "/components/hint", "/components/toast", "/components/progress", "/components/spinner"])
+            "/components/modal", "/components/skeleton", "/components/tooltip", "/components/hint", "/components/notification-item", "/components/toast", "/components/progress", "/components/spinner"])
     ];
     private string CategoryName((string Name, string Russian, string Icon, string[] Hrefs) category) =>
         CurrentCulture == "ru" ? category.Russian : category.Name;
@@ -221,6 +227,8 @@
             ["/components/button-groups"] = "группы кнопок",
             ["/components/icon-button-group"] = "группа кнопок с иконками",
             ["/components/multi-button"] = "составная кнопка",
+            ["/components/menu-button"] = "кнопка меню",
+            ["/components/overflow-menu"] = "меню дополнительных действий",
             ["/components/text-button-menu"] = "текстовая кнопка меню",
             ["/components/tag-menu"] = "тег меню",
             ["/components/floating-button"] = "плавающая кнопка",
@@ -239,6 +247,8 @@
             ["/components/stepper"] = "шаги",
             ["/components/carousel"] = "карусель",
             ["/components/image-viewer"] = "просмотр изображений картинок",
+            ["/components/content-switcher"] = "переключение представлений",
+            ["/components/segmented-control"] = "сегменты одиночный множественный выбор",
             ["/components/action-bar"] = "панель действий",
             ["/components/toast"] = "уведомление",
             ["/components/file-input"] = "загрузка файлов файл",
@@ -260,6 +270,12 @@
             ["/components/menu"] = "меню",
             ["/tables"] = "таблица таблицы сетка данных datagrid",
             ["/components/pagination"] = "пагинация страницы навигация",
+            ["/components/tabs"] = "вкладки horizontal tabs tabmenu",
+            ["/components/breadcrumbs"] = "хлебные крошки breadcrumb путь",
+            ["/components/side-menu"] = "боковое меню sidebar группы навигация",
+            ["/components/notification-item"] = "уведомление оповещение notification item",
+            ["/components/modal"] = "модальное окно диалог radzendialog",
+            ["/components/accordion"] = "аккордеон раскрываемые разделы",
             ["/components/avatar"] = "аватар группа аватаров",
             ["/components/global-search"] = "глобальный поиск подсказки",
             ["/components/progress"] = "прогресс загрузка прогрессбар",
@@ -276,7 +292,8 @@
         var query = componentSearch.Trim();
         return item.Text.Contains(query, StringComparison.CurrentCultureIgnoreCase)
             || L[item.Text].Value.Contains(query, StringComparison.CurrentCultureIgnoreCase)
-            || ComponentSearchAliases[item.Href].Contains(query, StringComparison.CurrentCultureIgnoreCase);
+            || (ComponentSearchAliases.TryGetValue(item.Href, out var aliases)
+                && aliases.Contains(query, StringComparison.CurrentCultureIgnoreCase));
     }
     private void OnComponentSearch(ChangeEventArgs args) => componentSearch = args.Value?.ToString() ?? string.Empty;
     private async Task ClearComponentSearch()

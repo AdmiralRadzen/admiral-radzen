@@ -1,0 +1,89 @@
+@page "/components/notification-item"
+
+<PageTitle>NotificationItem</PageTitle>
+
+<div class="admiral-component-page">
+    <AdmiralGalleryPageHeader Title="NotificationItem"
+        Description="@T("Уведомление внутри страницы с заголовком, содержимым и действиями.", "Inline notification with a title, content and actions.")"
+        SourceUrl="https://admiralds.github.io/react-ui/?path=/docs/admiral-2-1-notificationitem--docs" />
+
+    <ComponentDocTabs @bind-Value="tab" />
+    @if (tab == ComponentDocTabs.Theme)
+    {
+        <section class="admiral-component-page__section" data-testid="notification-alert-demo">
+            <h2>RadzenAlert</h2>
+            <RadzenAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Outlined" ShowIcon="true" AllowClose="true"
+                         Title="@T("Проверьте детали", "Review the details")" CloseAriaLabel="@T("Закрыть предупреждение", "Close alert")">
+                @T("Реквизиты получателя изменились.", "The recipient details have changed.")
+            </RadzenAlert>
+            <CopyableRazorExample Code="@ThemeCode" Title="Razor · RadzenAlert" />
+        </section>
+    }
+    else if (tab == ComponentDocTabs.Api)
+    {
+        <ApiReference Title="AdmiralNotificationItem" Rows="@ApiRows" />
+        <CopyableRazorExample Code="@AdmiralCode" Title="Razor · AdmiralNotificationItem" />
+    }
+    else
+    {
+        <section class="admiral-component-page__section" data-testid="notification-item-demo">
+            <h2>@T("Состояния", "States")</h2>
+            <RadzenStack Gap="1rem">
+                <AdmiralNotificationItem Status="AdmiralNotificationStatus.Info" DisplayStatusIcon="true" IsClosable="true"
+                                         Elevated="true" Visible="@visible" Close="@(() => visible = false)"
+                                         Title="@T("Платёж готов к проверке", "Payment ready for review")"
+                                         CloseAriaLabel="@T("Закрыть уведомление", "Close notification")">
+                    <ChildContent>PAYMENT-<wbr />@Reference</ChildContent>
+                    <Actions>
+                        <AdmiralTextButton Text="@T("Проверить", "Review")" Click="@(_ => reviewed = true)" />
+                    </Actions>
+                </AdmiralNotificationItem>
+                <AdmiralNotificationItem Status="AdmiralNotificationStatus.Warning" DisplayStatusIcon="true"
+                                         Title="@T("Проверьте реквизиты", "Check the details")" />
+                <AdmiralNotificationItem Status="AdmiralNotificationStatus.Error" DisplayStatusIcon="true"
+                                         Title="@T("Платёж отклонён", "Payment rejected")" />
+                <AdmiralNotificationItem Status="AdmiralNotificationStatus.Success" DisplayStatusIcon="true" IsBorderHidden="true"
+                                         Title="@T("Платёж принят", "Payment accepted")" />
+            </RadzenStack>
+            @if (!visible)
+            {
+                <AdmiralTextButton Text="@T("Показать снова", "Show again")" Click="@(_ => visible = true)" />
+            }
+            <output>@(reviewed ? T("Проверено", "Reviewed") : null)</output>
+        </section>
+    }
+</div>
+
+@code {
+    private const string Reference = "20261120T1234567890ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789";
+    private string tab = ComponentDocTabs.Admiral;
+    private bool visible = true, reviewed;
+    private static string T(string ru, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? ru : en;
+
+    private static IReadOnlyList<ApiReference.Entry> ApiRows =>
+    [
+        new("Status", "AdmiralNotificationStatus", "Info, Warning, Error, Success."),
+        new("Title / ChildContent / Actions", "string? / RenderFragment?", T("Заголовок, содержимое и действия уведомления.", "Notification title, content and actions.")),
+        new("DisplayStatusIcon / IsBorderHidden / Elevated", "bool", T("Статусная иконка, скрытая граница и тень.", "Status icon, hidden border and shadow.")),
+        new("IsClosable / Visible / CloseAriaLabel / Close", "bool / bool / string / EventCallback", T("Кнопка закрытия, видимость, доступное имя кнопки и обработчик закрытия.", "Close button, visibility, accessible label and close callback."))
+    ];
+
+    private const string AdmiralCode = """
+        <AdmiralNotificationItem Status="AdmiralNotificationStatus.Info" DisplayStatusIcon="true"
+                                 IsClosable="true" Visible="@showNotice" Close="@(() => showNotice = false)"
+                                 Title="Payment ready for review">
+            Check the recipient details.
+        </AdmiralNotificationItem>
+
+        @code {
+            private bool showNotice = true;
+        }
+        """;
+
+    private const string ThemeCode = """
+        <RadzenAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Outlined" ShowIcon="true"
+                     AllowClose="true" Title="Review the details">
+            The recipient details have changed.
+        </RadzenAlert>
+        """;
+}

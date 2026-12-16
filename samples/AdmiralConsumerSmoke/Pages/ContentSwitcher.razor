@@ -1,0 +1,26 @@
+@page "/components/content-switcher"
+<PageTitle>ContentSwitcher</PageTitle>
+<div class="admiral-component-page">
+    <AdmiralGalleryPageHeader Title="ContentSwitcher" Description="@T("Переключение представлений с округлой подсветкой выбранного пункта.", "Switch between views with a rounded selected-item highlight.")"
+        SourceUrl="https://admiralds.github.io/react-ui/?path=/docs/admiral-2-1-contentswitcher--docs" />
+    <ComponentDocTabs @bind-Value="tab" />
+    @if (tab == ComponentDocTabs.Api)
+    {
+        <ApiReference Title="RadzenSelectBar + admiral-content-switcher" Rows="@Rows" />
+    }
+    else
+    {
+        <SelectBarPlayground ContentSwitcher="true" ThemeOnly="@(tab == ComponentDocTabs.Theme)" @key="tab" />
+    }
+</div>
+@code {
+    private string tab = ComponentDocTabs.Admiral;
+    private static string T(string ru, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? ru : en;
+    private static readonly IReadOnlyList<ApiReference.Entry> Rows = [
+        new("Class", "admiral-content-switcher", "Secondary by default; --primary adds a primary border and selected fill."),
+        new("Dimension classes", "--l, --m (default), --s", "48 / 40 / 32 px including border and padding. Horizontal layout."),
+        new("--fill", "CSS modifier", "Equal-width items fill the available width. Intrinsic content remains the minimum width; use a scrollable host when narrower."),
+        new("Value / Disabled", "TValue / bool", "Use @bind-Value; Disabled blocks the group, item.Disabled blocks one item."),
+        new("Items / AriaLabel", "RadzenSelectBarItem / string", "Radzen selection and radiogroup semantics, including automatic selection with arrow keys.")
+    ];
+}

@@ -2,7 +2,7 @@
 @inject IJSRuntime JS
 
 <div class="@ContainerClass" data-status="@Status.ToString().ToLowerInvariant()" aria-busy="@(Loading ? "true" : null)">
-    <RadzenTextArea Value="@Value" ValueChanged="@HandleValueChanged" ValueExpression="@ValueExpression"
+    <RadzenTextArea @ref="input" Value="@Value" ValueChanged="@HandleValueChanged" ValueExpression="@ValueExpression"
                     Name="@Name" Placeholder="@Placeholder" Disabled="@(Disabled || Loading)" ReadOnly="@ReadOnly"
                     Rows="@Rows" MaxLength="@MaxLength" Immediate="@Immediate"
                     Style="@ControlStyle" class="@ControlClass" @attributes="@ControlAttributes" />
@@ -61,7 +61,7 @@
     private bool HasActions => ActionCount > 0;
     private AdmiralIconSize IconSize => Size == AdmiralInputSize.Small ? AdmiralIconSize.Medium : AdmiralIconSize.Large;
     private string SizeName => Size switch { AdmiralInputSize.Small => "s", AdmiralInputSize.ExtraLarge => "xl", _ => "m" };
-    private string ContainerClass => string.Join(' ', new[] { "admiral-text-area", Skeleton ? "admiral-text-area--skeleton rz-skeleton" : null, Class }.Where(x => !string.IsNullOrWhiteSpace(x)));
+    private string ContainerClass => string.Join(' ', new[] { "admiral-text-area", Skeleton ? "admiral-text-area--skeleton rz-skeleton rz-skeleton-pulse" : null, Class }.Where(x => !string.IsNullOrWhiteSpace(x)));
     private string ControlClass => string.Join(' ', new[] { "admiral-text-area-control", $"admiral-text-area-control--{SizeName}", AutoHeight ? "admiral-text-area-control--auto" : null, Resizable && !AutoHeight ? "admiral-text-area-control--resizable" : null, HasActions ? $"admiral-text-area-control--actions-{ActionCount}" : null, Status == AdmiralInputStatus.Default ? null : $"admiral-text-area-control--{Status.ToString().ToLowerInvariant()}" }.Where(x => !string.IsNullOrWhiteSpace(x)));
     private string ControlStyle => $"--admiral-text-area-min-rows:{Math.Max(1, MinRows)};--admiral-text-area-max-rows:{Math.Max(Math.Max(1, MinRows), MaxRows)};{Style}";
     private IReadOnlyDictionary<string, object> ControlAttributes
@@ -76,7 +76,13 @@
     }
 
     private Task HandleValueChanged(string value) => ValueChanged.InvokeAsync(value);
-    private Task ClearAsync() => ValueChanged.InvokeAsync(string.Empty);
+    private RadzenTextArea input = default!;
+
+    private async Task ClearAsync()
+    {
+        await input.FocusAsync();
+        await ValueChanged.InvokeAsync(string.Empty);
+    }
     private async Task CopyAsync()
     {
         try

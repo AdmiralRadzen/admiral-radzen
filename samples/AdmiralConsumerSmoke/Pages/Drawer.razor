@@ -61,6 +61,7 @@
                     <label class="admiral-component-controls__check"><input type="checkbox" @bind="closeOnBackdrop" /> @SmokeL["Закрытие по подложке"]</label>
                     <label class="admiral-component-controls__check"><input type="checkbox" @bind="preventFocusRestore" /> @SmokeL["Не возвращать фокус"]</label>
                     <label class="admiral-component-controls__check"><input type="checkbox" @bind="longContent" /> @SmokeL["Длинное содержимое"]</label>
+                    <label class="admiral-component-controls__check"><input type="checkbox" @bind="showNestedDrawer" /> @T("Вложенный Drawer", "Nested drawer")</label>
                 </div>
             </div>
             <CopyableRazorExample Code="@PlaygroundCode" Title="@SmokeL["Razor · текущие настройки"]" />
@@ -81,6 +82,15 @@
                PreventFocusRestore="@preventFocusRestore" CloseAriaLabel="@SmokeL["Закрыть Drawer"]" Closed="OnCloseRequested">
     <ChildContent>
         <AdmiralTextField Label="@SmokeL["Название записи"]" @bind-Value="recordName" />
+        @if (showNestedDrawer)
+        {
+            <AdmiralButton Text="@T("Открыть детали", "Open details")" Click="@(() => nestedOpen = true)" />
+            <AdmiralDrawer @bind-Open="nestedOpen" Title="@T("Детали записи", "Record details")"
+                           Position="AdmiralDrawerPosition.Left" Width="24rem"
+                           CloseAriaLabel="@T("Закрыть детали", "Close details")">
+                <ChildContent><p>@T("Детали выбранной записи", "Details of the selected record")</p></ChildContent>
+            </AdmiralDrawer>
+        }
         @for (var index = 0; index < (longContent ? 24 : 2); index++)
         {
             <p>Строка @(index + 1). Содержимое прокручивается независимо от заголовка и панели действий. Длинные значения не должны выходить за границы Drawer.</p>

@@ -1,0 +1,49 @@
+// The chooser is right-aligned with the columns button. Its anchor must fit
+// the pane space before that edge, rather than only the viewport width.
+.admiral-group-actions-pane {
+  --admiral-pane-popup-trailing-space: var(--admiral-action-size);
+  &--without-settings { --admiral-pane-popup-trailing-space: 0px; }
+}
+
+.admiral-group-actions-pane__popup-anchor {
+  width: min(20rem, calc(100cqw - var(--admiral-pane-popup-trailing-space)));
+}
+
+.admiral-group-actions-pane__popup .admiral-group-actions-pane__menu {
+  box-sizing: border-box;
+  display: grid;
+  min-width: 0;
+
+  > .admiral-group-actions-pane__column {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: var(--admiral-pane-column-height);
+    padding: var(--admiral-pane-column-padding);
+    font-size: var(--admiral-pane-column-font-size);
+    line-height: var(--admiral-pane-column-line-height);
+
+    .admiral-checkbox-field__text { margin-block: 0; }
+  }
+}
+
+.admiral-group-actions-pane__popup {
+  --admiral-pane-column-height: 48px;
+  --admiral-pane-column-padding: 12px 16px;
+  --admiral-pane-column-font-size: 16px;
+  --admiral-pane-column-line-height: 24px;
+
+  &--m {
+    --admiral-pane-column-height: 40px;
+    --admiral-pane-column-padding: 8px 16px;
+  }
+
+  &--s {
+    --admiral-pane-column-height: 32px;
+    --admiral-pane-column-padding: 6px 12px;
+    --admiral-pane-column-font-size: 14px;
+    --admiral-pane-column-line-height: 20px;
+  }
+}

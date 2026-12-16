@@ -1,0 +1,111 @@
+<section class="admiral-component-page__section" data-testid="group-actions-native-playground">
+    <h2>GroupActionsPane · Radzen + theme</h2>
+    <p>@T("Прямая композиция RadzenButton, RadzenTextBox, RadzenPopup и RadzenCheckBox с классами темы.", "A direct composition of RadzenButton, RadzenTextBox, RadzenPopup and RadzenCheckBox with theme classes.")</p>
+    <div class="admiral-component-playground">
+        <div class="admiral-component-playground__preview action-bar-demo-preview">
+            <div class="admiral-group-actions-pane admiral-group-actions-pane--@size" data-testid="group-actions-native">
+                @if (!searchOpen)
+                {
+                    <div class="admiral-group-actions-pane__actions">
+                        <RadzenButton Text="@T("Редактировать", "Edit")" Icon="admiral:system/edit-outline" aria-label="@T("Редактировать", "Edit")"
+                            Variant="Variant.Text" Size="@TextSize" Disabled="@actionsDisabled" IsBusy="@busy" Click="@(_ => actions++)" />
+                    </div>
+                }
+                else
+                {
+                    <div class="admiral-group-actions-pane__search">
+                        <RadzenIcon Icon="admiral:system/search-outline" />
+                        <RadzenTextBox @ref="searchBox" @bind-Value="search" Immediate="true" aria-label="@T("Поиск", "Search")" @onkeydown="SearchKeyDown" />
+                        <RadzenButton Icon="close" Variant="Variant.Text" class="admiral-group-actions-pane__icon"
+                            aria-label="@T("Закрыть поиск", "Close search")" Click="CloseSearch" />
+                    </div>
+                }
+                <div class="admiral-group-actions-pane__tools">
+                    @if (!searchOpen)
+                    {
+                        <RadzenButton @ref="searchButton" Icon="admiral:system/search-outline" Variant="Variant.Text" ButtonStyle="ButtonStyle.Base"
+                            Size="@ToolSize" class="admiral-group-actions-pane__icon" aria-label="@T("Открыть поиск", "Open search")" Click="OpenSearch" />
+                    }
+                    @if (showColumns)
+                    {
+                        <span class="admiral-group-actions-pane__popup-trigger">
+                            <span class="admiral-group-actions-pane__popup-anchor" @ref="anchor">
+                                <RadzenButton @ref="columnsButton" Icon="admiral:redact/columns-outline" Variant="Variant.Text" ButtonStyle="ButtonStyle.Base"
+                                    Size="@ToolSize" class="admiral-group-actions-pane__icon" Disabled="@settingsDisabled"
+                                    aria-label="@T("Выбрать колонки", "Choose columns")" aria-haspopup="dialog" aria-expanded="@popupOpen.ToString().ToLowerInvariant()" Click="ToggleColumns" />
+                            </span>
+                        </span>
+                    }
+                    <RadzenButton Icon="admiral:system/settings-outline" Variant="Variant.Text" ButtonStyle="ButtonStyle.Base"
+                        Size="@ToolSize" class="admiral-group-actions-pane__icon" Disabled="@settingsDisabled"
+                        aria-label="@T("Настройки", "Settings")" Click="@(_ => settings++)" />
+                </div>
+            </div>
+            <output aria-live="polite">Actions: @actions · Column changes: @columnChanges · Settings: @settings · Search: @search</output>
+        </div>
+        <div class="admiral-component-controls">
+            <label><span>Pane size</span><select data-testid="native-pane-size" @bind="size"><option>s</option><option>m</option><option>l</option><option>xl</option></select></label>
+            <label><input type="checkbox" @bind="actionsDisabled" /> Disabled actions</label>
+            <label><input type="checkbox" @bind="busy" /> IsBusy</label>
+            <label><input type="checkbox" @bind="settingsDisabled" @bind:after="CloseUnavailableColumns" /> SettingsButtonsDisabled</label>
+            <label><input type="checkbox" @bind="showColumns" @bind:after="CloseUnavailableColumns" /> Show columns</label>
+        </div>
+    </div>
+    <RadzenPopup @ref="popup" Lazy="false" AutoFocusFirstElement="false" CloseOnClickOutside="true" Open="@(() => popupOpen = true)" Close="@(() => popupOpen = false)"
+        class="@($"admiral-group-actions-pane__popup admiral-group-actions-pane__popup--{size}")" role="dialog" aria-label="@T("Колонки", "Columns")">
+        <div class="admiral-group-actions-pane__menu" @onkeydown="ColumnsKeyDown">
+            @foreach (var column in columns)
+            {
+                <div class="admiral-group-actions-pane__column" @key="column.Id">
+                    <RadzenCheckBox @ref="checkboxes[column.Id]" TValue="bool" Value="@column.Visible" Disabled="@column.Disabled" AriaLabel="@column.Text"
+                        Change="@((bool value) => ChangeColumn(column.Id, value))" />
+                    <span style="@(column.Disabled ? "color:var(--rz-text-disabled-color)" : null)">@column.Text</span>
+                </div>
+            }
+        </div>
+    </RadzenPopup>
+    <CopyableRazorExample Code="@Code" Title="Razor · GroupActionsPane · direct Radzen" />
+</section>
+@code {
+    private string size = "xl", search = string.Empty;
+    private bool actionsDisabled, busy, settingsDisabled, searchOpen, popupOpen, focusSearch, focusSearchButton, focusColumns, showColumns = true;
+    private int actions, columnChanges, settings;
+    private ElementReference anchor;
+    private RadzenTextBox? searchBox;
+    private RadzenButton? searchButton, columnsButton;
+    private RadzenPopup? popup;
+    private readonly Dictionary<string, RadzenCheckBox<bool>> checkboxes = [];
+    private IReadOnlyList<NativeColumn> columns = [];
+    private sealed record NativeColumn(string Id, string Text, bool Visible, bool Disabled = false);
+    private ButtonSize ToolSize => size is "s" or "m" ? ButtonSize.ExtraSmall : ButtonSize.Medium;
+    private ButtonSize TextSize => size is "s" or "m" ? ButtonSize.ExtraSmall : ButtonSize.Small;
+    private static string T(string ru, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? ru : en;
+    protected override void OnInitialized() => columns = [new("name", T("Название", "Name"), true), new("date", T("Дата", "Date"), true, true), new("comment", T("Комментарий", "Comment"), false)];
+    private void ChangeColumn(string id, bool value) { columns = columns.Select(c => c.Id == id ? c with { Visible = value } : c).ToArray(); columnChanges++; }
+    private void OpenSearch(MouseEventArgs _) { searchOpen = true; focusSearch = true; }
+    private void CloseSearch(MouseEventArgs _) { searchOpen = false; search = string.Empty; focusSearchButton = true; }
+    private void SearchKeyDown(KeyboardEventArgs args) { if (args.Key == "Escape") CloseSearch(new()); }
+    private async Task ToggleColumns(MouseEventArgs _) { if (popup is null || settingsDisabled) return; await popup.ToggleAsync(anchor, syncWidth: true); focusColumns = popupOpen; }
+    private async Task CloseUnavailableColumns() { if ((settingsDisabled || !showColumns) && popupOpen && popup is not null) await popup.CloseAsync(); }
+    private async Task ColumnsKeyDown(KeyboardEventArgs args) { if (args.Key != "Escape" || popup is null) return; await popup.CloseAsync(); if (columnsButton is not null) await columnsButton.Element.FocusAsync(); }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusSearch && searchBox is not null) { focusSearch = false; await searchBox.Element.FocusAsync(); }
+        if (focusSearchButton && searchButton is not null) { focusSearchButton = false; await searchButton.Element.FocusAsync(); }
+        if (focusColumns && popupOpen && checkboxes.TryGetValue("name", out var first)) { focusColumns = false; await first.Element.FocusAsync(); }
+    }
+    private const string Code = """
+        <div class="admiral-group-actions-pane admiral-group-actions-pane--m">
+            <div class="admiral-group-actions-pane__actions">
+                <RadzenButton Text="Edit" Variant="Variant.Text" Click="@(() => result = "edit")" />
+            </div>
+            <div class="admiral-group-actions-pane__tools">
+                <RadzenButton Icon="admiral:system/settings-outline" Variant="Variant.Text"
+                    ButtonStyle="ButtonStyle.Base" class="admiral-group-actions-pane__icon"
+                    aria-label="Settings" Disabled="@settingsDisabled" Click="@(() => result = "settings")" />
+            </div>
+        </div>
+        <output aria-live="polite">@result</output>
+        @code { private string result = "—"; private bool settingsDisabled; }
+        """;
+}

@@ -30,7 +30,8 @@ else
         _ => BadgeStyle.Base
     };
 
-    private string? EffectiveAriaLabel => AriaLabel ?? (Text is null ? null : $"{AmountAriaLabel} {Text}");
+    private string? EffectiveAriaLabel => AriaLabel
+        ?? (ChildContent is null && !string.IsNullOrWhiteSpace(Text) ? $"{AmountAriaLabel} {Text}" : null);
     private string CssClass => string.Join(' ', new[]
     {
         "admiral-badge",

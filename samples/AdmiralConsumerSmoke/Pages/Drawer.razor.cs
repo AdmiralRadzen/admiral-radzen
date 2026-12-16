@@ -7,7 +7,7 @@ namespace AdmiralConsumerSmoke.Pages;
 public partial class Drawer
 {
     private string tab = ComponentDocTabs.Admiral;
-    private bool open, mobile, preventFocusRestore, longContent;
+    private bool open, mobile, preventFocusRestore, longContent, showNestedDrawer, nestedOpen;
     private bool backdrop = true, showClose = true, closeOnEscape = true, closeOnBackdrop = true;
     private bool themeOpen, themeSecondary;
     private SidebarPosition themePosition = SidebarPosition.Right;

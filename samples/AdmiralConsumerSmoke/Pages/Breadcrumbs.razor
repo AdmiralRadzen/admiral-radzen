@@ -1,0 +1,55 @@
+@page "/components/breadcrumbs"
+
+<PageTitle>Breadcrumbs</PageTitle>
+
+<div class="admiral-component-page">
+    <AdmiralGalleryPageHeader Title="Breadcrumbs"
+        Description="@T("Путь к текущей странице со ссылками на родительские разделы.", "The path to the current page with links to its parent sections.")"
+        SourceUrl="https://admiralds.github.io/react-ui/?path=/docs/admiral-2-1-breadcrumbs--docs" />
+
+    <section class="admiral-component-page__section">
+        <h2>RadzenBreadCrumb + Admiral theme</h2>
+        <div class="admiral-component-playground" data-testid="breadcrumb-demo">
+            <div class="admiral-component-playground__preview">
+                <RadzenBreadCrumb data-admiral-breadcrumb-size="@size" AriaLabel="@T("Путь страницы", "Page path")">
+                    <RadzenBreadCrumbItem Text="@T("Главная", "Home")" Path="./" Icon="admiral:system/home-outline" />
+                    <RadzenBreadCrumbItem Text="@T("Компоненты", "Components")" Path="components/link" />
+                    <RadzenBreadCrumbItem Text="@CurrentLabel" Path="@(linkCurrentPage ? "components/tabs" : null)" />
+                </RadzenBreadCrumb>
+            </div>
+            <div class="admiral-component-controls">
+                <label><span>@SmokeL["Size"]</span>
+                    <select @bind="size"><option value="l">L</option><option value="m">M</option><option value="s">S</option></select>
+                </label>
+                <label class="admiral-component-controls__check">
+                    <input type="checkbox" @bind="longName" /> @T("Длинное название", "Long name")
+                </label>
+                <label class="admiral-component-controls__check">
+                    <input type="checkbox" @bind="linkCurrentPage" /> @T("Последний пункт как ссылка", "Link the current page")
+                </label>
+            </div>
+        </div>
+        <CopyableRazorExample Code="@ExampleCode" Title="Razor" />
+        <p>@T("При нехватке места пункты переносятся целиком. Длинное название может занимать несколько строк. Чтобы последний пункт отображался текстом, опустите Path.", "Items wrap onto the next line when space runs out. A long name can span multiple lines. Omit Path to render the last item as text.")</p>
+    </section>
+</div>
+
+@code {
+    private string size = "l";
+    private bool longName, linkCurrentPage;
+
+    private string CurrentLabel => longName
+        ? "ADM-1042-InternationalTransactionArchiveDocumentationAndAccessSettings"
+        : T("Вкладки", "Tabs");
+
+    private string ExampleCode => $$"""
+        <RadzenBreadCrumb data-admiral-breadcrumb-size="{{size}}" AriaLabel="{{T("Путь страницы", "Page path")}}">
+            <RadzenBreadCrumbItem Text="{{T("Главная", "Home")}}" Path="./" Icon="admiral:system/home-outline" />
+            <RadzenBreadCrumbItem Text="{{T("Компоненты", "Components")}}" Path="components/link" />
+            <RadzenBreadCrumbItem Text="{{CurrentLabel}}"{{(linkCurrentPage ? """ Path="components/tabs" """ : " ")}}/>
+        </RadzenBreadCrumb>
+        """;
+
+    private static string T(string ru, string en) =>
+        System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? ru : en;
+}

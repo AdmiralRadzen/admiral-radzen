@@ -7,18 +7,20 @@
         <RadzenIcon Icon="@EffectiveIcon" class="admiral-upload-file__type" />
     }
     <div class="admiral-upload-file__content">
-        <div class="admiral-upload-file__name">@FileName</div>
-        @if (!string.IsNullOrEmpty(Meta))
-        {
-            <div class="admiral-upload-file__meta">@Meta</div>
-        }
+        <div class="admiral-upload-file__summary">
+            <div class="admiral-upload-file__name">@FileName</div>
+            @if (!string.IsNullOrEmpty(Meta))
+            {
+                <div class="admiral-upload-file__meta">@Meta</div>
+            }
+        </div>
         @if (State == AdmiralUploadState.Error && !string.IsNullOrEmpty(ErrorText))
         {
             <div class="admiral-upload-file__error">@ErrorText</div>
         }
         @if (State == AdmiralUploadState.Loading)
         {
-            <RadzenProgressBar Value="@ClampedProgress" ShowValue="false"
+            <RadzenProgressBar Value="@ClampedProgress" ShowValue="false" AriaLabel="@FileName"
                                class="admiral-upload-file__progress" />
         }
     </div>

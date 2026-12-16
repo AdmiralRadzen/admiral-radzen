@@ -1,0 +1,67 @@
+$admiral-accordion-hover: if($theme-dark, rgba($rz-white, 0.06), rgba($rz-black, 0.05));
+$admiral-accordion-press: if($theme-dark, rgba($rz-white, 0.12), rgba($rz-black, 0.12));
+$admiral-accordion-muted: if($theme-dark, #82868B, #74767B);
+$admiral-accordion-disabled: if($theme-dark, #515357, #B2B5B8);
+
+.rz-accordion {
+  --admiral-accordion-chevron-size: 1.5rem;
+  width: 100%;
+  min-inline-size: 0;
+
+  &[data-admiral-accordion-size='m'] {
+    --admiral-accordion-chevron-size: 1.25rem;
+    --admiral-accordion-content-line-height: var(--admiral-line-height-Body_Body2Long, 1.25rem);
+    --rz-accordion-item-padding-block: 0.625rem;
+    --rz-accordion-item-font-size: var(--admiral-font-size-Subtitle_Subtitle3, 0.875rem);
+    --rz-accordion-item-line-height: var(--admiral-line-height-Subtitle_Subtitle3, 1.25rem);
+    --rz-accordion-icon-font-size: 1.25rem;
+    --rz-accordion-content-padding-block: 0 0.625rem;
+    --rz-accordion-content-font-size: var(--admiral-font-size-Body_Body2Long, 0.875rem);
+  }
+
+  .rz-accordion-header {
+    > :is(a, button) {
+      width: 100%;
+      align-items: flex-start;
+      justify-content: flex-start;
+      text-align: start;
+
+      &:hover { background-color: $admiral-accordion-hover; }
+      &:active { background-color: $admiral-accordion-press; }
+
+      > span:not(.rz-accordion-toggle-icon, .rzi) {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+        text-align: start;
+      }
+
+      > .rzi { flex-shrink: 0; }
+      > .rz-accordion-toggle-icon { margin-inline: var(--rz-accordion-toggle-icon-margin-inline); }
+    }
+
+    &.admiral-accordion-item-disabled,
+    &:has(> :is(button:disabled, a[aria-disabled='true'])) {
+      color: $admiral-accordion-disabled;
+
+      > :is(a, button) {
+        color: $admiral-accordion-disabled;
+        cursor: not-allowed;
+
+        &:hover,
+        &:active { background-color: transparent; }
+      }
+
+      .rz-accordion-toggle-icon { color: $admiral-accordion-disabled; }
+    }
+  }
+
+  .rz-accordion-toggle-icon {
+    width: var(--admiral-accordion-chevron-size);
+    height: var(--admiral-accordion-chevron-size);
+    font-size: var(--admiral-accordion-chevron-size);
+    color: $admiral-accordion-muted;
+  }
+
+  .rz-accordion-content { line-height: var(--admiral-accordion-content-line-height, inherit); }
+}

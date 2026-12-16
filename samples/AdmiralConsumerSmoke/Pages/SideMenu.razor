@@ -1,0 +1,114 @@
+@page "/components/side-menu"
+
+<PageTitle>SideMenu</PageTitle>
+
+<div class="admiral-component-page">
+    <AdmiralGalleryPageHeader Title="SideMenu"
+        Description="@T("Разделы и вложенные ссылки для навигации в боковой панели.", "Sections and nested links for sidebar navigation.")"
+        SourceUrl="https://admiralds.github.io/react-ui/?path=/docs/admiral-2-1-sidemenu--docs" />
+    <ComponentDocTabs @bind-Value="tab" />
+
+    @if (tab == ComponentDocTabs.Theme)
+    {
+        <section class="admiral-component-page__section">
+            <h2>RadzenSidebar + RadzenPanelMenu</h2>
+            <div class="admiral-component-playground" data-testid="side-menu-radzen">
+                <RadzenLayout class="admiral-side-menu-demo">
+                    <RadzenSidebar id="native-menu-sidebar" @bind-Expanded="nativeOpen" Responsive="false"
+                                   Style="--rz-sidebar-width:min(15rem, 65vw)">
+                        <RadzenPanelMenu AriaLabel="@T("Разделы Radzen", "Radzen sections")">
+                            <RadzenPanelMenuItem Text="@T("Обзор", "Overview")" Icon="home" Selected="true" />
+                            <RadzenPanelMenuItem Text="@T("Отчёты", "Reports")" Icon="description">
+                                <RadzenPanelMenuItem Text="@T("Ежемесячный отчёт", "Monthly report")" Path="components/pagination" />
+                            </RadzenPanelMenuItem>
+                            <RadzenPanelMenuItem Text="@T("Недоступный раздел", "Unavailable section")"
+                                                 Path="components/breadcrumbs" Disabled="true" />
+                        </RadzenPanelMenu>
+                    </RadzenSidebar>
+                    <RadzenBody class="admiral-side-menu-demo__body">@T("Содержимое раздела", "Section content")</RadzenBody>
+                </RadzenLayout>
+                <div class="admiral-component-controls">
+                    <RadzenButton Text="@T("Переключить боковую панель", "Toggle sidebar")"
+                                  aria-controls="native-menu-sidebar" aria-expanded="@(nativeOpen ? "true" : "false")"
+                                  Click="@(() => nativeOpen = !nativeOpen)" />
+                </div>
+            </div>
+            <CopyableRazorExample Code="@NativeCode" Title="Razor · Radzen" />
+        </section>
+    }
+    else if (tab == ComponentDocTabs.Api)
+    {
+        <section class="admiral-component-page__section">
+            <h2>@SmokeL["Usage"]</h2>
+            <p>@T("Передайте SideMenu в одноимённый слот AdmiralLayout. Expanded задаёт состояние группы. Для двустороннего управления используйте @bind-Expanded. У группы со ссылкой есть отдельная кнопка раскрытия.", "Pass SideMenu into the matching AdmiralLayout slot. Expanded sets the group state. Use @bind-Expanded for two-way control. A group with a link has a separate expand button.")</p>
+            <ApiReference Title="AdmiralSideMenuItem" Rows="@Rows" />
+        </section>
+    }
+    else
+    {
+        <section class="admiral-component-page__section">
+            <h2>@SmokeL["Playground"]</h2>
+            <div class="admiral-component-playground" data-testid="side-menu-admiral">
+                <div class="admiral-component-playground__preview">
+                    <AdmiralSideMenu AriaLabel="@T("Разделы Admiral", "Admiral sections")" style="max-inline-size:18rem">
+                        <AdmiralSideMenuItem Text="@T("Обзор", "Overview")" Icon="admiral:system/home-outline" Href="components/side-menu" />
+                        <AdmiralSideMenuItem Text="@T("Отчёты", "Reports")" Icon="admiral:documents/description-outline" Expanded="@reportsExpanded">
+                            <AdmiralSideMenuItem Text="@T("Ежемесячный отчёт", "Monthly report")" Href="components/pagination" />
+                        </AdmiralSideMenuItem>
+                        <AdmiralSideMenuItem Text="@T("Недоступный раздел", "Unavailable section")" Expanded="true" Disabled="true">
+                            <AdmiralSideMenuItem Text="@T("Закрытый отчёт", "Restricted report")" Href="components/breadcrumbs" />
+                        </AdmiralSideMenuItem>
+                        <AdmiralSideMenuItem Text="@T("Настройки", "Settings")" Href="components/drawer"
+                                             ExpandAriaLabel="@T("Переключить настройки", "Toggle settings")">
+                            <AdmiralSideMenuItem Text="@T("Подключение", "Integration")" Href="guide/integration" />
+                        </AdmiralSideMenuItem>
+                    </AdmiralSideMenu>
+                </div>
+                <div class="admiral-component-controls">
+                    <label class="admiral-component-controls__check">
+                        <input type="checkbox" @bind="reportsExpanded" /> @T("Открыть отчёты из приложения", "Open reports from the application")
+                    </label>
+                </div>
+            </div>
+            <CopyableRazorExample Code="@AdmiralCode" Title="Razor · Admiral" />
+        </section>
+    }
+</div>
+
+@code {
+    private string tab = ComponentDocTabs.Admiral;
+    private bool reportsExpanded, nativeOpen = true;
+
+    private static string T(string ru, string en) =>
+        System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? ru : en;
+
+    private const string AdmiralCode = """
+        <AdmiralSideMenu AriaLabel="Sections">
+            <AdmiralSideMenuItem Text="Reports" Expanded="true">
+                <AdmiralSideMenuItem Text="Monthly report" Href="components/pagination" />
+            </AdmiralSideMenuItem>
+        </AdmiralSideMenu>
+        """;
+
+    private const string NativeCode = """
+        <RadzenLayout Style="height:22rem">
+            <RadzenSidebar Responsive="false" Expanded="true">
+                <RadzenPanelMenu AriaLabel="Sections">
+                    <RadzenPanelMenuItem Text="Reports" Expanded="true">
+                        <RadzenPanelMenuItem Text="Monthly report" Path="components/pagination" />
+                    </RadzenPanelMenuItem>
+                </RadzenPanelMenu>
+            </RadzenSidebar>
+            <RadzenBody>Section content</RadzenBody>
+        </RadzenLayout>
+        """;
+
+    private static readonly IReadOnlyList<ApiReference.Entry> Rows =
+    [
+        new("Text / Href / Icon", "string", "Item label, destination and optional icon."),
+        new("ChildContent / Badge", "RenderFragment?", "Nested items and optional badge content."),
+        new("Expanded / ExpandedChanged", "bool; false / EventCallback<bool>", "Open state and its change callback."),
+        new("Disabled", "bool; false", "Disables interaction with the item and its branch."),
+        new("AriaLabel / ExpandAriaLabel", "string?", "Accessible names for the item and separate expand button.")
+    ];
+}
