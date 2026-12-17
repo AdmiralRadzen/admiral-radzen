@@ -1,7 +1,15 @@
 name: Publish NuGet packages
 
+run-name: "NuGet: ${{ inputs.auth_only && 'verify authorization' || 'publish packages' }}"
+
 on:
   workflow_dispatch:
+    inputs:
+      auth_only:
+        description: Verify NuGet OIDC authorization without building or publishing packages
+        required: true
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -16,26 +24,31 @@ jobs:
       id-token: write
     steps:
       - name: Checkout release source
+        if: ${{ inputs.auth_only == false }}
         uses: actions/checkout@v4
         with:
           persist-credentials: false
 
       - name: Set up .NET 10
+        if: ${{ inputs.auth_only == false }}
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
 
       - name: Install package verification tools
+        if: ${{ inputs.auth_only == false }}
         run: |
           sudo apt-get update
           sudo apt-get install -y ripgrep unzip
 
       - name: Install consumer test browser
+        if: ${{ inputs.auth_only == false }}
         run: |
           dotnet build tests/Admiral.Playwright -c Release
           dotnet run --project tests/Admiral.Playwright -c Release --no-build -- install --with-deps chromium
 
       - name: Build and verify release packages
+        if: ${{ inputs.auth_only == false }}
         env:
           SKIP_SMOKE_HOST: '1'
           REQUIRE_CLEAN_RELEASE: '1'
@@ -49,7 +62,23 @@ jobs:
         with:
           user: irlyk
 
+      - name: Verify temporary NuGet key
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$NUGET_API_KEY" ]; then
+            echo 'NuGet OIDC login did not return a temporary API key.' >&2
+            exit 1
+          fi
+          echo 'NuGet OIDC token exchange succeeded.' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report authorization-only result
+        if: ${{ inputs.auth_only }}
+        run: echo 'Authorization-only check completed. No packages were built or published.' >> "$GITHUB_STEP_SUMMARY"
+
       - name: Publish Themes and Components
+        if: ${{ inputs.auth_only == false }}
         env:
           NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: |
